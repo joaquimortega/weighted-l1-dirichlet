@@ -44,7 +44,7 @@ arctan (tan z) = z`, but nothing on the derivative of `Complex.arctan`.  We prov
   `|Re arctan z| < π/4` (paper: TeX 1750–1762);
 * holomorphy of `arctan` on `𝔻` via `DifferentiableAt.clog` (`W ∈ slitPlane` since `Re W > 0`);
 * injectivity of `Φ(w) = tan(πw/4)` on the strip from `arctan ∘ tan = id` (instead of the
-  periodicity argument of TeX 1764–1766);
+  periodicity argument of TeX 1764–1765);
 * the uniform bound `exists_abs_re_arctan_le` by compactness of the closed disc.
 
 ## Detailed proofs
@@ -336,8 +336,8 @@ end WL1
 
 ## NOTEBOOK candidates
 
-* **N05-1 (G), Lemma B.1, TeX 1745–1766 (p. 25–26).** *Printed:* "`Φ : A → 𝔻` is conformal with
-  inverse `Φ⁻¹(z) = Ψ(z) = (4/π) arctan z`" (TeX 1766).  The proof shows analyticity of `Φ`,
+* **N05-1 (G), Lemma B.1, TeX 1745–1767 (p. 25–26).** *Printed:* "`Φ : A → 𝔻` is conformal with
+  inverse `Φ⁻¹(z) = Ψ(z) = (4/π) arctan z`" (TeX 1767).  The proof shows analyticity of `Φ`,
   `Φ(A) ⊂ 𝔻`, surjectivity and injectivity, but never that `Ψ` is analytic on `𝔻` (which the
   statement "conformal … with inverse" and its use in Proposition 4.4, TeX 512–516, require).
   *Correct:* `Ψ(z) = (2/(πi)) log W(z)` with `W = (1 + iz)/(1 − iz)` analytic on `𝔻`

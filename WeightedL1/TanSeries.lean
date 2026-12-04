@@ -54,13 +54,16 @@ def incrSeries (N : ℕ) (u : ℕ → ℂ) : PowerSeries ℂ :=
 
 /-! ### The polynomials `tanPoly r` -/
 
+/-- `tanPoly 0 = X`. -/
 @[simp]
 theorem tanPoly_zero : tanPoly 0 = X := by
   sorry
 
+/-- The defining recurrence `tanPoly (r + 1) = (tanPoly r)' (1 + X²)`. -/
 theorem tanPoly_succ (r : ℕ) : tanPoly (r + 1) = derivative (tanPoly r) * (1 + X ^ 2) := by
   sorry
 
+/-- `tanPoly 1 = 1 + X²` (`tan' = 1 + tan²`). -/
 theorem tanPoly_one : tanPoly 1 = 1 + X ^ 2 := by
   sorry
 
@@ -204,14 +207,17 @@ theorem coeff_zero_tanJet {d : ℕ} {x : ℝ} {w : PowerSeries ℂ} (hw : PowerS
 
 /-! ### Majorization -/
 
+/-- A majorant has nonnegative (real) coefficients up to degree `d`. -/
 theorem JetMajorized.nonneg {d : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b) {k : ℕ}
     (hk : k ≤ d) : 0 ≤ PowerSeries.coeff k b := by
   sorry
 
+/-- Real form of majorization: `|a_k| ≤ Re b_k`. -/
 theorem JetMajorized.norm_le_re {d : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b) {k : ℕ}
     (hk : k ≤ d) : ‖PowerSeries.coeff k a‖ ≤ (PowerSeries.coeff k b).re := by
   sorry
 
+/-- Majorization up to `d` implies majorization up to every `d' ≤ d`. -/
 theorem JetMajorized.mono {d d' : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b)
     (hd : d' ≤ d) : JetMajorized d' a b := by
   sorry
@@ -221,14 +227,17 @@ theorem jetMajorized_self_iff {d : ℕ} {b : PowerSeries ℂ} :
     JetMajorized d b b ↔ ∀ k ≤ d, 0 ≤ PowerSeries.coeff k b := by
   sorry
 
+/-- Constants: `C α` is majorized by `C β` when `|α| ≤ β`. -/
 theorem jetMajorized_C {α : ℂ} {β : ℝ} (h : ‖α‖ ≤ β) (d : ℕ) :
     JetMajorized d (PowerSeries.C α) (PowerSeries.C (β : ℂ)) := by
   sorry
 
+/-- Majorization is closed under sums. -/
 theorem JetMajorized.add {d : ℕ} {a₁ a₂ b₁ b₂ : PowerSeries ℂ} (h₁ : JetMajorized d a₁ b₁)
     (h₂ : JetMajorized d a₂ b₂) : JetMajorized d (a₁ + a₂) (b₁ + b₂) := by
   sorry
 
+/-- Majorization is closed under finite sums. -/
 theorem JetMajorized.sum {ι : Type*} (s : Finset ι) {d : ℕ} {a b : ι → PowerSeries ℂ}
     (h : ∀ i ∈ s, JetMajorized d (a i) (b i)) :
     JetMajorized d (∑ i ∈ s, a i) (∑ i ∈ s, b i) := by
@@ -239,12 +248,13 @@ theorem JetMajorized.mul {d : ℕ} {a₁ a₂ b₁ b₂ : PowerSeries ℂ} (h₁
     (h₂ : JetMajorized d a₂ b₂) : JetMajorized d (a₁ * a₂) (b₁ * b₂) := by
   sorry
 
+/-- Majorization is closed under powers. -/
 theorem JetMajorized.pow {d : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b) (r : ℕ) :
     JetMajorized d (a ^ r) (b ^ r) := by
   sorry
 
 /-- Majorization of finite compositions with majorized coefficients. -/
-theorem JetMajorized.compJet {d n : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b)
+theorem jetMajorized_compJet {d n : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b)
     {c : ℕ → ℂ} {c' : ℕ → ℝ} (hc : ∀ r ≤ n, ‖c r‖ ≤ c' r) :
     JetMajorized d (compJet c n a) (compJet (fun r => (c' r : ℂ)) n b) := by
   sorry
@@ -278,10 +288,12 @@ theorem tanJet_odd {d : ℕ} {w : PowerSeries ℂ}
 
 /-! ### Power series without constant term -/
 
+/-- The coefficients of `∑_{i=1}^N u_i X^i`. -/
 theorem coeff_incrSeries (N : ℕ) (u : ℕ → ℂ) (k : ℕ) :
     PowerSeries.coeff k (incrSeries N u) = if k ∈ Finset.Icc 1 N then u k else 0 := by
   sorry
 
+/-- `∑_{i=1}^N u_i X^i` has no constant term. -/
 theorem coeff_zero_incrSeries (N : ℕ) (u : ℕ → ℂ) :
     PowerSeries.coeff 0 (incrSeries N u) = 0 := by
   sorry
@@ -304,9 +316,9 @@ theorem coeff_pow_eq_of_coeff_eq {w w' : PowerSeries ℂ} (hw : PowerSeries.coef
     PowerSeries.coeff k (w ^ r) = PowerSeries.coeff k (w' ^ r) := by
   sorry
 
-/-- Splitting off the linear term of a finite composition. -/
-theorem coeff_compJet_eq {c : ℕ → ℂ} {N : ℕ} {w : PowerSeries ℂ}
-    (hw : PowerSeries.coeff 0 w = 0) {k : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
+/-- Splitting off the constant and linear terms of a finite composition (`k ≥ 1`). -/
+theorem coeff_compJet_eq {c : ℕ → ℂ} {N : ℕ} {w : PowerSeries ℂ} {k : ℕ} (hk : 1 ≤ k)
+    (hN : 1 ≤ N) :
     PowerSeries.coeff k (compJet c N w) = c 1 * PowerSeries.coeff k w +
       ∑ r ∈ Finset.Ico 2 (N + 1), c r * PowerSeries.coeff k (w ^ r) := by
   sorry
@@ -317,10 +329,12 @@ theorem coeff_one_compJet {c : ℕ → ℂ} {N : ℕ} {w : PowerSeries ℂ}
     PowerSeries.coeff 1 (compJet c N w) = c 1 * PowerSeries.coeff 1 w := by
   sorry
 
+/-- Rescaling `X ↦ aX` commutes with finite compositions. -/
 theorem rescale_compJet (a : ℂ) (c : ℕ → ℂ) (N : ℕ) (w : PowerSeries ℂ) :
     PowerSeries.rescale a (compJet c N w) = compJet c N (PowerSeries.rescale a w) := by
   sorry
 
+/-- Rescaling `X ↦ aX` multiplies `u_i` by `a^i`. -/
 theorem rescale_incrSeries (a : ℂ) (N : ℕ) (u : ℕ → ℂ) :
     PowerSeries.rescale a (incrSeries N u) = incrSeries N (fun i => a ^ i * u i) := by
   sorry

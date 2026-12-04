@@ -1,8 +1,8 @@
 # M06 — Taylor coefficients of the tangent (`WeightedL1/TanSeries.lean`)
 
 **Paper.** Lemma 4.6 (p. 7, TeX 445–499: the domination `|η_k| ≤ α_k`, `α_k ≥ 0`); Lemma 7.4
-(p. 16, TeX 1081–1153, phase rigidity, pinned); the positivity facts used in Lemmas 7.5 / 7.7
-(TeX 1197, 1402–1404, 1430, 1436–1440).
+(p. 16, TeX 1081–1153, phase rigidity, pinned); the positivity facts and truncations used in Lemmas 7.5 / 7.7
+(TeX 1197, 1221–1225, 1403, 1430, 1442–1446).
 
 **Depends on.** M04 (`Jets.lean`): `HasJet`, `compJet`, `mk_coeff`, `HasJet.comp`,
 `hasJet_const`, `hasJet_sum_monomial`, `HasJet.add`, `hasJet_iff_taylorCoeff`.  M00:
@@ -24,7 +24,7 @@
 | **`tanCoeff_nonneg`**, **`tanCoeff_pos`**, **`tanCoeff_zero_even`**, **`tanCoeff_zero_odd_pos`**, `abs_tan_le_tan`, **`abs_tanCoeff_le`** | signs and domination |
 | `analyticAt_tan`, `hasDerivAt_tan_one_add_sq`, `iteratedDeriv_tan_eqOn`, **`iteratedDeriv_tan`**, `iteratedDeriv_tan_ofReal` | derivatives of `Complex.tan` |
 | **`hasJet_tan_comp`**, `taylorCoeff_tan_comp`, `coeff_zero_tanJet` | jets of `tan ∘ F` |
-| `JetMajorized.nonneg/.norm_le_re/.mono/.add/.sum/.mul/.pow/.compJet`, `jetMajorized_self_iff`, `jetMajorized_C`, **`tanJet_majorized`**, `le_coeff_tanJet` | majorization lemmas |
+| `JetMajorized.nonneg/.norm_le_re/.mono/.add/.sum/.mul/.pow`, `jetMajorized_compJet`, `jetMajorized_self_iff`, `jetMajorized_C`, **`tanJet_majorized`**, `le_coeff_tanJet` | majorization lemmas |
 | `coeff_pow_eq_zero_of_parity`, **`tanJet_odd`** | parity |
 | `coeff_incrSeries`, `coeff_zero_incrSeries`, `coeff_pow_eq_zero_of_lt`, `coeff_pow_self`, `coeff_pow_eq_of_coeff_eq`, `coeff_compJet_eq`, `coeff_one_compJet`, `rescale_compJet`, `rescale_incrSeries`, `eq_norm_of_norm_add_ofReal`, `taylorCoeff_tan_incr`, `phase_rigidity_aux`, `phase_rigidity_series` | Lemma 7.4 machinery |
 | **`lemma7_4`** | pinned main result |
@@ -46,7 +46,12 @@
 * *Odd case (Lemma 7.7).*  `tanJet_odd` gives `α_{2j} = η_{2j} = 0` for `x = 0`.
 * *Truncation (Lemmas 7.5/7.7).*  Two inner functions with the same jet of order `N` have tangent
   compositions with the same jet (`hasJet_tan_comp` gives the same `tanJet`); `taylorCoeff_tan_incr`
-  is the bridge to the exact shape `tan(x + ∑_{i=1}^N u_i z^i)` of `lemma7_4`.
+  is the bridge to the exact shape `tan(x + ∑_{i=1}^N u_i z^i)` of `lemma7_4`.  **Caution:** a jet
+  sequence `f` is arbitrary above degree `N`, so `PowerSeries.mk f - PowerSeries.C x` is in general
+  *not* equal to `incrSeries N v` as a power series (only its coefficients `≤ N` agree).  Before
+  comparing with `taylorCoeff_tan_incr`, normalise the jet with `HasJet.congr_coeff` to
+  `fun k => (if k = 0 then ↑x else 0) + (if k ∈ Finset.Icc 1 N then v k else 0)` (whose
+  `mk … - C x` *is* `incrSeries N v`, see §18 step 4), or compare coefficients only up to `N`.
 
 ## Overview
 
@@ -264,9 +269,9 @@ Write `a_k := PowerSeries.coeff k a`.
 * `JetMajorized.pow`: induction on `r`; `r = 0`: `pow_zero`, and `1 = PowerSeries.C 1`
   (`map_one`), `jetMajorized_C (by simp : ‖(1:ℂ)‖ ≤ (1:ℝ))` (cast `((1:ℝ):ℂ) = 1`); step:
   `pow_succ`, `ih.mul h`.
-* `JetMajorized.compJet`: unfold `compJet`; `JetMajorized.sum` over `Finset.range (n + 1)`; for
+* `jetMajorized_compJet`: unfold `compJet`; `JetMajorized.sum` over `Finset.range (n + 1)`; for
   `r ≤ n`: `(jetMajorized_C (hc r hr) d).mul (h.pow r)`.
-* `tanJet_majorized`: unfold `tanJet`; `h.compJet` with `c' r := tanCoeff y r`:
+* `tanJet_majorized`: unfold `tanJet`; `jetMajorized_compJet h` with `c' r := tanCoeff y r`:
   `‖(tanCoeff x r : ℂ)‖ = |tanCoeff x r|` (`Complex.norm_real`, `Real.norm_eq_abs`)
   `≤ tanCoeff y r` (`abs_tanCoeff_le hxy hy r`).
 * `le_coeff_tanJet`: unfold; `map_sum`, `PowerSeries.coeff_C_mul`:
@@ -308,11 +313,11 @@ Write `a_k := PowerSeries.coeff k a`.
   `dvd_mul_of_dvd_right ih`, second by `X ^ (k+1) ∣ X ^ k * X ∣ (w - w') * w' ^ r`
   (`pow_succ`, `mul_dvd_mul hXk (dvd_pow hX' (by omega))`); `dvd_add`.  Then
   `PowerSeries.X_pow_dvd_iff.mp _ k (Nat.lt_succ_self k)`, `map_sub`, `sub_eq_zero`.
-* `coeff_compJet_eq`: unfold `compJet`; `map_sum`, `coeff_C_mul`;
+* `coeff_compJet_eq` (no hypothesis on `w` is needed): unfold `compJet`; `map_sum`, `coeff_C_mul`;
   `Finset.range_eq_Ico`; `Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < N + 1)` and again
   `(by omega : 1 < N + 1)`; the `r = 0` term is `c 0 * coeff k 1 = 0` (`PowerSeries.coeff_one`,
   `k ≠ 0`), the `r = 1` term is `c 1 * coeff k w` (`pow_one`); `zero_add`.
-* `coeff_one_compJet`: `coeff_compJet_eq hw le_rfl hN`; the sum vanishes:
+* `coeff_one_compJet`: `coeff_compJet_eq le_rfl hN`; the sum vanishes:
   `Finset.sum_eq_zero`, for `r ∈ Ico 2 (N+1)` `coeff_pow_eq_zero_of_lt hw (by omega : 1 < r)`.
 * `rescale_compJet`: unfold; `map_sum`, `map_mul`, `map_pow`, and `rescale a (C b) = C b`
   (`PowerSeries.ext`, `PowerSeries.coeff_rescale`, `PowerSeries.coeff_C`; `split_ifs`, `pow_zero`).
@@ -351,8 +356,7 @@ Let `U := incrSeries N u`, `V := incrSeries N (fun i => (v i : ℂ))`, `c' r := 
 2. `hlow : ∀ j < k, coeff j U = coeff j V`: `coeff_incrSeries`; if `j ∈ Icc 1 N` then `j < k`
    and IH give `u j = v j`; else both `0`.
 3. `hpow : ∀ r ∈ Ico 2 (N+1), coeff k (U ^ r) = coeff k (V ^ r)`: `coeff_pow_eq_of_coeff_eq`.
-4. `ρ := ∑ r ∈ Ico 2 (N+1), c' r * coeff k (V ^ r)`.  By `coeff_compJet_eq` (with `hk : 1 ≤ k`,
-   `hN`) and steps 3, `coeff_incrSeries`:
+4. `ρ := ∑ r ∈ Ico 2 (N+1), c' r * coeff k (V ^ r)`.  By `coeff_compJet_eq (1 ≤ k) hN` and steps 3, `coeff_incrSeries`:
    `coeff k (compJet c' N U) = c' 1 * u k + ρ`, `coeff k (compJet c' N V) = c' 1 * ↑(v k) + ρ`.
 5. `0 ≤ ρ` (`ComplexOrder`): `Finset.sum_nonneg`, `mul_nonneg (Complex.zero_le_real.mpr (hc r))
    (((jetMajorized_self_iff.mpr fun j _ => hVnn j).pow r).nonneg le_rfl)` (majorization with
@@ -469,13 +473,16 @@ def incrSeries (N : ℕ) (u : ℕ → ℂ) : PowerSeries ℂ :=
 
 /-! ### The polynomials `tanPoly r` -/
 
+/-- `tanPoly 0 = X`. -/
 @[simp]
 theorem tanPoly_zero : tanPoly 0 = X := by
   sorry
 
+/-- The defining recurrence `tanPoly (r + 1) = (tanPoly r)' (1 + X²)`. -/
 theorem tanPoly_succ (r : ℕ) : tanPoly (r + 1) = derivative (tanPoly r) * (1 + X ^ 2) := by
   sorry
 
+/-- `tanPoly 1 = 1 + X²` (`tan' = 1 + tan²`). -/
 theorem tanPoly_one : tanPoly 1 = 1 + X ^ 2 := by
   sorry
 
@@ -619,14 +626,17 @@ theorem coeff_zero_tanJet {d : ℕ} {x : ℝ} {w : PowerSeries ℂ} (hw : PowerS
 
 /-! ### Majorization -/
 
+/-- A majorant has nonnegative (real) coefficients up to degree `d`. -/
 theorem JetMajorized.nonneg {d : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b) {k : ℕ}
     (hk : k ≤ d) : 0 ≤ PowerSeries.coeff k b := by
   sorry
 
+/-- Real form of majorization: `|a_k| ≤ Re b_k`. -/
 theorem JetMajorized.norm_le_re {d : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b) {k : ℕ}
     (hk : k ≤ d) : ‖PowerSeries.coeff k a‖ ≤ (PowerSeries.coeff k b).re := by
   sorry
 
+/-- Majorization up to `d` implies majorization up to every `d' ≤ d`. -/
 theorem JetMajorized.mono {d d' : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b)
     (hd : d' ≤ d) : JetMajorized d' a b := by
   sorry
@@ -636,14 +646,17 @@ theorem jetMajorized_self_iff {d : ℕ} {b : PowerSeries ℂ} :
     JetMajorized d b b ↔ ∀ k ≤ d, 0 ≤ PowerSeries.coeff k b := by
   sorry
 
+/-- Constants: `C α` is majorized by `C β` when `|α| ≤ β`. -/
 theorem jetMajorized_C {α : ℂ} {β : ℝ} (h : ‖α‖ ≤ β) (d : ℕ) :
     JetMajorized d (PowerSeries.C α) (PowerSeries.C (β : ℂ)) := by
   sorry
 
+/-- Majorization is closed under sums. -/
 theorem JetMajorized.add {d : ℕ} {a₁ a₂ b₁ b₂ : PowerSeries ℂ} (h₁ : JetMajorized d a₁ b₁)
     (h₂ : JetMajorized d a₂ b₂) : JetMajorized d (a₁ + a₂) (b₁ + b₂) := by
   sorry
 
+/-- Majorization is closed under finite sums. -/
 theorem JetMajorized.sum {ι : Type*} (s : Finset ι) {d : ℕ} {a b : ι → PowerSeries ℂ}
     (h : ∀ i ∈ s, JetMajorized d (a i) (b i)) :
     JetMajorized d (∑ i ∈ s, a i) (∑ i ∈ s, b i) := by
@@ -654,12 +667,13 @@ theorem JetMajorized.mul {d : ℕ} {a₁ a₂ b₁ b₂ : PowerSeries ℂ} (h₁
     (h₂ : JetMajorized d a₂ b₂) : JetMajorized d (a₁ * a₂) (b₁ * b₂) := by
   sorry
 
+/-- Majorization is closed under powers. -/
 theorem JetMajorized.pow {d : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b) (r : ℕ) :
     JetMajorized d (a ^ r) (b ^ r) := by
   sorry
 
 /-- Majorization of finite compositions with majorized coefficients. -/
-theorem JetMajorized.compJet {d n : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b)
+theorem jetMajorized_compJet {d n : ℕ} {a b : PowerSeries ℂ} (h : JetMajorized d a b)
     {c : ℕ → ℂ} {c' : ℕ → ℝ} (hc : ∀ r ≤ n, ‖c r‖ ≤ c' r) :
     JetMajorized d (compJet c n a) (compJet (fun r => (c' r : ℂ)) n b) := by
   sorry
@@ -693,10 +707,12 @@ theorem tanJet_odd {d : ℕ} {w : PowerSeries ℂ}
 
 /-! ### Power series without constant term -/
 
+/-- The coefficients of `∑_{i=1}^N u_i X^i`. -/
 theorem coeff_incrSeries (N : ℕ) (u : ℕ → ℂ) (k : ℕ) :
     PowerSeries.coeff k (incrSeries N u) = if k ∈ Finset.Icc 1 N then u k else 0 := by
   sorry
 
+/-- `∑_{i=1}^N u_i X^i` has no constant term. -/
 theorem coeff_zero_incrSeries (N : ℕ) (u : ℕ → ℂ) :
     PowerSeries.coeff 0 (incrSeries N u) = 0 := by
   sorry
@@ -719,9 +735,9 @@ theorem coeff_pow_eq_of_coeff_eq {w w' : PowerSeries ℂ} (hw : PowerSeries.coef
     PowerSeries.coeff k (w ^ r) = PowerSeries.coeff k (w' ^ r) := by
   sorry
 
-/-- Splitting off the linear term of a finite composition. -/
-theorem coeff_compJet_eq {c : ℕ → ℂ} {N : ℕ} {w : PowerSeries ℂ}
-    (hw : PowerSeries.coeff 0 w = 0) {k : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
+/-- Splitting off the constant and linear terms of a finite composition (`k ≥ 1`). -/
+theorem coeff_compJet_eq {c : ℕ → ℂ} {N : ℕ} {w : PowerSeries ℂ} {k : ℕ} (hk : 1 ≤ k)
+    (hN : 1 ≤ N) :
     PowerSeries.coeff k (compJet c N w) = c 1 * PowerSeries.coeff k w +
       ∑ r ∈ Finset.Ico 2 (N + 1), c r * PowerSeries.coeff k (w ^ r) := by
   sorry
@@ -732,10 +748,12 @@ theorem coeff_one_compJet {c : ℕ → ℂ} {N : ℕ} {w : PowerSeries ℂ}
     PowerSeries.coeff 1 (compJet c N w) = c 1 * PowerSeries.coeff 1 w := by
   sorry
 
+/-- Rescaling `X ↦ aX` commutes with finite compositions. -/
 theorem rescale_compJet (a : ℂ) (c : ℕ → ℂ) (N : ℕ) (w : PowerSeries ℂ) :
     PowerSeries.rescale a (compJet c N w) = compJet c N (PowerSeries.rescale a w) := by
   sorry
 
+/-- Rescaling `X ↦ aX` multiplies `u_i` by `a^i`. -/
 theorem rescale_incrSeries (a : ℂ) (N : ℕ) (u : ℕ → ℂ) :
     PowerSeries.rescale a (incrSeries N u) = incrSeries N (fun i => a ^ i * u i) := by
   sorry
@@ -809,7 +827,7 @@ end WL1
   induction `P_r` has nonnegative integer coefficients, nonzero exactly in degrees
   `j ≤ r+1`, `j ≡ r+1 (mod 2)` (and positive there), so `P_r(t) ≥ [X^{r+1}]P_r · t^{r+1} > 0` for
   `t = tan x > 0` (requires `0 < x < π/2`), and `P_r(0) = [X^0]P_r`, positive iff `r` is odd.
-  Also `c_1 = 1 + tan² x > 0` is used implicitly at TeX 1131–1136.  *Status:* M06
+  Also `c_1 = 1 + tan² x > 0` is used implicitly at TeX 1130–1136.  *Status:* M06
   (`coeff_tanPoly_*`, `tanCoeff_pos`, `tanCoeff_zero_even`, `tanCoeff_zero_odd_pos`,
   `tanCoeff_one_pos`).
 * **N06-3 (S), Lemma 7.4 hypothesis, TeX 1082** (confirms C-8). *Printed:* `0 ≤ x < π/4`.
@@ -827,7 +845,7 @@ end WL1
   `k ≥ 1`, `α_k ≥ t_1 · (π/2) σ̂(k) > 0` with `t_1 = 1 + tan²(πσ̂(0)/4)` (all other terms of the
   expansion are `≥ 0`).  *Status:* M06 provides `coeff_zero_tanJet`, `le_coeff_tanJet`; used by
   M13.
-* **N06-6 (S), Lemma 7.7, TeX 1402–1404.** "Since `H_*` is odd, `G = Φ(H_*)` is also odd" — the
+* **N06-6 (S), Lemma 7.7, TeX 1403.** "Since `H_*` is odd, `G = Φ(H_*)` is also odd" — the
   formalization works with jets: if `w` has no even coefficients up to `d`, neither has
   `tanJet d 0 w` (`tanJet_odd`).  *Status:* M06.
 

@@ -3,7 +3,7 @@
 **Paper.** Lemma B.2 (p. 26, TeX 1771–1820).  The jet calculus also replaces the term-by-term
 series manipulations of Lemma 4.6 (p. 7, TeX 445–499), of the end of the proof of Proposition 4.4
 (TeX 517–526: "`arctan ∘ B` and `arctan ∘ b` share the first `d+1` Taylor coefficients") and of
-the truncation steps in Lemmas 7.5 / 7.7 (TeX 1213–1216, 1430–1436).
+the truncation steps in Lemmas 7.5 / 7.7 (TeX 1221–1225, 1442–1446).
 
 **Depends on.** M00 (`Defs.lean`: `taylorCoeff`).  Mathlib only otherwise.
 
@@ -63,7 +63,7 @@ monomial `a z^j` that is `O(z^{j+1})` vanishes) and *before* the Taylor bridge, 
 
 **Differences from the paper.**  Lemma B.2 is proved as a corollary of `HasJet.comp` and uniqueness
 (both compositions have the same computable jet), instead of the factorization
-`ψ(F₁) − ψ(F₂) = (F₁ − F₂) A(z)` of TeX 1791–1806 (whose analyticity claim for `A` is not proved in
+`ψ(F₁) − ψ(F₂) = (F₁ − F₂) A(z)` of TeX 1788–1798 (whose analyticity claim for `A` is not proved in
 the paper; see NOTEBOOK candidate N04-1).
 
 ## Detailed proofs
@@ -695,16 +695,16 @@ end WL1
 
 ## NOTEBOOK candidates
 
-* **N04-1 (G), Lemma B.2, TeX 1791–1813 (p. 26).** *Printed:* "We claim `A(z)` is analytic near
-  0" (TeX 1799), followed only by the bound `|A(z)| ≤ ∑ n|c_n|ρ^{n−1} < ∞`; and later "where
-  `C(z)` is analytic near 0 … Since `C(z)A(z)` is analytic near 0" (TeX 1810–1813).
+* **N04-1 (G), Lemma B.2, TeX 1788–1817 (p. 26).** *Printed:* "We claim `A(z)` is analytic near
+  0" (TeX 1801), followed only by the bound `|A(z)| ≤ ∑ n|c_n|ρ^{n−1} < ∞`; and later "where
+  `C(z)` is analytic near 0 … Since `C(z) A(z)` is analytic near 0" (TeX 1811, 1815).
   *Correct:* the argument only shows that `A` is bounded near `0`.  Boundedness suffices:
   `ψ(F₁) − ψ(F₂) = (F₁ − F₂)A = O(|z|^{d+1})`, and an analytic function that is `O(|z|^{d+1})` at
   `0` has vanishing Taylor coefficients of order `≤ d` (uniqueness of jets).  (Analyticity of `A`
   is in fact true: `A(z) = ∫₀¹ ψ'(F₂ + t(F₁ − F₂)) dt`, but it is not needed.)  *Why:* the
   claimed analyticity is not proved.  *Status:* M04 (formalization proves Lemma B.2 from the jet
   calculus: both compositions have the computable jet `HasJet.comp`; see also C-9).
-* **N04-2 (S/D), composition of jets, used in TeX 445–499, 517–526, 1213–1216, 1430–1436.**
+* **N04-2 (S/D), composition of jets, used in TeX 445–499, 517–526, 1221–1225, 1442–1446.**
   The formalization never composes power series: the jet of `ψ ∘ F` of order `d` is the finite
   sum `∑_{r ≤ d} ψ^{(r)}(F(0))/r! · (f − F(0))^r` (`HasJet.comp`), obtained from Taylor's formula
   for `ψ` at `F(0)` with remainder `w^{d+1}Φ(w)`.  *Status:* M04, D (formalization divergence).
