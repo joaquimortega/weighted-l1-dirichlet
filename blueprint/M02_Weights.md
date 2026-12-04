@@ -6,13 +6,12 @@ Lemma B.6 (p. 29, TeX 1969–1984).
 
 **Depends on:**
 * M00 (`Defs.lean`): `ph`, `l1Norm`, `beta`, `IsRefPoly`, `conjRecip`.
-* M01 (`Fourier.lean`): `periodic_exp_int_mul`, `norm_exp_nat_mul`, `conj_exp_ofReal_mul_I`,
-  `conj_exp_nat_mul`, `ph_conj`, `mul_conj_ph`, `norm_ph_le_one`, `ph_mul_of_norm_eq_one`,
-  `measurable_ph`, `re_mul_conj_ph`, `intervalIntegrable_of_norm_le`,
-  `integral_comp_two_pi_sub`, `eval_circle`, `continuous_eval_circle`, `eval_conj_of_im_coeff`,
-  `ae_eval_circle_ne_zero`, `ofReal_l1Norm`, `intervalIntegrable_norm_eval_circle`,
-  `conjRecip_eval_circle`, `natDegree_le_of_conjRecip_eq`, `conjRecip_eq_self`,
-  `IsRefPoly.im_coeff`.
+* M01 (`Fourier.lean`): `norm_exp_nat_mul`, `conj_exp_ofReal_mul_I`, `conj_exp_nat_mul`,
+  `ph_conj`, `mul_conj_ph`, `norm_ph_le_one`, `ph_mul_of_norm_eq_one`, `measurable_ph`,
+  `re_mul_conj_ph`, `intervalIntegrable_of_norm_le`, `integral_comp_two_pi_sub`, `eval_circle`,
+  `eval_conj_of_im_coeff`, `ae_eval_circle_ne_zero`, `ofReal_l1Norm`,
+  `intervalIntegrable_norm_eval_circle`, `conjRecip_eval_circle`,
+  `natDegree_le_of_conjRecip_eq`, `conjRecip_eq_self`, `IsRefPoly.im_coeff`.
 
 **Provides** (namespace `WL1`):
 * main results (pinned, verbatim from `comparator/statements.lean`): `lemma2_1_im`,
@@ -50,7 +49,7 @@ interval integrable.
   triangle inequality); pointwise limit by Lemma B.6 at `ε = 0` off the set
   `{t | R(e^{it}) = 0}`, which is countable, hence null (`ae_eval_circle_ne_zero`).  The
   assembly is tested (§2.5); the instance `(𝓝[≠] (0 : ℝ)).IsCountablyGenerated` is found by
-  `inferInstance` (`isCountablyGenerated_nhdsWithin`).
+  `inferInstance` (`TopologicalSpace.isCountablyGenerated_nhdsWithin`).
 
 No route change relative to the paper except the reflection `t ↦ 2π - t` in Lemma 2.1(1)
 (NOTEBOOK M02-1) and the generality (NOTEBOOK M02-2/3/4).
@@ -58,7 +57,14 @@ No route change relative to the paper except the reflection `t ↦ 2π - t` in L
 **Hints.**  With `open Complex Real`, write `Complex.exp_add`, `Complex.exp_neg`, … explicitly.
 When rewriting with `Complex.exp_int_mul_two_pi_mul_I` the exponent must contain an explicit
 integer cast `↑(n : ℤ)`: prove the decomposition in a `have` by `push_cast; ring` and rewrite
-with it (see `beta_integrand_two_pi_sub`).  The core `if_pos` is deprecated in this toolchain.
+with it (see `beta_integrand_two_pi_sub`).  The core `if_pos` and `Set.mem_setOf_eq` are
+deprecated in this toolchain (`Set.mem_ofPred_eq`).  **Avoid `congr` between two closed
+integrals or sums** with concrete integrands (`∫ … = ∫ …`, `∑ … = ∑ …`): it tries `rfl`,
+unfolds the Bochner integrals and can hit the heartbeat limit (a timeout does not mean the
+step is false).  Use `congrArg ((2 * π : ℂ)⁻¹ * ·)`, `intervalIntegral.integral_congr fun t _ =>
+_`, `Finset.sum_congr rfl fun j _ => _` instead; `congr` is harmless between two `exp`s.  When
+`rw [← intervalIntegral.integral_finsetSum …]` cannot infer the summand family
+("typeclass instance problem is stuck"), give it explicitly with `(f := fun j t => …)`.
 
 ## 2. Proofs
 
@@ -115,11 +121,17 @@ Then `conj (ph w) = ph (conj w)` (`(ph_conj w).symm`) `= ph (exp (-(↑n*↑t*I)
 `= exp (-(↑n*↑t*I)) * ph w` (`ph_mul_of_norm_eq_one`, with `‖exp (-(↑n*↑t*I))‖ = 1` by
 `Complex.norm_exp` and `simp`).
 
-**`beta_tsub_eq_conj (hc) (hj : j ≤ n)`.**  `rw [conj_beta]`, unfold `beta` on the left,
-`congr 1`, `intervalIntegral.integral_congr fun t _ => _` (or `congr 1; funext t`).  Pointwise:
-`exp (↑(n - j) * ↑t * I) * conj (ph w) = exp (-(↑j * ↑t * I)) * ph w`: rewrite
-`conj (ph w)` by the previous lemma, `Nat.cast_sub hj`, `← mul_assoc`, `← Complex.exp_add`, and
-`(↑n - ↑j) * ↑t * I + -(↑n * ↑t * I) = -(↑j * ↑t * I)` (`ring`).
+**`beta_tsub_eq_conj (hc) (hj : j ≤ n)`.**  Pointwise
+`exp (↑(n - j) * ↑t * I) * conj (ph w) = exp (-(↑j * ↑t * I)) * ph w`: rewrite `conj (ph w)` by
+the previous lemma, `Nat.cast_sub hj`, `← mul_assoc`, `← Complex.exp_add`, and
+`(↑n - ↑j) * ↑t * I + -(↑n * ↑t * I) = -(↑j * ↑t * I)` (`ring`).  Tested proof (`congrArg` and
+`integral_congr`, not `congr 1`, which times out here):
+```
+rw [conj_beta]; unfold beta
+refine congrArg ((2 * π : ℂ)⁻¹ * ·) (intervalIntegral.integral_congr fun t _ => ?_)
+rw [conj_ph_eval_circle_of_conjRecip_eq hc, Nat.cast_sub hj, ← mul_assoc, ← Complex.exp_add]
+congr 2; ring
+```
 
 **`lemma2_1_symm (hdeg) (hR) (hsymm) (hj)`.**
 `(beta_tsub_eq_conj (conjRecip_eq_self hdeg hR hsymm) hj).trans (conj_beta_eq_self hR j)`.
@@ -142,15 +154,35 @@ hR.coeff_symm hj`.
 ### 2.3 Lemma 2.2
 
 **`sum_coeff_mul_beta (hp : p.natDegree ≤ n) R`.**  Unfold `beta`.
-1. `∑_j a_j * ((2π)⁻¹ * ∫ B_j) = (2π)⁻¹ * ∑_j ∫ a_j * B_j t`
-   (`Finset.mul_sum`, `mul_left_comm`, `← intervalIntegral.integral_const_mul`).
+1. `a_j * ((2π)⁻¹ * ∫ B_j) = (2π)⁻¹ * ∫ a_j * B_j t` (pointwise `have`, by
+   `intervalIntegral.integral_const_mul` and `ring`), then `← Finset.mul_sum`.
 2. `∑_j ∫ a_j B_j = ∫ ∑_j a_j B_j` (`← intervalIntegral.integral_finsetSum`, integrability of
-   each term: `(intervalIntegrable_beta_integrand R j 0 (2π)).const_mul (p.coeff j)`).
+   each term: `(intervalIntegrable_beta_integrand R j 0 (2π)).const_mul (p.coeff j)`; the
+   summand family `f` must be given explicitly).
 3. Pointwise `∑_j a_j (e^{ijt} conj ph) = (∑_j a_j e^{ijt}) conj ph = p(e^{it}) conj ph`
-   (`mul_assoc`, `← Finset.sum_mul`, `← eval_circle hp t`).
+   (`eval_circle hp t`, `Finset.sum_mul`, `ring`).
 
-**`lemma2_2 (hdeg)`.**  `rw [sum_coeff_mul_beta hdeg R, ofReal_l1Norm]`; pointwise
-`R.eval (e t) * conj (ph (R.eval (e t))) = ↑‖R.eval (e t)‖` is `mul_conj_ph`.
+Tested proof:
+```
+unfold beta
+have h1 : ∀ j : ℕ, p.coeff j * ((2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
+    exp (↑j * ↑t * I) * conj (ph (R.eval (exp (↑t * I))))) = (2 * π : ℂ)⁻¹ *
+    ∫ t in (0 : ℝ)..2 * π,
+      p.coeff j * (exp (↑j * ↑t * I) * conj (ph (R.eval (exp (↑t * I))))) :=
+  fun j => by rw [intervalIntegral.integral_const_mul]; ring
+simp_rw [h1, ← Finset.mul_sum]
+refine congrArg ((2 * π : ℂ)⁻¹ * ·) ?_
+rw [← intervalIntegral.integral_finsetSum (f := fun (j : ℕ) (t : ℝ) => p.coeff j *
+  (exp (↑j * ↑t * I) * conj (ph (R.eval (exp (↑t * I)))))) fun j _ =>
+  (intervalIntegrable_beta_integrand R j 0 (2 * π)).const_mul (p.coeff j)]
+refine intervalIntegral.integral_congr fun t _ => ?_
+rw [eval_circle hp t, Finset.sum_mul]
+refine Finset.sum_congr rfl fun j _ => ?_
+ring
+```
+
+**`lemma2_2 (hdeg)`.**  Tested proof: `rw [sum_coeff_mul_beta hdeg R, ofReal_l1Norm]` then
+`simp_rw [mul_conj_ph]` (pointwise `R(e t) * conj (ph (R(e t))) = ↑‖R(e t)‖`).
 
 ### 2.4 Lemma B.6
 
@@ -190,13 +222,21 @@ it is `0` (`inv_zero`, `zero_mul`), matching `slope f 0 0 = 0`.
 eval_X]`, then `exp (↑t * I) ^ j = exp (↑j * ↑t * I)` (`← Complex.exp_nat_mul`, `mul_assoc`).
 
 **`slope_l1Norm_eq R j ε`.**  `slope_def_field f a b : slope f a b = (f b - f a) / (b - a)`;
-`f 0 = l1Norm R` (`Complex.ofReal_zero`, `map_zero` / `C_0`, `zero_mul`, `add_zero`).  Unfold
-`l1Norm`, rewrite the evaluation with `eval_circle_add_C_mul_X_pow R j (ε : ℂ)`;
-`(2π)⁻¹ * A - (2π)⁻¹ * B = (2π)⁻¹ * (A - B)` (`mul_sub`), `A - B = ∫ (… - …)`
-(`← intervalIntegral.integral_sub`, both integrands continuous: `fun_prop`/
-`Continuous.intervalIntegrable`), division by `ε - 0 = ε` moved inside
-(`div_eq_inv_mul`, `← intervalIntegral.integral_const_mul`, `mul_left_comm`), and `varQuot` by
-`rfl`.
+`f 0 = l1Norm R`.  Unfold `l1Norm`, rewrite the evaluation with `eval_circle_add_C_mul_X_pow`;
+`(2π)⁻¹ A - (2π)⁻¹ B = (2π)⁻¹ (A - B)`, `A - B = ∫ (… - …)` (`intervalIntegral.integral_sub`;
+the first integrand is continuous, the second is `intervalIntegrable_norm_eval_circle`), and the
+division by `ε` moves inside.  Tested proof (from the referee's test, re-run here):
+```
+rw [slope_def_field]
+simp only [Complex.ofReal_zero, map_zero, zero_mul, add_zero, sub_zero]
+unfold l1Norm varQuot
+simp_rw [eval_circle_add_C_mul_X_pow R j (_ : ℂ)]
+rw [← mul_sub, ← intervalIntegral.integral_sub (by
+    apply Continuous.intervalIntegrable; fun_prop) (intervalIntegrable_norm_eval_circle R _ _),
+  div_eq_inv_mul, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+  ← intervalIntegral.integral_const_mul]
+congr 1; funext t; ring
+```
 
 **`continuous_varQuot R j ε`.**  `unfold varQuot; fun_prop` (tested in this exact form).
 
@@ -418,9 +458,9 @@ end WL1
   the family `g_ε`, `ε → 0` (a continuous parameter); this is legitimate (sequential
   characterization, or the filter version for the countably generated filter `𝓝[≠] 0`) but not
   said.  The domination `|g_ε| ≤ 1` (TeX 1684–1691) uses `|e^{ijt}| = 1`.
-- **M02-7 (T, minor).** Lemma 2.1(3), proof (TeX 1651–1654): "`≤ (2π)⁻¹ ∫ |e^{ijt} conj R/|R|| = 1`"
-  — the last equality holds because `|R/|R|| = 1` off the finite zero set of `R ≠ 0`; only
-  `≤ 1` is needed (and true for every `R` with the convention `ph 0 = 0`).
+
+(M02-7 of the first version was rejected by the referee (rv1) and withdrawn: for `R ≠ 0` the
+integrand at TeX 1651–1654 has modulus `1` off a finite set, so the integral is exactly `1`.)
 
 ## 5. Requests
 
