@@ -915,6 +915,11 @@ T03 (OpNorm.lean, Basic.lean): all 48 declarations proved following the blueprin
 * `if_pos` replaced by `simp only [show … by omega, ↓reduceIte]` (deprecated).
 * (3.1 and 5.5 recipes pasted verbatim; they compile.)
 
+T04 (Toeplitz.lean): all 13 declarations proved, following 7.x/8.x and the §13 proofs.
+* `opNorm_toeplitz_two_mul_add_one_le`: the final add step is `simp only [Finset.sum_add_distrib, sq]`
+  then `nlinarith [hE, hO]` (linear after unfolding).
+* `tconv_two_mul_add_two`: after the rewrites, `simp only [Nat.sub_self, mul_zero]; ring`.
+
 ## 13. Appendix: tested assembly proofs
 
 The following proofs were compiled (no errors, no warnings besides `sorry`, project linters
