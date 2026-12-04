@@ -75,18 +75,18 @@ theorem integral_exp_ofReal_mul {q : ℝ} (hq : q ≠ 0) (a b : ℝ) :
 
 /-- Orthogonality: `∫₀^{2π} e^{ikt} dt = 2π` if `k = 0` and `0` otherwise. -/
 theorem integral_exp_int_mul (k : ℤ) :
-    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then 2 * π else 0 := by
+    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then (2 * π : ℂ) else 0 := by
   sorry
 
 /-- `integral_exp_int_mul` for a natural frequency. -/
 theorem integral_exp_nat_mul (k : ℕ) :
-    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then 2 * π else 0 := by
+    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then (2 * π : ℂ) else 0 := by
   sorry
 
 /-- Orthogonality: `∫₀^{2π} e^{ijt} e^{-ikt} dt = 2π` if `j = k` and `0` otherwise. -/
 theorem integral_exp_mul_exp_neg (j k : ℤ) :
     ∫ t in (0 : ℝ)..2 * π, exp (↑j * ↑t * I) * exp (-(↑k * ↑t * I)) =
-      if j = k then 2 * π else 0 := by
+      if j = k then (2 * π : ℂ) else 0 := by
   sorry
 
 /-! ### The phase `ph z = z / |z|` -/
@@ -367,6 +367,11 @@ theorem conj_fourierCoeffR (σ : ℝ → ℝ) (k : ℤ) :
 /-- `σ̂(-k) = conj σ̂(k)` for real `σ`. -/
 theorem fourierCoeffR_neg (σ : ℝ → ℝ) (k : ℤ) :
     fourierCoeffR σ (-k) = conj (fourierCoeffR σ k) := by
+  sorry
+
+/-- The Fourier coefficients of `-σ` are `-σ̂`. -/
+theorem fourierCoeffR_neg_fun (σ : ℝ → ℝ) (k : ℤ) :
+    fourierCoeffR (fun t => -σ t) k = -fourierCoeffR σ k := by
   sorry
 
 /-- `|σ̂(k)| ≤ 1` when `|σ| ≤ 1`. -/

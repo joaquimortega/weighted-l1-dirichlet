@@ -22,7 +22,7 @@ continuity of `θ ↦ ‖Q_θ‖` TeX 1538–1550, rotation invariance TeX 1603)
 | polynomials | ★`eval_circle`, `continuous_eval_circle`, `periodic_eval_circle`, `eval_conj_of_im_coeff`, `coeff_eq_integral`, `countable_setOf_exp_mul_I_eq`, `countable_setOf_eval_circle_eq_zero`, `ae_eval_circle_ne_zero`, ★`eval_comp_rotate` |
 | `L¹` norm | `ofReal_l1Norm`, `intervalIntegrable_norm_eval_circle`, ★`l1Norm_nonneg`, `l1Norm_zero`, ★`norm_coeff_le_l1Norm`, ★`l1Norm_pos`, ★`l1Norm_C_mul`, ★`l1Norm_neg`, ★`l1Norm_add_le`, ★`l1Norm_sub_le`, `l1Norm_congr`, ★`l1Norm_comp_rotate`, `l1Norm_eq_of_eval_eq` |
 | `conjRecip` | ★`coeff_conjRecip`, ★`natDegree_conjRecip_le`, ★`conjRecip_conjRecip`, `conjRecip_add`, `conjRecip_C_mul`, ★`conjRecip_eval_circle`, ★`l1Norm_conjRecip`, `natDegree_le_of_conjRecip_eq`, `coeff_reflect_of_conjRecip_eq`, `conjRecip_eq_self`, `IsRefPoly.im_coeff`, `IsRefPoly.conjRecip_eq` |
-| Fourier coefficients | `fourierCoeffR_zero`, `conj_fourierCoeffR`, ★`fourierCoeffR_neg`, ★`norm_fourierCoeffR_le`, ★`fourierCoeffR_shift`, `fourierCoeffR_const`, `fourierCoeffR_congr_ae` |
+| Fourier coefficients | `fourierCoeffR_zero`, `conj_fourierCoeffR`, ★`fourierCoeffR_neg`, ★`norm_fourierCoeffR_le`, ★`fourierCoeffR_shift`, `fourierCoeffR_const`, `fourierCoeffR_congr_ae`, `fourierCoeffR_neg_fun` |
 | `realTrig` | `continuous_realTrig`, `periodic_realTrig`, `ofReal_realTrig`, `realTrig_mul_eq`, ★`integral_realTrig_mul`, `integral_abs_realTrig_pos` |
 
 The coefficient of a rotated polynomial is already in Mathlib:
@@ -57,7 +57,16 @@ Design choices (no route changes relative to the paper; the paper uses these fac
 `exp_sub` are ambiguous: write `Complex.exp_add` etc.  Casts: `((k : ℕ) : ℤ) : ℂ` is normalized
 by `Int.cast_natCast`; `push_cast` turns `↑(a * b)` into `↑a * ↑b`.  `‖exp z‖ = Real.exp z.re`
 is `Complex.norm_exp`; after it `simp` computes `re (↑j * ↑t * I) = 0`.  The core `if_pos` is
-deprecated in this toolchain: close `ite` goals with `simp [h]`, `split_ifs` or `ite_eq_left`.
+deprecated in this toolchain: close `ite` goals with `simp [h]`, `split_ifs` or `ite_eq_left`;
+likewise `Set.mem_setOf_eq` is deprecated (use `Set.mem_ofPred_eq`, or `simp only` with the
+set-builder unfolded), which matters in the two countability lemmas.  **Avoid `congr` between
+two closed integrals or sums** (`∫ … = ∫ …`, `∑ … = ∑ …` with concrete integrands): it tries
+`rfl`, unfolds the Bochner integrals and can hit the heartbeat limit (a timeout there does
+*not* mean the step is false).  Use `congrArg` with an explicit function,
+`intervalIntegral.integral_congr fun t _ => _` or `Finset.sum_congr rfl fun k _ => _`
+instead; `congr` is fine when the integrands contain free function variables or between two
+`exp`s.  The orthogonality lemmas have a **complex** `ite` on the right
+(`if k = 0 then (2 * π : ℂ) else 0`), so `mul_ite`, `Finset.sum_ite_eq'` apply directly.
 `IntervalIntegrable` is a conjunction of two `IntegrableOn`: the real part of an interval
 integrable complex `f` is `⟨hf.1.re, hf.2.re⟩` (`MeasureTheory.Integrable.re`).  Most
 measurability/continuity side goals close by `fun_prop` (`measurable_ph` is tagged).
@@ -96,18 +105,37 @@ goal itself, which destroys the `↑(n : ℤ)` form.
 gives the result after `↑q * ↑t * I = (↑q * I) * ↑t` (`ring`, inside the integral via
 `intervalIntegral.integral_congr` or `simp_rw [mul_right_comm]`).
 
-**`integral_exp_int_mul k`.**  Case `k = 0`: the integrand is `exp 0 = 1` and
-`intervalIntegral.integral_const` gives `(2π - 0) • 1 = 2π` (`simp` closes it; tested).  Case
-`k ≠ 0`: `c = ↑k * I ≠ 0`, `integral_exp_mul_complex` gives
+**`integral_exp_int_mul k`** (right side `if k = 0 then (2 * π : ℂ) else 0`, a complex
+`ite`).  Case `k = 0`: the integrand is `exp 0 = 1` and `intervalIntegral.integral_const` gives
+`(2π - 0) • 1 = 2π` (`simp`).  Case `k ≠ 0`: `c = ↑k * I ≠ 0`, `integral_exp_mul_complex` gives
 `(exp (c * ↑(2π)) - exp (c * 0)) / c`; `c * ↑(2π) = ↑k * (2 * π * I)`, so the first exponential
-is `1` by `Complex.exp_int_mul_two_pi_mul_I`, the second is `exp 0 = 1`, difference `0`.
+is `1` by `Complex.exp_int_mul_two_pi_mul_I`, the second is `exp 0 = 1`, difference `0`.  Tested
+proof:
+```
+split_ifs with hk
+· subst hk; simp
+· have hc : ((k : ℂ) * I) ≠ 0 := mul_ne_zero (by exact_mod_cast hk) I_ne_zero
+  have := integral_exp_mul_complex (a := 0) (b := 2 * π) hc
+  simp_rw [mul_right_comm _ _ I] at this ⊢
+  rw [this]
+  have h1 : (k : ℂ) * I * ↑(2 * π) = ((k : ℤ) : ℂ) * (2 * π * I) := by push_cast; ring
+  rw [h1, Complex.exp_int_mul_two_pi_mul_I]
+  simp
+```
 
-**`integral_exp_nat_mul k`.**  `integral_exp_int_mul (k : ℤ)` after `Int.cast_natCast`
-(`push_cast`); the conditions `(k : ℤ) = 0 ↔ k = 0` by `exact_mod_cast`/`omega`.
+**`integral_exp_nat_mul k`.**  Tested proof:
+```
+have := integral_exp_int_mul (k : ℤ)
+push_cast at this
+simpa using this
+```
 
-**`integral_exp_mul_exp_neg j k`.**  Pointwise `exp (↑j * ↑t * I) * exp (-(↑k * ↑t * I)) =
-exp (↑(j - k) * ↑t * I)` (`← Complex.exp_add`, `push_cast`, `ring_nf`), then
-`integral_exp_int_mul (j - k)` and `sub_eq_zero`.
+**`integral_exp_mul_exp_neg j k`.**  Tested proof:
+```
+have h : ∀ t : ℝ, exp (↑j * ↑t * I) * exp (-(↑k * ↑t * I)) = exp (↑(j - k) * ↑t * I) :=
+  fun t => by rw [← Complex.exp_add]; push_cast; ring_nf
+simp_rw [h, integral_exp_int_mul, sub_eq_zero]
+```
 
 ### 2.2 The phase
 
@@ -148,10 +176,15 @@ Measure.restrict_le_self`).
 lemma with `hσm.aestronglyMeasurable` and `Real.norm_eq_abs`.
 
 **`intervalIntegrable_ofReal_mul (hσ : IntervalIntegrable σ volume a b) (hg : Continuous g)`.**
-`(⟨hσ.1.ofReal, hσ.2.ofReal⟩ : IntervalIntegrable (fun t => (σ t : ℂ)) volume a b)`
-(`MeasureTheory.Integrable.ofReal`), then `.mul_continuousOn hg.continuousOn`
-(`IntervalIntegrable.mul_continuousOn : IntervalIntegrable f μ a b → ContinuousOn g [[a, b]] →
-IntervalIntegrable (fun x => f x * g x) μ a b`).
+Tested proof (term mode; dot notation `(⟨…⟩ : IntervalIntegrable …).mul_continuousOn` does *not*
+work, because the anonymous constructor has type `_ ∧ _`):
+```
+IntervalIntegrable.mul_continuousOn
+  (⟨hσ.1.ofReal, hσ.2.ofReal⟩ : IntervalIntegrable (fun t => (σ t : ℂ)) volume a b)
+  hg.continuousOn
+```
+(`MeasureTheory.Integrable.ofReal`; `IntervalIntegrable.mul_continuousOn :
+IntervalIntegrable f μ a b → ContinuousOn g [[a, b]] → IntervalIntegrable (fun x => f x * g x) μ a b`.)
 
 **`integral_re_const_mul (hf) c`.**  `intervalIntegral.intervalIntegral_re (hf.const_mul c)`
 gives `∫ RCLike.re (c * f t) = RCLike.re (∫ c * f t)`; `RCLike.re_to_complex` turns `RCLike.re`
@@ -205,13 +238,30 @@ then `exp (↑t * I) ^ j = exp (↑j * (↑t * I))` (`← Complex.exp_nat_mul`) 
 and `conj (R.coeff i) = R.coeff i` (`Complex.conj_eq_iff_im.mpr (hR i)`).
 
 **`coeff_eq_integral p j`.**  Let `N = max p.natDegree j`.  By `eval_circle (le_max_left ..)`,
-the integrand is `∑_{i ≤ N} a_i e^{iit} e^{-ijt}`.  `Finset.sum_mul`, then
-`intervalIntegral.integral_finsetSum` (each term continuous: `Continuous.intervalIntegrable`),
-`intervalIntegral.integral_const_mul`, and `integral_exp_mul_exp_neg (i : ℤ) (j : ℤ)` (after
-`push_cast`/`Int.cast_natCast` to match the casts): the sum becomes
-`∑_{i ∈ range (N + 1)} a_i * (if (i : ℤ) = j then 2π else 0) = a_j * 2π`
-(`Nat.cast_inj`, `Finset.sum_ite_eq'`, `j ∈ range (N + 1)` from `le_max_right`).  Finally
-`(2π)⁻¹ * (a_j * 2π) = a_j` (`field_simp` with `two_pi_pos.ne'` cast to `ℂ`).
+the integrand is `∑_{i ≤ N} a_i e^{iit} e^{-ijt}`; integrate termwise
+(`intervalIntegral.integral_finsetSum`, each term continuous) and use
+`integral_exp_mul_exp_neg (i : ℤ) (j : ℤ)`: the sum becomes `∑_{i ≤ N} a_i (if i = j then 2π
+else 0) = a_j 2π` (`Finset.sum_ite_eq'`, `j ∈ range (N + 1)`), and `(2π)⁻¹ (a_j 2π) = a_j`.
+Tested proof (warning-free; note `mul_assoc (p.coeff _)`: a bare `simp_rw [mul_assoc]` would also
+re-associate the exponents `↑i * ↑t * I` and break the match with `integral_exp_mul_exp_neg`):
+```
+set N := max p.natDegree j
+have hN : p.natDegree ≤ N := le_max_left _ _
+simp_rw [eval_circle hN, Finset.sum_mul]
+rw [intervalIntegral.integral_finsetSum (fun i _ => by
+  apply Continuous.intervalIntegrable; fun_prop)]
+simp_rw [mul_assoc (p.coeff _), intervalIntegral.integral_const_mul]
+have key : ∀ i : ℕ, ∫ t in (0 : ℝ)..2 * π, exp (↑i * ↑t * I) * exp (-(↑j * ↑t * I)) =
+    if i = j then (2 * π : ℂ) else 0 := by
+  intro i
+  have := integral_exp_mul_exp_neg (i : ℤ) (j : ℤ)
+  push_cast at this
+  simpa [Nat.cast_inj] using this
+simp_rw [key, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_range]
+have hjN : j < N + 1 := Nat.lt_succ_of_le (le_max_right _ _)
+simp only [hjN, ↓reduceIte]
+field_simp
+```
 
 **`countable_setOf_exp_mul_I_eq z`.**  If the set is empty, `Set.countable_empty`.  Otherwise
 pick `s` with `exp (↑s * I) = z`; the set is contained in `Set.range (fun n : ℤ => s + n * (2π))`
@@ -275,10 +325,18 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
   `l1Norm (q - p) = l1Norm (-(p - q)) = l1Norm (p - q)` (`neg_sub`, `l1Norm_neg`).
 * **`l1Norm_congr (h)`**: unfold `l1Norm`; `funext h` / `simp_rw [h]`.
 * **`l1Norm_comp_rotate p τ`**: by `eval_comp_rotate` and `← Complex.exp_add`,
-  `(p.comp (C (exp (↑τ * I)) * X)).eval (exp (↑t * I)) = p.eval (exp (↑(t + τ) * I))`
-  (`push_cast; ring_nf`).  So the integrand is `f (t + τ)` with `f t = ‖p.eval (exp (↑t * I))‖`,
-  which is `2π`-periodic (`(periodic_eval_circle p).comp norm`, i.e. `Function.Periodic.comp`);
-  conclude with `integral_comp_add_of_periodic`.
+  `(p.comp (C (exp (↑τ * I)) * X)).eval (exp (↑t * I)) = p.eval (exp (↑(t + τ) * I))`, so the
+  integrand is `f (t + τ)` with `f t = ‖p.eval (exp (↑t * I))‖`, which is `2π`-periodic
+  (`(periodic_eval_circle p).comp _`); conclude with `integral_comp_add_of_periodic`.  The
+  pointwise identity must be stated with `f` as an explicit lambda.  Tested proof:
+  ```
+  unfold l1Norm; congr 1
+  have h : ∀ t : ℝ, ‖(p.comp (C (exp (↑τ * I)) * X)).eval (exp (↑t * I))‖ =
+      (fun t : ℝ => ‖p.eval (exp (↑t * I))‖) (t + τ) := by
+    intro t; simp only [eval_comp_rotate, ← Complex.exp_add]; congr 3; push_cast; ring
+  simp_rw [h]
+  exact integral_comp_add_of_periodic ((periodic_eval_circle p).comp _) τ
+  ```
 * **`l1Norm_eq_of_eval_eq (h : ∀ z, p.eval z = c * q.eval (exp (↑τ * I) * z))`**:
   `p = C c * q.comp (C (exp (↑τ * I)) * X)` by `Polynomial.funext` (`ℂ` is infinite) and
   `eval_mul`, `eval_C`, `eval_comp_rotate`; then `l1Norm_C_mul` and `l1Norm_comp_rotate`.
@@ -369,30 +427,62 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
   ```
   (Mathematically: `∫₀^{2π} σ(t+θ) e^{-ikt} dt = e^{ikθ} ∫₀^{2π} g(t+θ) dt = e^{ikθ} ∫₀^{2π} g`,
   `g(u) = σ(u) e^{-iku}` being `2π`-periodic.)
-* **`fourierCoeffR_const c k`**: `intervalIntegral.integral_const_mul`; rewrite
-  `-(↑k * ↑t * I) = ↑(-k) * ↑t * I` (`push_cast; ring`) and use `integral_exp_int_mul (-k)`,
-  `neg_eq_zero`; `split_ifs`; `(2π)⁻¹ * (c * 2π) = c` by `field_simp`.
+* **`fourierCoeffR_const c k`**: tested proof:
+  ```
+  unfold fourierCoeffR
+  rw [intervalIntegral.integral_const_mul]
+  have h : ∀ t : ℝ, exp (-(↑k * ↑t * I)) = exp (↑(-k) * ↑t * I) := fun t => by
+    push_cast; ring_nf
+  simp_rw [h, integral_exp_int_mul (-k), neg_eq_zero]
+  split_ifs with hk
+  · field_simp
+  · simp
+  ```
+* **`fourierCoeffR_neg_fun σ k`** (`fourierCoeffR (fun t => -σ t) k = -fourierCoeffR σ k`; the
+  name `fourierCoeffR_neg` is the `k ↦ -k` lemma): tested proof:
+  ```
+  unfold fourierCoeffR
+  simp only [Complex.ofReal_neg, neg_mul, intervalIntegral.integral_neg, mul_neg]
+  ```
+  (M09 currently proves the same fact as a private `fourierCoeffR_fun_neg`; it can use this.)
 * **`fourierCoeffR_congr_ae (h : σ =ᵐ[volume.restrict (Ioc 0 (2π))] τ) k`**: `congr 1`;
   `intervalIntegral.integral_congr_ae (h : ∀ᵐ x ∂μ, x ∈ Ι a b → f x = g x)`; convert `h` with
   `Set.uIoc_of_le two_pi_pos.le` and `ae_restrict_iff' measurableSet_Ioc` (`filter_upwards`,
   then `rw [h t]`).  Used by M08 (case `σ̂(0) = 1`: `σ = 1` a.e. on `(0, 2π]`, obtained from
-  `intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae` applied to `1 - σ ≥ 0`) and by
-  M09 (`σ_*` agrees with the phase a.e.).
+  `intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae` applied to `1 - σ ≥ 0`).
 
 ### 2.8 Real trigonometric polynomials
 
 `realTrig d ξ₀ ξ t = ξ₀ + 2 * (∑ k ∈ Icc 1 d, ξ k * exp (↑k * ↑t * I)).re` (Defs).
 
 * **`continuous_realTrig`**: `unfold realTrig; fun_prop` (tested).
-* **`periodic_realTrig`**: unfold; `periodic_exp_int_mul k` with `k = (k : ℕ)` cast
-  (`Int.cast_natCast`), or directly `push_cast; ring_nf; Complex.exp_add,
-  Complex.exp_nat_mul_two_pi_mul_I`; `Finset.sum_congr`.
-* **`ofReal_realTrig d ξ₀ ξ t`**: `2 * ↑(z.re) = z + conj z` (`Complex.add_conj : z + conj z =
-  ↑(2 * z.re)`), `map_sum`, `map_mul`, `conj_exp_nat_mul`, `Finset.sum_add_distrib`;
-  `push_cast; ring`.
-* **`realTrig_mul_eq d ξ₀ ξ σ t`**: `add_mul`, `mul_assoc`; `(S.re) * σ t = (S * ↑(σ t)).re`
-  (`Complex.re_mul_ofReal`), `Finset.sum_mul`, `Complex.re_sum`, and
-  `ξ k * e * ↑(σ t) = ξ k * (↑(σ t) * e)` (`ring`).
+* **`periodic_realTrig`**: tested proof (`congrArg`, not `congr`: see the hints):
+  ```
+  intro t; unfold realTrig
+  refine congrArg (fun S : ℂ => ξ₀ + 2 * S.re) (Finset.sum_congr rfl fun k _ => ?_)
+  have := periodic_exp_int_mul k t
+  push_cast at this ⊢
+  rw [this]
+  ```
+* **`ofReal_realTrig d ξ₀ ξ t`**: `Complex.add_conj : z + conj z = ↑(2 * z.re)`, used before any
+  `push_cast` (which would split `↑(2 * S.re)` into `2 * ↑S.re`).  Tested proof:
+  ```
+  unfold realTrig
+  have h2 : ∀ S : ℂ, ((ξ₀ + 2 * S.re : ℝ) : ℂ) = ξ₀ + (S + conj S) := fun S => by
+    rw [Complex.add_conj]; push_cast; ring
+  rw [h2, map_sum, ← Finset.sum_add_distrib]
+  simp only [map_mul, conj_exp_nat_mul]
+  ```
+* **`realTrig_mul_eq d ξ₀ ξ σ t`**: `(S.re) * σ t = (S * ↑(σ t)).re` (`Complex.re_mul_ofReal`),
+  `Finset.sum_mul` (with explicit `s`, `f`), `Complex.re_sum`.  Tested proof:
+  ```
+  unfold realTrig
+  rw [add_mul, mul_assoc, ← Complex.re_mul_ofReal,
+    Finset.sum_mul (s := Finset.Icc 1 d) (f := fun k => ξ k * exp (↑k * ↑t * I)),
+    Complex.re_sum]
+  refine congrArg (fun S : ℝ => ξ₀ * σ t + 2 * S) (Finset.sum_congr rfl fun k _ => ?_)
+  ring_nf
+  ```
 * **`integral_realTrig_mul d ξ₀ ξ (hσ)`**: tested proof (this exact text compiles against the
   scaffold):
   ```
@@ -476,18 +566,18 @@ theorem integral_exp_ofReal_mul {q : ℝ} (hq : q ≠ 0) (a b : ℝ) :
 
 /-- Orthogonality: `∫₀^{2π} e^{ikt} dt = 2π` if `k = 0` and `0` otherwise. -/
 theorem integral_exp_int_mul (k : ℤ) :
-    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then 2 * π else 0 := by
+    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then (2 * π : ℂ) else 0 := by
   sorry
 
 /-- `integral_exp_int_mul` for a natural frequency. -/
 theorem integral_exp_nat_mul (k : ℕ) :
-    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then 2 * π else 0 := by
+    ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then (2 * π : ℂ) else 0 := by
   sorry
 
 /-- Orthogonality: `∫₀^{2π} e^{ijt} e^{-ikt} dt = 2π` if `j = k` and `0` otherwise. -/
 theorem integral_exp_mul_exp_neg (j k : ℤ) :
     ∫ t in (0 : ℝ)..2 * π, exp (↑j * ↑t * I) * exp (-(↑k * ↑t * I)) =
-      if j = k then 2 * π else 0 := by
+      if j = k then (2 * π : ℂ) else 0 := by
   sorry
 
 /-! ### The phase `ph z = z / |z|` -/
@@ -770,6 +860,11 @@ theorem fourierCoeffR_neg (σ : ℝ → ℝ) (k : ℤ) :
     fourierCoeffR σ (-k) = conj (fourierCoeffR σ k) := by
   sorry
 
+/-- The Fourier coefficients of `-σ` are `-σ̂`. -/
+theorem fourierCoeffR_neg_fun (σ : ℝ → ℝ) (k : ℤ) :
+    fourierCoeffR (fun t => -σ t) k = -fourierCoeffR σ k := by
+  sorry
+
 /-- `|σ̂(k)| ≤ 1` when `|σ| ≤ 1`. -/
 theorem norm_fourierCoeffR_le {σ : ℝ → ℝ} (hσ : ∀ t, |σ t| ≤ 1) (k : ℤ) :
     ‖fourierCoeffR σ k‖ ≤ 1 := by
@@ -835,30 +930,32 @@ end WL1
 
 ## 4. NOTEBOOK candidates
 
-- **M01-1 (S).** Corollary 4.7, (4.17) (TeX 566–579, p. 9): "By orthogonality, …" integrates
-  the product of `T` with the *infinite* series `Re ∑_{k ≥ d+1} δ_k r^k e^{ikt}` term by term
-  (needs uniform convergence on `|z| = r < 1`, not mentioned).  The formalization proves the
-  orthogonality once for an arbitrary integrable real `σ`
+- **M01-1 (G; route S).** Corollary 4.7, (4.17) (TeX 566–579, p. 9): "By orthogonality, …"
+  integrates the product of `T` with the *infinite* series `Re ∑_{k ≥ d+1} δ_k r^k e^{ikt}` term
+  by term ("Any term with … vanishes", TeX 576); this needs uniform convergence on
+  `|z| = r < 1`, which is not mentioned.  The formalization proves the orthogonality once for an
+  arbitrary integrable real `σ`
   (`integral_realTrig_mul`: `(2π)⁻¹ ∫ T σ = ξ₀ Re σ̂(0) + 2 ∑_{k ≤ d} Re(ξ_k conj σ̂(k))`), so only
   the Fourier coefficients `Û_r(k)`, `0 ≤ k ≤ d`, of `U_r = Re H(re^{it})` are needed (M08,
   `circleCoeff_eq_taylorCoeff`); the tail never appears.  The same lemma covers the §3 sketch
   (TeX 227–233), (7.2) in Lemma 7.3 (TeX 1057–1060) and (7.9), (7.15) in Lemmas 7.5, 7.7
   (TeX 1238–1247, 1459–1462).
-- **M01-2 (G).** Lemma 7.5 (TeX 1234–1237, p. 18) and Lemma 7.7 (TeX 1455–1458, p. 21): "By a
-  change of variables `u = t + θ`, `ĝ(k) = e^{ikθ} σ̂_*(k)`" also uses the `2π`-periodicity of
-  `σ_*` (resp. `σ_n`) to move `[θ, 2π + θ]` back to `[0, 2π]`; true because these are functions
-  of `e^{it}` (resp. `e^{2it}` and `e^{-int}` with `n` integer).  `fourierCoeffR_shift` has
-  the periodicity hypothesis.
-- **M01-3 (S).** Positivity `‖p‖_{L¹} > 0` for `p ≠ 0` (used e.g. in Lemma 7.3,
-  TeX 1073, for the trigonometric polynomial `T`): for polynomials it follows from `|a_j| ≤ ‖p‖_{L¹}`
-  (`norm_coeff_le_l1Norm`), with no measure theory.
+- **M01-2 (G, minor).** Lemma 7.5 (TeX 1234–1237, p. 18) and Lemma 7.7 (TeX 1455–1458, p. 21):
+  "By a change of variables `u = t + θ`, `ĝ(k) = e^{ikθ} σ̂_*(k)`" also uses the
+  `2π`-periodicity of `σ_*` (resp. `σ_n`) to move `[θ, 2π + θ]` back to `[0, 2π]`; true
+  because these are functions of `e^{it}` (resp. `e^{2it}` and `e^{-int}` with `n` integer).
+  Moreover (7.9) (TeX 1241–1242) also uses the case `k = 0`, `(2π)⁻¹ ∫ g = σ̂_*(0) = β_m(D_{2m})`,
+  while the shift formula is stated only for `1 ≤ k ≤ m` (TeX 1234–1236); the same periodicity
+  argument applies.  `fourierCoeffR_shift` has the periodicity hypothesis and covers every
+  `k : ℤ`, including `k = 0`.
 - **M01-4 (D).** `ph 0 = 0` is used everywhere (Defs); the identities `z · conj(ph z) = |z|` and
   `|z| ph z = z` hold for all `z`, so integrands such as `R conj(R)/|R|` (Lemma 2.2,
   TeX 1663) are defined and equal to `|R|` everywhere, not only off the zero set of `R`.
-- **M01-5 (G, minor).** Lemma 6.1, TeX 737 ("On `T`, `p*(e^{it}) = e^{int} conj p(e^{it})`") and
-  Corollary 1.2, TeX 1541 (`‖p*‖_{L¹} = ‖p‖_{L¹}`): both need `deg p ≤ n` (relative to the
-  degree bound `n` of `p*`); true in context.  `conjRecip_eval_circle`, `l1Norm_conjRecip`
-  carry the hypothesis `p.natDegree ≤ n`.
+
+(M01-3 and M01-5 of the first version were rejected by the referee (rv1) and withdrawn: the
+positivity `‖T‖_{L¹} > 0` at TeX 1073 is standard (formalized by `integral_abs_realTrig_pos`;
+the coefficient argument remains a remark for `l1Norm_pos`), and `deg p ≤ n` is part of
+Definition 3.1, TeX 192–198.)
 
 ## 5. Requests
 
@@ -868,7 +965,7 @@ end WL1
   `integral_comp_two_pi_sub`, `fourierCoeffR_congr_ae`, `fourierCoeffR_const`,
   `integral_abs_realTrig_pos`, `ofReal_realTrig`, `l1Norm_eq_of_eval_eq`, the phase API,
   `ae_eval_circle_ne_zero`, `coeff_reflect_of_conjRecip_eq`, `IsRefPoly.conjRecip_eq`,
-  `conjRecip_add`, `conjRecip_C_mul`) to README §5, so that E (M09/M10), D (M08/M12) and F
+  `conjRecip_add`, `conjRecip_C_mul`, `fourierCoeffR_neg_fun`) to README §5, so that E (M09/M10), D (M08/M12) and F
   (M11/M13) use them instead of re-proving them; if their parallel docs introduced duplicates
   (likely candidates: the doubling formula `∫₀^{2π} f(2t) = ∫₀^{2π} f`, the shift of `σ`, the
   phase lemmas), keep the M01 versions.
