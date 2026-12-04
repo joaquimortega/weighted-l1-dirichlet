@@ -45,6 +45,18 @@ theorem fourierCoeffR_sigmaOdd_dirichlet_odd_pos {m ℓ : ℕ} (hℓ : ℓ ≤ m
 
 /-! ### The polynomial `T = V` -/
 
+/-- A sum over `0 ≤ j ≤ 2m+1` of a function symmetric about `m + 1/2`:
+`∑_{j=0}^{2m+1} f_j = 2 ∑_{ℓ=0}^m f_{m+1+ℓ}`. -/
+private theorem sum_range_two_mul_add_two_of_symm {m : ℕ} (f : ℕ → ℝ)
+    (hf : ∀ j ≤ 2 * m + 1, f (2 * m + 1 - j) = f j) :
+    ∑ j ∈ Finset.range (2 * m + 2), f j = 2 * ∑ ℓ ∈ Finset.range (m + 1), f (m + 1 + ℓ) := by
+  sorry
+
+/-- A sum over `1 ≤ k ≤ 2m+1` of a function vanishing at even `k` is the sum over `k = 2ℓ+1`. -/
+private theorem sum_Icc_eq_sum_odd {m : ℕ} (g : ℕ → ℝ) (hg : ∀ k, Even k → g k = 0) :
+    ∑ k ∈ Finset.Icc 1 (2 * m + 1), g k = ∑ ℓ ∈ Finset.range (m + 1), g (2 * ℓ + 1) := by
+  sorry
+
 /-- The weighted sum of Proposition 5.1 in the odd centred form (TeX lines 1418–1421):
 `∑_j β_j |a_j| = 2 ∑_{k=1}^n σ̂_n(k) |ξ_k|`. -/
 theorem sum_beta_dirichlet_odd {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m + 1) p = p) :

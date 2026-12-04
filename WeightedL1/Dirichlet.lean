@@ -171,6 +171,26 @@ theorem sigmaOdd_dirichlet_of_mem {n k : ℕ} (hk : k ≤ n) {t : ℝ}
     sigmaOdd n (dirichlet n) t = (-1) ^ k := by
   sorry
 
+/-- The sign change of `σ_*` (`R = D_{2m}`) at `s = 2π(i+1)/(2m+1)`, `i < 2m`: `(-1)^i` on
+`(s - 2π/(2m+1), s)` and `-(-1)^i` on `(s, s + 2π/(2m+1))` (TeX lines 1249–1256; the form of
+the hypotheses of `realTrig_eq_zero_of_jump`, M13). -/
+theorem sigmaEven_dirichlet_jump {m i : ℕ} (hi : i < 2 * m) :
+    (∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1) - 2 * π / (2 * m + 1))
+        (2 * π * (i + 1) / (2 * m + 1)), sigmaEven m (dirichlet (2 * m)) t = (-1) ^ i) ∧
+      ∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1))
+        (2 * π * (i + 1) / (2 * m + 1) + 2 * π / (2 * m + 1)),
+        sigmaEven m (dirichlet (2 * m)) t = -(-1) ^ i := by
+  sorry
+
+/-- The sign change of `σ_n` (`R = D_n`) at `s = π(i+1)/(n+1)`, `i < n`: `(-1)^i` on
+`(s - π/(n+1), s)` and `-(-1)^i` on `(s, s + π/(n+1))` (TeX lines 1465–1476). -/
+theorem sigmaOdd_dirichlet_jump {n i : ℕ} (hi : i < n) :
+    (∀ t ∈ Set.Ioo (π * (i + 1) / (n + 1) - π / (n + 1)) (π * (i + 1) / (n + 1)),
+        sigmaOdd n (dirichlet n) t = (-1) ^ i) ∧
+      ∀ t ∈ Set.Ioo (π * (i + 1) / (n + 1)) (π * (i + 1) / (n + 1) + π / (n + 1)),
+        sigmaOdd n (dirichlet n) t = -(-1) ^ i := by
+  sorry
+
 /-! ### Lemma 7.1 -/
 
 /-- `β_j(D_n) = (2π)⁻¹ ∫₀^{2π} e^{i(j - n/2)t} sgn(sin((n+1)t/2)) dt` (TeX line 914). -/
@@ -178,6 +198,23 @@ theorem beta_dirichlet_eq_integral (n j : ℕ) :
     beta (dirichlet n) j = (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
       exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) := by
+  sorry
+
+/-- On the `k`-th interval `(2πk/(n+1), 2π(k+1)/(n+1))`, `sgn(sin((n+1)t/2)) = (-1)^k`, so the
+integral of `e^{iqt} sgn(sin((n+1)t/2))` over it is `(-1)^k ∫ e^{iqt}`. -/
+theorem integral_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
+    ∫ t in (2 * π * k / (n + 1) : ℝ)..(2 * π * (k + 1) / (n + 1) : ℝ),
+        exp (((q * t : ℝ) : ℂ) * I) * ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =
+      (-1 : ℂ) ^ k * ∫ t in (2 * π * k / (n + 1) : ℝ)..(2 * π * (k + 1) / (n + 1) : ℝ),
+        exp (((q * t : ℝ) : ℂ) * I) := by
+  sorry
+
+/-- The integrand of (7.1) is interval integrable on the `k`-th interval. -/
+theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
+    IntervalIntegrable
+      (fun t : ℝ => exp (((q * t : ℝ) : ℂ) * I) *
+        ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ))
+      MeasureTheory.volume (2 * π * k / (n + 1)) (2 * π * (k + 1) / (n + 1)) := by
   sorry
 
 /-- Splitting the integral of (7.1) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
@@ -250,6 +287,11 @@ theorem ofReal_re_beta_dirichlet (n j : ℕ) :
 
 /-- `Re β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
 theorem re_beta_dirichlet_pos {n j : ℕ} (hj : j ≤ n) : 0 < (beta (dirichlet n) j).re := by
+  sorry
+
+/-- Symmetry of the weights of `D_n`: `β_{n-j}(D_n) = β_j(D_n)` (Lemma 2.1 (2)). -/
+theorem beta_dirichlet_symm {n j : ℕ} (hj : j ≤ n) :
+    beta (dirichlet n) (n - j) = beta (dirichlet n) j := by
   sorry
 
 /-! ### Corollary 7.2 -/

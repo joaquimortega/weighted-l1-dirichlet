@@ -18,7 +18,7 @@ TeX lines 1160–1266), Lemma 7.7 (pp. 20–22, TeX lines 1360–1489), proof of
   `coeff_conjRecip`, `l1Norm_C_mul`, `l1Norm_neg`, `l1Norm_pos`, `l1Norm_comp_rotate`; requested
   extras: `ph` API (`norm_ph_le_one`, `ph_zero`, `ph_ofReal_of_pos`, `mul_conj_ph`),
   `continuous_realTrig`, `periodic_realTrig`, `im_fourierCoeffR_zero`.
-* M02 (A, pinned): `lemma2_1_symm`.
+* M02 (A, pinned): none directly (through M11's `beta_dirichlet_symm`).
 * M03/M07 (B): `toeplitz` domination `opNorm_toeplitz_le_of_norm_le`; pinned `lemmaB_3`,
   `lemma7_6`, `theorem4_2`.
 * M04/M05/M06 (C): pinned `lemmaB_2`, `lemma7_4`; `taylorCoeff_zero`, jets of polynomials
@@ -33,7 +33,7 @@ TeX lines 1160–1266), Lemma 7.7 (pp. 20–22, TeX lines 1360–1489), proof of
   `continuous_l1Norm_Qθ`; pinned `lemma6_1`, `lemmaB_4`.
 * M11 (F): `isRefPoly_dirichlet`, `lemma7_1`, `lemma7_1_pos`, `re_beta_dirichlet_pos`,
   `ofReal_re_beta_dirichlet`, `l1Norm_dirichlet_eq_sum`, `sum_beta_dirichlet_mul_le`,
-  `sigmaEven_dirichlet_of_mem`, `sigmaOdd_dirichlet_of_mem`, `coeff_dirichlet_comp`,
+  `beta_dirichlet_symm`, `sigmaEven_dirichlet_jump`, `sigmaOdd_dirichlet_jump`, `coeff_dirichlet_comp`,
   `natDegree_dirichlet_comp_le`, `eval_dirichlet`, `eval_dirichlet_zero`, `eval_dirichlet_one`,
   `dirichlet_eval_exp_two_pi`, `injective_exp_two_pi_mul_div`.
 
@@ -82,6 +82,21 @@ Casts used throughout: `((r : ℝ) : ℂ)` for real numbers inside `exp`, `fouri
 `0 ≤ fourierCoeffR σ k` (`ComplexOrder`: `0 ≤ z ↔ 0 ≤ z.re ∧ 0 = z.im`, `Complex.nonneg_iff`) or
 `(fourierCoeffR σ k).im = 0`; from `0 < z` one gets `z = ↑z.re` (`Complex.pos_iff`,
 `Complex.ext`).
+
+**Mathlib version notes** (pinned Mathlib): `if_pos`/`if_neg` are deprecated — use
+`ite_eq_left h`/`ite_eq_right h`, `simp [h]` or `split_ifs`; `Fin.lt_iff_val_lt_val` is
+deprecated (`Fin.lt_def`, `Fin.le_def`); `continuous_finsetSum`; `Even.zero` (there is no
+`even_zero`); `MeasureTheory.ae_of_all`.  Every Mathlib name cited below was checked with
+`#check`.  `λ` is a keyword: name the unimodular factor `lam`.
+
+**Compose check.**  The assembly proofs of `norm_eq_of_opNorm_toeplitz`,
+`norm_eq_of_opNorm_toeplitz_odd`, `alpha_eta_of_equality` (items 1–2), `even_norm_eta_eq_alpha`,
+the `lemma7_4` calls of `even_phase` and `odd_phase`, `even_roots`/`odd_roots` (jump step),
+`odd_norm_eta_eq_alpha`, `lemma7_5_of_pos`, `lemma7_5`, `lemma7_7`,
+`eq_const_mul_dirichlet_of_conjRecip`, `integral_defect_eq_zero`, `defect_eq_zero`,
+`corollary1_2_forward_of_pos` (skeleton), `corollary1_2_eq_iff` and `corollary1_2_unique` were
+compiled against the scaffold (with the pinned statements of other owners as `sorry` stubs and
+arithmetic side goals as `sorry`).  The verified Lean of the key steps is reproduced in §13.
 
 ---
 
@@ -134,12 +149,13 @@ Unfold.  Inner sum at `-z`: termwise `q_k (-z)^k = -(q_k z^k)` for `k ∈ Icc 1 
 ### 3.1 `norm_eq_of_opNorm_toeplitz`
 `A = toeplitz d α`, `B = toeplitz d η`.  Entries: `toeplitz d c i j = if (j : ℕ) ≤ i then
 c (i - j) else 0` (`toeplitz`, `Matrix.of_apply`); `j ≤ i` in `Fin` is `(j : ℕ) ≤ i`
-(`Fin.le_iff_val_le_val`); `(i : ℕ) ≤ d` (`Fin.is_le`).
+(`Fin.le_def`); `(i : ℕ) ≤ d` (`Fin.is_le`).
 1. `opNorm B ≤ opNorm A` by B's domination lemma `opNorm_toeplitz_le_of_norm_le` with
    `∀ k ≤ d, (‖η k‖ : ℂ) ≤ α k` (`hle`) (**bridge**, see Requests for the form).
 2. `1 = opNorm B ≤ opNorm A ≤ 1`, so `opNorm A = opNorm B` (`le_antisymm`, `hη`, `hα`).
-3. `lemmaB_3` (pinned) with `hA i j hji : 0 < A i j` (`if_pos`, `hpos (i - j) (by omega)`),
-   `hAu`, `hBu` (`i < j ⇒ ¬ (j : ℕ) ≤ i ⇒ if_neg`), `hBA i j hji` (`if_pos`, `hle`), `hnorm` from 2.
+3. `lemmaB_3` (pinned) with `hA i j hji : 0 < A i j` (`Fin.le_def`, `ite_true`,
+   `hpos (i - j) (by omega)`), `hAu`, `hBu` (`i < j ⇒ ¬ (j : ℕ) ≤ i`, `simp [toeplitz, not_le.mpr hij]`),
+   `hBA i j hji` (`hle`), `hnorm` from 2.
 4. Evaluate at `i = ⟨k, by omega⟩`, `j = 0`: `(‖η (k - 0)‖ : ℂ) = α (k - 0)`, `Nat.sub_zero`.
 
 ### 3.2 `norm_eq_of_opNorm_toeplitz_odd`
@@ -166,34 +182,41 @@ hypothesis `σ̂(0) > 0`).  Mathematical content (paper gap, NOTEBOOK N13-2): in
 expansion `α_k = ∑_r t_r(πσ̂(0)/4) [z^k] (π/4 (H_* - σ̂(0)))^r` the `r = 1` term is
 `t_1 · (π/2) σ̂(k)` with `t_1 = 1 + tan²(πσ̂(0)/4) ≥ 1`, and the other terms are `≥ 0`.
 
-### 4.3 `taylorCoeff_tanHerglotz_eq` (truncation; **bridge** to C and D)
-`F₁ z = ↑π/4 * herglotz σ z`, `F₂ z = ↑x + ∑_{i ∈ Icc 1 N} ↑(π/2 · (σ̂ i).re) * z^i`;
-`tanHerglotz σ = Complex.tan ∘ F₁` and the right-hand function is `Complex.tan ∘ F₂`
-(definitional).  Apply `lemmaB_2` (pinned) with `ψ = Complex.tan`, `d = N`:
-* `h₁ : AnalyticAt ℂ F₁ 0`: D's analyticity of `herglotz σ` on `ball 0 1` (Lemma 4.5 (1);
-  `DifferentiableOn.analyticAt` with `Metric.ball_mem_nhds 0 one_pos`), then
-  `analyticAt_const.mul`.
-* `h₂ : AnalyticAt ℂ F₂ 0`: polynomial function (`Differentiable.analyticAt` with
-  `Differentiable` by `fun_prop`, or `AnalyticOnNhd.eval_polynomial`).
-* `h : ∀ k ≤ N, taylorCoeff F₁ k = taylorCoeff F₂ k`:
-  - `taylorCoeff F₁ k = ↑π/4 * taylorCoeff (herglotz σ) k` (`taylorCoeff`,
-    `iteratedDeriv_const_mul_field`, `mul_div_assoc`);
-  - `taylorCoeff (herglotz σ) k = if k = 0 then σ̂(0) else 2 σ̂(k)` (D, Lemma 4.5 jet);
-  - `taylorCoeff F₂ k = if k = 0 then ↑x else ↑(π/2 (σ̂ k).re)` for `k ≤ N`: C's jet API —
-    `F₂` has the exact jet `c` (`c 0 = x`, `c i = v_i` on `Icc 1 N`), since
-    `F₂ z - ∑_{k ≤ N} c_k z^k = 0` identically (`Finset.sum_range_succ'` to split off `k = 0`,
-    `Finset.range_eq_Ico`, `Finset.sum_Ico_eq_sum_range` / reindexing `Icc 1 N`), so `HasJet F₂ N
-    c` (`Asymptotics.isBigO_zero`), and `HasJet.unique` with `AnalyticAt.hasJet_taylorCoeff h₂`
-    (or C's `taylorCoeff` lemma for polynomials);
-  - match: `k = 0`: `π/4 σ̂(0) = ↑x` by `hx` and `σ̂(0) = ↑(σ̂(0)).re` (A's
-    `im_fourierCoeffR_zero`, or `intervalIntegral.integral_ofReal` on the definition);
-    `k ≥ 1`: `π/4 · 2 σ̂(k) = ↑(π/2 (σ̂ k).re)` since `σ̂(k)` is real (`hk`, `Complex.nonneg_iff`).
-* `hψ : AnalyticAt ℂ Complex.tan (F₁ 0)`: `F₁ 0 = ↑x` (the `k = 0` case above, `taylorCoeff f 0 =
-  f 0`), `|x| ≤ π/4` (`|σ̂(0).re| ≤ ‖σ̂(0)‖ ≤ 1`, A's `norm_fourierCoeffR_le` with `hσ`), so
-  `Complex.cos ↑x = ↑(Real.cos x) ≠ 0` (`Real.cos_pos_of_mem_Ioo`); `Complex.tan = sin / cos`
-  is analytic there (`Complex.analyticOnNhd_sin`, `Complex.analyticOnNhd_cos`, `AnalyticAt.div`;
-  or C's lemma).
-Conclusion of `lemmaB_2` at `k ≤ N`.
+### 4.3 Truncation: `taylorCoeff_const_add_sum_pow` (private), `analyticAt_tan_ofReal` (private),
+### `taylorCoeff_mul_herglotz` (**bridge** to D), `taylorCoeff_tanHerglotz_eq` (**bridge** to C)
+* `taylorCoeff_const_add_sum_pow` (`k ≤ N`): the function `F₂ z = x + ∑_{i ∈ Icc 1 N} c_i z^i` has
+  the exact jet `e` with `e 0 = x`, `e i = c i` (`1 ≤ i ≤ N`): `F₂ z - ∑_{k ≤ N} e_k z^k = 0`
+  identically (`Finset.sum_range_succ'` to split off `k = 0`; `Finset.range_eq_Ico`,
+  `Finset.sum_Ico_eq_sum_range` and `Finset.Ico_add_one_right_eq_Icc` to reindex `Icc 1 N`), so
+  `HasJet F₂ N e` (`Asymptotics.isBigO_zero` after `simp`), and `HasJet.unique` with C's
+  `AnalyticAt.hasJet_taylorCoeff` (`F₂` is entire: `Differentiable.analyticAt`, `fun_prop`) gives
+  `taylorCoeff F₂ k = e k`.  (If C provides the Taylor coefficients of polynomial functions,
+  use that instead.)  Alternative without jets: `F₂ = fun z => P.eval z` for
+  `P = C x + ∑ C (c i) * X ^ i`, and `iteratedDeriv` of `Polynomial.eval` via
+  `Polynomial.iterate_derivative` lemmas; the jet route is shorter.
+* `analyticAt_tan_ofReal` (`|x| < π/2`): `Complex.cos ↑x = ↑(Real.cos x) ≠ 0`
+  (`Complex.ofReal_cos`, `Real.cos_pos_of_mem_Ioo`), `Complex.tan z = sin z / cos z` (definition,
+  `Complex.tan_eq_sin_div_cos`), `(Complex.analyticOnNhd_sin _ (Set.mem_univ _)).div
+  (Complex.analyticOnNhd_cos _ (Set.mem_univ _)) hcos` (`AnalyticAt.div`), or C's lemma.
+* `taylorCoeff_mul_herglotz`: `taylorCoeff (fun z => ↑π/4 * herglotz σ z) k =
+  ↑π/4 * taylorCoeff (herglotz σ) k` (`taylorCoeff`, `iteratedDeriv_const_mul_field`,
+  `mul_div_assoc`) and D's Taylor coefficients of `H_*` (Lemma 4.5:
+  `σ̂(0)` for `k = 0`, `2σ̂(k)` for `k ≥ 1`); `↑π/4 * (2 * σ̂ k) = ↑π/2 * σ̂ k` (`ring`).
+* `taylorCoeff_tanHerglotz_eq`: `F₁ z = ↑π/4 * herglotz σ z`, `F₂ z = ↑x + ∑_{i ∈ Icc 1 N}
+  ↑(π/2 · (σ̂ i).re) * z^i`; `tanHerglotz σ = Complex.tan ∘ F₁` and the right-hand function is
+  `Complex.tan ∘ F₂` (definitional; `show`).  `lemmaB_2` (pinned) with `ψ = Complex.tan`, `d = N`:
+  - `h₁ : AnalyticAt ℂ F₁ 0`: D's analyticity of `herglotz σ` on `ball 0 1` (Lemma 4.5 (1);
+    `DifferentiableOn.analyticAt` with `Metric.ball_mem_nhds 0 one_pos`), then
+    `analyticAt_const.mul`;
+  - `h₂ : AnalyticAt ℂ F₂ 0`: `Differentiable.analyticAt` (`fun_prop`) or
+    `AnalyticOnNhd.eval_polynomial`;
+  - `h k hk`: `taylorCoeff_mul_herglotz` and `taylorCoeff_const_add_sum_pow`; for `k = 0`,
+    `↑π/4 * σ̂(0) = ↑x` by `hx` and `σ̂(0) = ↑(σ̂(0)).re` (A's `im_fourierCoeffR_zero`, or
+    `intervalIntegral.integral_ofReal` on the definition); for `k ≥ 1`,
+    `↑π/2 * σ̂(k) = ↑(π/2 · (σ̂ k).re)` since `σ̂(k)` is real (`hk`, `Complex.nonneg_iff`);
+  - `hψ : AnalyticAt ℂ Complex.tan (F₁ 0)`: `F₁ 0 = taylorCoeff F₁ 0 = ↑x` (`taylorCoeff f 0 = f 0`,
+    `iteratedDeriv_zero`), `|x| ≤ π/4 < π/2` (`|σ̂(0).re| ≤ ‖σ̂(0)‖ ≤ 1`, A's
+    `norm_fourierCoeffR_le`, `hσ`), `analyticAt_tan_ofReal`.
 
 ### 4.4 `tanTrigPhase_eq`
 `funext z`; unfold; `congr 1`; `mul_add`, `hx`, `Finset.mul_sum`, and termwise
@@ -208,11 +231,12 @@ Conclusion of `lemmaB_2` at `k ≤ N`.
 2. A's `fourierCoeffR_shift hσp θ k`: `ĝ k = exp (k θ I) σ̂(k)` (`k : ℤ`; push the cast
    `((k : ℕ) : ℤ) : ℂ = (k : ℂ)` with `push_cast`); for `k = 0`, `ĝ 0 = σ̂(0)`
    (`Complex.exp_zero`).
-3. For `k ∈ Icc 1 d`: `Re(ξ_k conj(e_k σ̂_k)) = (σ̂_k).re ‖ξ_k‖`, `e_k = exp (k θ I)`:
-   `σ̂_k = ↑(σ̂_k).re` (`hreal`), so `conj(e_k σ̂_k) = conj(e_k) ↑(σ̂_k).re`.  If `(σ̂_k).re = 0`
-   both sides vanish.  Otherwise `hphase` gives `ph(ξ_k) = e_k` (`mul_left_cancel₀`), and
-   `ξ_k * conj (ph ξ_k) = ‖ξ_k‖` (A's `mul_conj_ph`; fallback: `ph ξ = ξ/‖ξ‖`,
-   `Complex.mul_conj`, `Complex.normSq_eq_norm_sq`, `ξ = 0` separately).
+3. For `k ∈ Icc 1 d`: `Re(ξ_k conj(e_k σ̂_k)) = (σ̂_k).re ‖ξ_k‖`, `e_k = exp (k θ I)`, by the
+   private helper `re_mul_conj_of_phase` (`hreal k hk`, `hphase k hk`).  Its proof: if `s = 0`
+   both sides vanish; otherwise `ph ξ = e` (`mul_left_cancel₀`), `s = ↑s.re` (`hs`), so
+   `conj (e * s) = conj (ph ξ) * ↑s.re` (`map_mul`, `Complex.conj_ofReal`) and
+   `ξ * conj (ph ξ) = ‖ξ‖` (A's `mul_conj_ph`; fallback: `ph ξ = ξ/‖ξ‖`, `Complex.mul_conj`,
+   `Complex.normSq_eq_norm_sq`, `ξ = 0` separately); take real parts (`Complex.re_ofReal_mul`).
 4. `ξ₀ (σ̂(0)).re = (σ̂(0)).re |ξ₀|` (`abs_of_nonneg hξ₀`).
 5. So `(2π)⁻¹ ∫ T g = (2π)⁻¹ ∫ |T|` (`heq`); multiply by `2π`
    (`mul_left_cancel₀ (inv_ne_zero (by positivity))`).
@@ -221,7 +245,7 @@ Conclusion of `lemmaB_2` at `k ≤ N`.
 `T = realTrig d ξ₀ ξ`, `g t = σ(t + θ)`.  Apply `lemmaB_5` (pinned) with
 * `hT : Continuous T` (A's `continuous_realTrig`; fallback `fun_prop`/`continuity` on the
   formula: `continuous_const.add (continuous_const.mul (Complex.continuous_re.comp
-  (continuous_finset_sum _ fun k _ => continuous_const.mul (Complex.continuous_exp.comp
+  (continuous_finsetSum _ fun k _ => continuous_const.mul (Complex.continuous_exp.comp
   (by fun_prop)))))`),
 * `hTp : Function.Periodic T (2π)` (A's `periodic_realTrig`; fallback: unfold; `exp (k (t+2π) I)
   = exp (k t I)` by `Complex.exp_add`, `Complex.exp_nat_mul_two_pi_mul_I` after `push_cast;
@@ -257,6 +281,9 @@ disjunct, `ε = -1` the second (`neg_neg`).
 for `j ≤ n`; fallback from the definition: `Polynomial.finsetSum_coeff`,
 `Polynomial.coeff_C_mul_X_pow`, `Finset.sum_ite_eq'`, `Finset.mem_range`).
 
+### 7.1' `norm_coeff_sub_of_conjRecip_eq`
+7.1 at `n - j` (`n - (n - j) = j`, `Nat.sub_sub_self hj`) and `Complex.norm_conj`.
+
 ### 7.2 `conjRecip_C_mul_eq_conj_mul`
 Unfold `conjRecip`; `Polynomial.coeff_C_mul`, `map_mul`, `Polynomial.C_mul`, `mul_assoc`,
 `Finset.mul_sum`.  (A may provide `conjRecip_C_mul`; then this is a one-liner.)
@@ -274,28 +301,26 @@ E's `fourierCoeffR_sigmaEven (isRefPoly_dirichlet (2 * m)) hk` (form in Requests
 
 ### 8.2 `fourierCoeffR_sigmaEven_dirichlet_pos`, `fourierCoeffR_sigmaEven_dirichlet_lt_one`
 * `rw [fourierCoeffR_sigmaEven_dirichlet hk]; exact lemma7_1_pos (by omega)`.
-* `k = 0` (`Nat.zero_le`), `add_zero`, `lemma7_1 (by omega : m ≤ 2m)`, `if_pos rfl`
+* `k = 0` (`Nat.zero_le`), `add_zero`, `lemma7_1 (by omega : m ≤ 2m)`, `ite_eq_left rfl`
   (`2 * m = 2 * m`): `↑(((2m : ℕ) : ℝ) + 1)⁻¹ < 1`: `← Complex.ofReal_one`,
   `Complex.real_lt_real`, `inv_lt_one_of_one_lt₀`, `1 < 2m + 1` from `hm` (`push_cast`,
   `linarith`/`exact_mod_cast`).
 
-### 8.3 `sum_beta_dirichlet_even`
-`b j = (β_j(D_{2m})).re`, `f j = b j * ‖a_j‖`.
-* Symmetry `f (2m - j) = f j` (`j ≤ 2m`): `b (2m - j) = b j` from `lemma2_1_symm` (pinned) with
-  `R = D_{2m}` (`natDegree_dirichlet_le`, coefficients real and symmetric: `coeff_dirichlet`);
-  `‖a_{2m-j}‖ = ‖a_j‖` from `coeff_eq_conj_of_conjRecip_eq hpc` at `2m - j`
-  (`Nat.sub_sub_self`) and `Complex.norm_conj`.
-* Finset identity `∑_{j<2m+1} f j = f m + 2 ∑_{k ∈ Icc 1 m} f (m + k)`:
-  `2m + 1 = m + (m + 1)` and `Finset.sum_range_add f m (m+1)`; the second block by
-  `Finset.sum_range_succ'` is `∑_{x<m} f (m + (x+1)) + f m`; the first block
-  `∑_{j<m} f j = ∑_{x<m} f (m - 1 - x)` (`Finset.sum_range_reflect`, symm.) `= ∑_{x<m} f (m + 1 + x)`
-  (symmetry with `2m - (m - 1 - x) = m + 1 + x`, `omega`).  Both blocks equal
-  `S = ∑_{x<m} f (m + 1 + x)`, and `∑_{k ∈ Icc 1 m} f (m + k) = S`
-  (`Finset.Ico_add_one_right_eq_Icc`/`Nat.Icc` as `Ico 1 (m+1)`, `Finset.sum_Ico_eq_sum_range`,
-  `add_comm`).
-* Identify: `f m = (σ̂(0)).re |a_m.re|` (`fourierCoeffR_sigmaEven_dirichlet` at `0`; `a_m` real:
+### 8.3 `sum_range_two_mul_add_one_of_symm` (private), `sum_beta_dirichlet_even`
+* `sum_range_two_mul_add_one_of_symm` (`f (2m - j) = f j` for `j ≤ 2m`):
+  `∑_{j<2m+1} f j = f m + 2 ∑_{k ∈ Icc 1 m} f (m + k)`.  `2m + 1 = m + (m + 1)` and
+  `Finset.sum_range_add f m (m+1)`; the second block is `∑_{x<m} f (m + (x+1)) + f m`
+  (`Finset.sum_range_succ'`); the first block `∑_{j<m} f j = ∑_{x<m} f (m - 1 - x)`
+  (`Finset.sum_range_reflect`, symm.) `= ∑_{x<m} f (m + 1 + x)` (`hf` with
+  `2m - (m - 1 - x) = m + 1 + x`, `omega`).  Both blocks equal `S = ∑_{x<m} f (m + 1 + x)`, and
+  `∑_{k ∈ Icc 1 m} f (m + k) = S` (`← Finset.Ico_add_one_right_eq_Icc`,
+  `Finset.sum_Ico_eq_sum_range`, `add_comm`/`add_assoc`).
+* `sum_beta_dirichlet_even`: `f j = (β_j(D_{2m})).re * ‖a_j‖` is symmetric: `beta_dirichlet_symm`
+  (M11) and `norm_coeff_sub_of_conjRecip_eq hpc`.  Then identify: `f m = (σ̂(0)).re |a_m.re|`
+  (`fourierCoeffR_sigmaEven_dirichlet` at `0`, `add_zero`; `a_m` is real:
   `coeff_eq_conj_of_conjRecip_eq hpc` at `m` (`2m - m = m`) and `Complex.conj_eq_iff_im`, then
-  `Complex.abs_re_eq_norm`); `f (m + k) = (σ̂(k)).re ‖a_{m+k}‖` for `k ≤ m`.
+  `Complex.abs_re_eq_norm`), and `f (m + k) = (σ̂(k)).re ‖a_{m+k}‖` for `k ∈ Icc 1 m`
+  (`Finset.sum_congr`).
 
 ### 8.4 `even_realTrig_eq` (**bridge** to E), `even_integral_abs_realTrig`, `even_exists_realTrig_ne_zero`
 * `even_realTrig_eq`: E's `realTrig_centeredEven hp hpc t` (identity (2.1)).
@@ -344,17 +369,13 @@ Assume `a_m = 0`.  Apply 8.5 at `k = 0`.  `taylorCoeff f 0 = f 0` (C's `taylorCo
 ### 8.8 `even_roots` (TeX lines 1234–1260)
 `hint : ∫ T(t) σ(t + θ) = ∫ |T|` by `integral_realTrig_mul_shift_eq hσm hσp hσ hpos hreal hθ
 heq'` (`hσp` from E, `hreal` from 8.2, `heq'` as in 8.5).  For `j ∈ Icc 1 (2m)` write `j = i + 1`
-(`i < 2m`).  `s = 2π(i+1)/(2m+1)`, `δ = 2π/(2m+1)`, `ε = (-1)^i`:
-* `hleft`: `Ioo (s - δ) s = Ioo (2πi/(2m+1)) (2π(i+1)/(2m+1))` (`s - δ = 2πi/(2m+1)`: `push_cast;
-  ring`), so `σ t = (-1)^i` by `sigmaEven_dirichlet_of_mem (k := i) (by omega)`;
-* `hright`: `Ioo s (s + δ) = Ioo (2π(i+1)/(2m+1)) (2π(i+2)/(2m+1))`, so
-  `σ t = (-1)^(i+1) = -(-1)^i` (`sigmaEven_dirichlet_of_mem (k := i+1) (by omega)`, `pow_succ`,
-  `mul_neg_one`);
-* `hε : (-1)^i = 1 ∨ (-1)^i = -1` (`neg_one_pow_eq_or ℝ i`).
-`realTrig_eq_zero_of_jump` gives `T (s - θ) = 0`; `even_realTrig_eq hp hpc (s - θ)` gives
-`exp (…) * p.eval (exp ((s - θ) I)) = 0` (`Complex.ofReal_zero`), and `Complex.exp_ne_zero`,
-`mul_eq_zero` give `p.eval … = 0`.  Match the argument with
-`((2 * π * j / ((2 * m : ℕ) + 1) - θ : ℝ) : ℂ)` (`push_cast`, `ring_nf`).
+(`obtain ⟨i, rfl⟩ : ∃ i, j = i + 1`), `i < 2m`.  `realTrig_eq_zero_of_jump hσm hσp hσ hint
+(by positivity) (neg_one_pow_eq_or ℝ i) (sigmaEven_dirichlet_jump hi).1
+(sigmaEven_dirichlet_jump hi).2` gives `T (s - θ) = 0` with `s = 2π(i+1)/(2m+1)`.
+`even_realTrig_eq hp hpc (s - θ)` gives `exp (…) * p.eval (exp ((s - θ) I)) = 0`
+(`Complex.ofReal_zero`), and `Complex.exp_ne_zero`, `mul_eq_zero` give `p.eval … = 0`.  Match the
+argument with `((2 * π * j / ((2 * m : ℕ) + 1) - θ : ℝ) : ℂ)` by `convert … using 4; push_cast;
+ring` (verified, §13).
 
 ### 8.9 `lemma7_5_of_pos`
 `obtain ⟨θ, hθ⟩ := even_phase hm hp0 hp hpc heq hpos`;
@@ -386,19 +407,25 @@ arithmetic: for `k = 2ℓ + 1`, `k / 2 = ℓ`, `m + 1 + k/2 = m + 1 + ℓ = (n +
   `(n + k)/2`, rewrite with `omega` for odd `k`.
 * `_nonneg`: `split_ifs`; `le_rfl` or `(lemma7_1_pos (by omega)).le` (`m + 1 + k/2 ≤ 2m + 1`
   since `k ≤ 2m + 1`).
-* `_odd_pos`: `if_neg (Nat.not_even_two_mul_add_one ℓ)`, `(2ℓ+1)/2 = ℓ` (`omega`),
+* `_odd_pos`: `ite_eq_right (Nat.not_even_two_mul_add_one ℓ)`, `(2ℓ+1)/2 = ℓ` (`omega`),
   `lemma7_1_pos (by omega)`.
 
-### 9.2 `sum_beta_dirichlet_odd`
-`f j = (β_j(D_n)).re ‖a_j‖`, symmetric `f (n - j) = f j` (as in 8.3).
-* `∑_{j<2m+2} f j = 2 ∑_{ℓ<m+1} f (m + 1 + ℓ)`: `2m + 2 = (m+1) + (m+1)`,
+### 9.2 `sum_range_two_mul_add_two_of_symm`, `sum_Icc_eq_sum_odd` (private), `sum_beta_dirichlet_odd`
+* (9.2a) `sum_Icc_eq_sum_odd` (`g k = 0` for even `k`): `∑_{k ∈ Icc 1 (2m+1)} g k =
+  ∑_{ℓ<m+1} g (2ℓ+1)`.  Induction on `m`: `m = 0`: `Finset.Icc_self`, `Finset.sum_singleton`,
+  `Finset.sum_range_one`; step: `Finset.sum_Icc_succ_top` twice (`1 ≤ 2m+2`, `1 ≤ 2m+3`; the
+  term `g (2m+2) = 0`), `Finset.sum_range_succ`, and `2(m+1)+1 = 2m+3` (`ring_nf`/`omega` in the
+  index).
+* (9.2b) `sum_range_two_mul_add_two_of_symm` (`f (2m+1-j) = f j` for `j ≤ 2m+1`):
+  `∑_{j<2m+2} f j = 2 ∑_{ℓ<m+1} f (m+1+ℓ)`.  `2m + 2 = (m+1) + (m+1)`,
   `Finset.sum_range_add f (m+1) (m+1)`; the first block `∑_{j<m+1} f j = ∑_{j<m+1} f (m - j)`
-  (`Finset.sum_range_reflect`) `= ∑ f (m + 1 + j)` (symmetry, `n - (m - j) = m + 1 + j`, `omega`).
-* `∑_{k ∈ Icc 1 n} (σ̂(k)).re ‖ξ k‖ = ∑_{ℓ<m+1} f (m + 1 + ℓ)`: with
-  `g k = (σ̂(k)).re ‖ξ k‖`, `g k = 0` for even `k` (`ξ k = 0`), and `g (2ℓ+1) = f (m+1+ℓ)`
-  (9.1, `if_neg`, `(2ℓ+1)/2 = ℓ`).  Reindexing lemma (prove inline by induction on `m`):
-  `(∀ k, Even k → g k = 0) → ∑_{k ∈ Icc 1 (2m+1)} g k = ∑_{ℓ<m+1} g (2ℓ+1)`; step:
-  `Finset.sum_Icc_succ_top` twice (`g (2m+2) = 0`) and `Finset.sum_range_succ`.
+  (`Finset.sum_range_reflect`) `= ∑ f (m + 1 + j)` (`hf`, `2m+1 - (m - j) = m + 1 + j`, `omega`);
+  `two_mul`.
+* `sum_beta_dirichlet_odd`: (9.2b) with `f j = (β_j(D_n)).re ‖a_j‖` (symmetric:
+  `beta_dirichlet_symm`, `norm_coeff_sub_of_conjRecip_eq hpc`), and (9.2a) with
+  `g k = (σ̂(k)).re ‖ξ k‖` (`g k = 0` for even `k` since `ξ k = 0`: `ite_eq_left`, `norm_zero`,
+  `mul_zero`; `g (2ℓ+1) = f (m+1+ℓ)` by `fourierCoeffR_sigmaOdd_dirichlet` (`2ℓ+1 ≤ 2m+1`),
+  `ite_eq_right (Nat.not_even_two_mul_add_one ℓ)` and `(2ℓ+1)/2 = ℓ` (`omega`)).
 
 ### 9.3 `odd_realTrig_eq` (**bridge** to E), `odd_integral_abs_realTrig`, `odd_exists_realTrig_ne_zero`
 * `odd_realTrig_eq`: E's `realTrig_centeredOdd` (identity (5.2)).
@@ -412,7 +439,7 @@ arithmetic: for `k = 2ℓ + 1`, `k / 2 = ℓ`, `m + 1 + k/2 = m + 1 + ℓ = (n +
 
 ### 9.4 `odd_norm_eta_eq_alpha` (claim (7.15), TeX lines 1418–1434, all `k ≤ n`)
 Facts: `hσm`, `hσ`, `hσp` (E); `h0 : 0 ≤ σ̂(0)` (9.1 nonneg), `h1 : σ̂(0) < 1` (`σ̂(0) = 0`,
-`if_pos even_zero`, `zero_lt_one`), `hk` (9.1 nonneg), `hT` (9.3), and
+`ite_eq_left Even.zero`, `zero_lt_one`), `hk` (9.1 nonneg), `hT` (9.3), and
 `heq' : (2π)⁻¹ ∫|T| = (σ̂(0)).re |0| + 2 ∑ (σ̂(k)).re ‖ξ k‖` (`odd_integral_abs_realTrig`, `heq`,
 `sum_beta_dirichlet_odd`, `abs_zero`, `mul_zero`, `zero_add`).
 `obtain ⟨hη, hα, hle⟩ := alpha_eta_of_equality … 0 ξ hT heq'`.
@@ -436,12 +463,11 @@ via `tanTrigPhase_eq` with `hx : (π : ℂ)/4 * (σ̂(0) * ph ↑(0 : ℝ)) = �
 
 ### 9.6 `odd_roots` (TeX lines 1455–1482)
 `hint` by `integral_realTrig_mul_shift_eq … (le_refl 0) hreal hτ heq'`.  For `j = i + 1`,
-`i ≤ 2m`: `s = π(i+1)/(n+1)`, `δ = π/(n+1)`, `ε = (-1)^i`; `hleft` from
-`sigmaOdd_dirichlet_of_mem (k := i) (by omega)` on `Ioo (πi/(n+1)) (π(i+1)/(n+1))`, `hright`
-from `(k := i + 1) (by omega)` (needs `i + 1 ≤ n = 2m + 1`).  `realTrig_eq_zero_of_jump`:
-`T (s - τ) = 0`; `odd_realTrig_eq`: `exp (…) * p.eval (exp (2 ↑(s - τ) I)) = 0`, so
-`p.eval (exp (((2π j/(n+1) - 2τ : ℝ) : ℂ) I)) = 0` (`2 (s - τ) = 2πj/(n+1) - 2τ`, `push_cast`,
-`ring_nf`).  (Only the sign changes in `(0, π)` are used; NOTEBOOK C-12.)
+`i < n = 2m+1`: `realTrig_eq_zero_of_jump … (sigmaOdd_dirichlet_jump hi).1
+(sigmaOdd_dirichlet_jump hi).2` gives `T (s - τ) = 0`, `s = π(i+1)/(n+1)`; `odd_realTrig_eq hp hpc
+(s - τ)` gives `exp (…) * p.eval (exp (2 * ↑(s - τ) * I)) = 0`, so
+`p.eval (exp (((2πj/(n+1) - 2τ : ℝ) : ℂ) I)) = 0` (`convert … using 3; push_cast; ring`,
+verified).  (Only the sign changes in `(0, π)` are used; NOTEBOOK C-12.)
 
 ### 9.7 `lemma7_7` (pinned)
 `obtain ⟨τ, hτ⟩ := odd_phase hp0 hp hpc heq`;
@@ -473,16 +499,18 @@ Write `W(p) = ∑_{j<n+1} (β_j(D_n)).re ‖a_j‖` and `E(θ) = l1Norm (Qθ n p
 `n = 2m + 1`: `lemma7_7` (`Finset.range (2 * m + 1 + 1)` and `Finset.range (2 * m + 2)` are
 definitionally equal: `exact`, or `simpa using`).
 
-### 10.4 `norm_coeff_Qθ` (TeX line 783) (**bridge** to E's `coeff_Qθ`)
-`(Qθ n p θ).coeff j = exp (-(θ/2 I))/2 * a_j + exp (θ/2 I)/2 * conj (a_{n-j})` (`Qθ`,
-`Polynomial.coeff_add`, `Polynomial.coeff_C_mul`, `coeff_conjRecip` at `j ≤ n`; or E's
-`coeff_Qθ`) `= exp (-(θ/2 I))/2 * (a_j + exp (θ I) conj (a_{n-j}))` (`← Complex.exp_add`,
-`ring_nf`); `‖exp (-(θ/2 I))‖ = 1` (rewrite as `exp (((-(θ/2)) : ℝ) I)`,
-`Complex.norm_exp_ofReal_mul_I`), `norm_mul`, `norm_div`, `Complex.norm_two` (or `RCLike.norm_ofNat`).
+### 10.4 `coeff_Qθ_eq_mul` (**bridge** to E's `coeff_Qθ`), `norm_coeff_Qθ` (TeX line 783)
+* `coeff_Qθ_eq_mul`: `(Qθ n p θ).coeff j = exp (-(↑θ/2 I))/2 * a_j + exp (↑θ/2 I)/2 * conj (a_{n-j})`
+  (`Qθ`, `Polynomial.coeff_add`, `Polynomial.coeff_C_mul`, A's `coeff_conjRecip` at `j ≤ n`; or E's
+  `coeff_Qθ`); then `exp (↑θ/2 I) = exp (-(↑(θ/2) I)) * exp (θ I)` (`← Complex.exp_add`,
+  `push_cast`, `ring_nf`) and `ring`.
+* `norm_coeff_Qθ`: `coeff_Qθ_eq_mul`, `norm_mul`, `norm_div`, `‖exp (-(↑(θ/2) I))‖ = 1` (rewrite as
+  `exp (↑(-(θ/2)) * I)`, `Complex.norm_exp_ofReal_mul_I`), `Complex.norm_two` (or
+  `RCLike.norm_ofNat`).
 
 ### 10.5 `continuous_defect`, `defect_nonneg`
 * `continuous_defect`: E's `continuous_l1Norm_Qθ n p` minus a finite sum
-  (`continuous_finset_sum`) of `const * ‖coeff‖`; `θ ↦ (Qθ n p θ).coeff j =
+  (`continuous_finsetSum`) of `const * ‖coeff‖`; `θ ↦ (Qθ n p θ).coeff j =
   exp (-(θ/2 I))/2 * a_j + exp (θ/2 I)/2 * (conjRecip n p).coeff j` is continuous
   (`Qθ`, `Polynomial.coeff_add`, `Polynomial.coeff_C_mul`; `fun_prop`).  Fallback for E's lemma:
   the estimate of TeX lines 1543–1550 with A's `l1Norm_sub_le`, `l1Norm_add_le`, `l1Norm_C_mul`,
@@ -490,21 +518,23 @@ definitionally equal: `exact`, or `simpa using`).
 * `defect_nonneg`: `sub_nonneg.mpr (proposition5_1 (isRefPoly_dirichlet n) (fun j hj =>
   (lemma7_1_pos hj).le) (natDegree_Qθ_le hp θ) (conjRecip_Qθ hp θ))` (E; pinned `proposition5_1`).
 
-### 10.6 `integral_defect_eq_zero` (TeX lines 1513–1536)
-* `I₁ = ∫₀^{2π} l1Norm (Qθ n p θ) = 4 l1Norm p`: `lemma6_1 hp` (pinned; its integrand is `Qθ n p θ`
-  unfolded, `simp only [Qθ]` or `show`) gives `(2π)⁻¹ I₁ = 2/π l1Norm p`; multiply by `2π`
-  (`field_simp`, `Real.pi_ne_zero`, `ring`).
-* `I₂ = ∫₀^{2π} ∑_j b_j ‖coeff_j Q_θ‖ = ∑_j b_j ∫₀^{2π} ‖coeff_j Q_θ‖`
-  (`intervalIntegral.integral_finsetSum`, `intervalIntegral.integral_const_mul`, integrability by
-  continuity, 10.5).  For `j ≤ n`: `∫ ‖coeff_j Q_θ‖ = 2⁻¹ ∫ ‖a_j + e^{iθ} conj a_{n-j}‖`
-  (`norm_coeff_Qθ`, `intervalIntegral.integral_congr`, `intervalIntegral.integral_div`) and
-  `(lemmaB_4 a_j a_{n-j}).2.mpr (by rw [h1 j hj, h1 (n-j) (by omega)])` gives
-  `(2π)⁻¹ ∫ ‖…‖ = 2/π (‖a_j‖ + ‖a_{n-j}‖) = 4/π`; so `∫ ‖coeff_j Q_θ‖ = 4`.  Hence
-  `I₂ = 4 ∑ b_j = 4 W(p) = 4 l1Norm p` (`h1`, `mul_one`, `heq`).
-* `intervalIntegral.integral_sub` (both continuous) and `I₁ - I₂ = 0`.
+### 10.6 `integral_l1Norm_Qθ`, `integral_norm_coeff_Qθ`, `integral_defect_eq_zero` (TeX lines 1513–1536)
+* `integral_l1Norm_Qθ`: `lemma6_1 hp` (pinned; its integrand is `Qθ n p θ` unfolded: `simp only
+  [Qθ]` or `show`) gives `(2π)⁻¹ ∫ = 2/π l1Norm p`; multiply by `2π` (`field_simp`,
+  `Real.pi_ne_zero`, `ring`).
+* `integral_norm_coeff_Qθ` (`j ≤ n`, `‖a_j‖ = ‖a_{n-j}‖ = 1`): `norm_coeff_Qθ`,
+  `intervalIntegral.integral_congr` (pointwise), `intervalIntegral.integral_div`, and
+  `(lemmaB_4 a_j a_{n-j}).2.mpr (by rw [h1, h2])` (pinned):
+  `(2π)⁻¹ ∫ ‖a_j + e^{iθ} conj a_{n-j}‖ = 2/π (1 + 1)`, so the integral is
+  `(2π · 4/π)/2 = 4` (`field_simp`, `ring`).
+* `integral_defect_eq_zero` (verified, §13): `intervalIntegral.integral_sub` (both continuous:
+  `continuous_l1Norm_Qθ`, `continuous_finsetSum`), `intervalIntegral.integral_finsetSum` (give
+  `(f := fun j θ => b_j * ‖(Qθ n p θ).coeff j‖)` explicitly), `integral_l1Norm_Qθ hp`,
+  `intervalIntegral.integral_const_mul`, `integral_norm_coeff_Qθ` (with `h1 j`, `h1 (n - j)`),
+  then `← Finset.mul_sum`, `← heq` (after `h1`), `sub_self`.
 
 ### 10.7 `continuous_eq_zero_of_intervalIntegral_eq_zero`, `defect_eq_zero`
-* `(intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae (by positivity) (ae_of_all _ hf0)
+* `(intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae (by positivity) (MeasureTheory.ae_of_all _ hf0)
   (hf.intervalIntegrable 0 (2π))).mp hint : f =ᵐ[volume.restrict (Ioc 0 (2π))] 0`, then
   `MeasureTheory.Measure.eqOn_Ioc_of_ae_eq volume this hf.continuousOn continuousOn_const hθ`.
 * `defect_eq_zero`: `sub_eq_zero.mp` of the previous lemma with `continuous_defect`,
@@ -568,7 +598,7 @@ hexp⟩ := exists_mem_Ioc_exp_eq`.  Claim `Qθ n p θ₀ = 0`; by contradiction 
 
 ### 10.14 `eq_dirichlet_of_eval_eq`, `corollary1_2_unique` (pinned) (TeX lines 1608–1615)
 `p = C (exp (γ I)) * (dirichlet n).comp (C (exp (τ I)) * X)` (`Polynomial.funext`).  Coefficient
-`0`: `a₀ = exp (γ I) · 1` (`Polynomial.coeff_C_mul`, `coeff_dirichlet_comp`, `if_pos`, `pow_zero`),
+`0`: `a₀ = exp (γ I) · 1` (`Polynomial.coeff_C_mul`, `coeff_dirichlet_comp`, `ite_eq_left`, `pow_zero`),
 so `exp (γ I) = 1` (`h0`); coefficient `1` (`1 ≤ n`): `a₁ = exp (γ I) · exp (τ I)`, so
 `exp (τ I) = 1` (`h1`).  Then `p = C 1 * (dirichlet n).comp (C 1 * X) = dirichlet n`
 (`Polynomial.C_1`, `one_mul`, `Polynomial.comp_X`).
@@ -700,13 +730,183 @@ proof changes, not the M13 statements.
 
 **Defs.lean.**  No change.
 
+**Module layout.**  `Equality.lean` now additionally imports its four parts
+`WeightedL1.Equality.{Common,Even,Odd,Corollary}` (README §3 allows the split; the original two
+imports are kept).  Please acknowledge (the guide asks for imports to change only on request).
+
+**Hypothesis lists of the D-bridges.**  `taylorCoeff_tanHerglotz_pos` carries `h0 h1 hk` exactly
+as `lemma7_3`; mathematically only `h0` (and `hk`) are needed (`σ̂(0) ≤ 1` holds automatically).
+If D's final `lemma4_6_pos` does not take `h1`, drop `h1` from this wrapper at the review stage
+(all callers have it), otherwise the unused-hypothesis linter fires on a frozen statement.  Same
+remark for `alpha_eta_of_equality` (its hypotheses are exactly those of the pinned `lemma7_3`,
+so they are all used).
+
 **Tau Ceti.**  Nothing relevant found at `v4.36.0` (`TauCeti/Analysis/Polynomial/*`,
 `…/Trigonometric/*`, `…/Fourier/*`); no vendoring requested.
 
-## 13. Lean statements
+## 13. Verified assembly snippets
+
+The following Lean compiled against the scaffold (other owners' pinned lemmas stubbed with
+`sorry`; `l1Norm_neg'` / `opNorm_toeplitz_le_of_norm_le'` / `sigmaOdd_add_pi'` stand for the
+requested M01/M03/M09 lemmas).  Implementers may start from it.
+
+```lean
+-- norm_eq_of_opNorm_toeplitz
+  have h1 : opNorm (toeplitz d η) ≤ opNorm (toeplitz d α) := opNorm_toeplitz_le_of_norm_le' hle
+  have h2 : opNorm (toeplitz d α) = opNorm (toeplitz d η) := le_antisymm (hα.trans hη.ge) h1
+  have := lemmaB_3 (A := toeplitz d α) (B := toeplitz d η)
+    (fun i j hji => by
+      simp only [toeplitz, Matrix.of_apply, Fin.le_def.mp hji, ite_true]
+      exact hpos _ (by have := i.is_le; omega))
+    (fun i j hij => by simp [toeplitz, not_le.mpr hij])
+    (fun i j hij => by simp [toeplitz, not_le.mpr hij])
+    (fun i j hji => by
+      simp only [toeplitz, Matrix.of_apply, Fin.le_def.mp hji, ite_true]
+      exact hle _ (by have := i.is_le; omega)) h2 ⟨k, by omega⟩ 0 (Fin.zero_le _)
+  simpa [toeplitz] using this
+
+-- norm_eq_of_opNorm_toeplitz_odd
+  rw [lemma7_6 hη0] at hη
+  rw [lemma7_6 hα0] at hα
+  exact norm_eq_of_opNorm_toeplitz (α := fun k => α (2 * k + 1)) (η := fun k => η (2 * k + 1))
+    hpos hle hη hα hj
+
+-- alpha_eta_of_equality, items 1 and 2
+  lemma7_3 hσm hσ h0 h1 hk ξ₀ ξ hT heq
+  (theorem4_2 d _).mp ⟨tanHerglotz σ, hG, fun _ _ => rfl⟩
+
+-- even_norm_eta_eq_alpha (after the facts hσm hσ h0 h1 hk' heq')
+  obtain ⟨hη, hα, hle⟩ := alpha_eta_of_equality hσm hσ h0 h1 hk' _ _
+    (even_exists_realTrig_ne_zero hp0 hp hpc) heq'
+  exact norm_eq_of_opNorm_toeplitz (fun j hj => taylorCoeff_tanHerglotz_pos hσm hσ h0 h1 hk' hj
+    (fourierCoeffR_sigmaEven_dirichlet_pos hj)) hle hη hα hk
+  -- where heq' is proved by
+  --   rw [even_integral_abs_realTrig hp hpc, heq, sum_beta_dirichlet_even hpc]
+
+-- even_phase: the call of lemma7_4 (hx0 hx hxB proved separately; huv hv1 hpar as in §8.7)
+  obtain ⟨θ, hθ⟩ := lemma7_4 (N := m)
+    (x := π / 4 * (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) 0).re)
+    (u := fun i => (π : ℂ) / 2 * (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) i *
+      ph (p.coeff (m + i))))
+    (v := fun i => π / 2 * (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) i).re)
+    hx0 hx huv hv1 hpar (by
+      intro k hk
+      rw [← tanTrigPhase_eq (d := m) (ξ := fun i => p.coeff (m + i)) hxB,
+        ← taylorCoeff_tanHerglotz_eq hσm hσ hk' rfl (Finset.mem_Icc.mp hk).2]
+      exact even_norm_eta_eq_alpha hm hp0 hp hpc heq (Finset.mem_Icc.mp hk).2)
+
+-- even_roots, the jump step (j = i + 1, hi : i < 2 * m, hint from integral_realTrig_mul_shift_eq)
+  have hz := realTrig_eq_zero_of_jump hσm hσp hσ hint (by positivity) (neg_one_pow_eq_or ℝ i)
+    (sigmaEven_dirichlet_jump hi).1 (sigmaEven_dirichlet_jump hi).2
+  have := even_realTrig_eq hp hpc (2 * π * (i + 1) / (2 * m + 1) - θ)
+  rw [hz, Complex.ofReal_zero] at this
+  have h2 := (mul_eq_zero.mp this.symm).resolve_left (Complex.exp_ne_zero _)
+  convert h2 using 4
+  push_cast
+  ring
+
+-- odd_norm_eta_eq_alpha (after the facts; h00 : σ̂(0) = 0)
+  obtain ⟨hη, hα, hle⟩ := alpha_eta_of_equality hσm hσ h0 h1 hk' _ _
+    (odd_exists_realTrig_ne_zero hp0 hp hpc) heq'
+  have hα0 : ∀ j ≤ m,
+      taylorCoeff (tanHerglotz (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1)))) (2 * j) = 0 :=
+    fun j _ => taylorCoeff_eq_zero_of_odd (tanHerglotz_neg (sigmaOdd_add_pi' m _))
+      (even_two_mul j)
+  have hη0 : ∀ j ≤ m, taylorCoeff (tanTrigPhase (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1)))
+      (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2))) (2 * j) = 0 :=
+    fun j _ => taylorCoeff_eq_zero_of_odd (tanTrigPhase_neg (by simp [h00]) (fun k hk hke => by
+      rw [fourierCoeffR_sigmaOdd_dirichlet (Finset.mem_Icc.mp hk).2, ite_eq_left hke, zero_mul]))
+      (even_two_mul j)
+  rcases Nat.even_or_odd k with he | ho
+  · obtain ⟨j, rfl⟩ := he
+    have : j ≤ m := by omega
+    rw [← two_mul, hα0 j this, hη0 j this]; simp
+  · obtain ⟨j, rfl⟩ := ho
+    exact norm_eq_of_opNorm_toeplitz_odd hα0 hη0
+      (fun j hj => taylorCoeff_tanHerglotz_pos hσm hσ h0 h1 hk' (by omega)
+        (fourierCoeffR_sigmaOdd_dirichlet_odd_pos hj))
+      (fun j hj => hle _ (by omega)) hη hα (by omega)
+  -- where heq' : … = (σ̂ 0).re * |(0 : ℝ)| + 2 * ∑ … * ‖(fun i => …) k‖ is proved by
+  --   rw [odd_integral_abs_realTrig hp hpc, heq, sum_beta_dirichlet_odd hpc]; simp
+
+-- lemma7_5_of_pos
+  obtain ⟨θ, hθ⟩ := even_phase hm hp0 hp hpc heq hpos
+  obtain ⟨c, hc, h⟩ := exists_eq_const_mul_dirichlet hp0 hp θ
+    (fun j hj => even_roots hp hpc heq hpos.le hθ hj)
+  exact ⟨c, hc, θ, h⟩
+
+-- lemma7_5
+  have hre : (p.coeff m).im = 0 := by
+    have := coeff_eq_conj_of_conjRecip_eq hpc (j := m) (by omega)
+    rw [show 2 * m - m = m by omega] at this
+    exact Complex.conj_eq_iff_im.mp this.symm
+  rcases lt_trichotomy (p.coeff m).re 0 with h | h | h
+  · have hpc' : conjRecip (2 * m) (-p) = -p := by
+      have := conjRecip_C_mul_eq_conj_mul (2 * m) (-1) p
+      simpa [hpc] using this
+    obtain ⟨c, hc, θ, hθ⟩ := lemma7_5_of_pos hm (neg_ne_zero.mpr hp0)
+      (by rwa [Polynomial.natDegree_neg]) hpc' (by simpa [l1Norm_neg'] using heq)
+      (by simpa using h)
+    refine ⟨-c, neg_ne_zero.mpr hc, θ, fun z => ?_⟩
+    have := hθ z
+    simp only [Polynomial.eval_neg] at this
+    linear_combination -this
+  · exact absurd (Complex.ext h hre) (even_coeff_ne_zero hm hp0 hp hpc heq)
+  · exact lemma7_5_of_pos hm hp0 hp hpc heq h
+
+-- lemma7_7
+  obtain ⟨τ, hτ⟩ := odd_phase hp0 hp hpc heq
+  obtain ⟨c, hc, h⟩ := exists_eq_const_mul_dirichlet hp0 hp (2 * τ)
+    (fun j hj => odd_roots hp hpc heq hτ hj)
+  exact ⟨c, hc, 2 * τ, h⟩
+
+-- eq_const_mul_dirichlet_of_conjRecip
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+  · exact lemma7_5 (by omega) hp0 hp hpc heq
+  · exact lemma7_7 hp0 hp hpc heq
+
+-- integral_defect_eq_zero (hc, hcj: continuity of θ ↦ l1Norm (Qθ n p θ), θ ↦ ‖coeff_j‖)
+  have hs : Continuous fun θ : ℝ => ∑ j ∈ Finset.range (n + 1),
+      (beta (dirichlet n) j).re * ‖(Qθ n p θ).coeff j‖ :=
+    continuous_finsetSum _ fun j _ => continuous_const.mul (hcj j)
+  rw [intervalIntegral.integral_sub (hc.intervalIntegrable _ _) (hs.intervalIntegrable _ _),
+    intervalIntegral.integral_finsetSum (f := fun j θ => (beta (dirichlet n) j).re *
+      ‖(Qθ n p θ).coeff j‖) (fun j _ => (continuous_const.mul (hcj j)).intervalIntegrable _ _),
+    integral_l1Norm_Qθ hp]
+  simp_rw [intervalIntegral.integral_const_mul]
+  have hI : ∀ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re *
+      ∫ θ in (0 : ℝ)..2 * π, ‖(Qθ n p θ).coeff j‖ =
+        4 * ((beta (dirichlet n) j).re * ‖p.coeff j‖) := by
+    intro j hj
+    have hjn := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+    rw [integral_norm_coeff_Qθ hjn (h1 j hjn) (h1 _ (Nat.sub_le _ _)), h1 j hjn]; ring
+  rw [Finset.sum_congr rfl hI, ← Finset.mul_sum, ← heq, sub_self]
+
+-- defect_eq_zero
+  sub_eq_zero.mp (continuous_eq_zero_of_intervalIntegral_eq_zero (continuous_defect n p)
+    (defect_nonneg hp) (integral_defect_eq_zero hp h1 heq) hθ)
+
+-- corollary1_2_eq_iff
+  constructor
+  · intro h
+    obtain ⟨h1, heq⟩ := norm_coeff_eq_one_of_l1Norm_eq hp ha h
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact corollary1_2_forward_zero hp (h1 0 le_rfl)
+    · exact corollary1_2_forward_of_pos hn hp h1 heq
+  · rintro ⟨γ, τ, h⟩
+    exact l1Norm_eq_of_eval_eq_rotate h
+
+-- corollary1_2_unique
+  constructor
+  · intro h
+    obtain ⟨γ, τ, hz⟩ := (corollary1_2_eq_iff hp ha).mp h
+    exact eq_dirichlet_of_eval_eq hn hz h0 h1
+  · rintro rfl; rfl
+```
+
+## 14. Lean statements
 
 Verbatim copies of the scaffold files (statements with `sorry`).
-
 
 ### `WeightedL1/Equality.lean`
 
@@ -864,6 +1064,24 @@ theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (h
     (hpos : 0 < fourierCoeffR σ k) : 0 < taylorCoeff (tanHerglotz σ) k := by
   sorry
 
+/-- Taylor coefficients of the polynomial function `x + ∑_{i=1}^N c_i z^i`. -/
+private theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
+    taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := by
+  sorry
+
+/-- `tan` is analytic at real points of `(-π/2, π/2)`. -/
+private theorem analyticAt_tan_ofReal {x : ℝ} (hx : |x| < π / 2) :
+    AnalyticAt ℂ Complex.tan (x : ℂ) := by
+  sorry
+
+/-- The Taylor coefficients of `π H_* / 4` (Lemma 4.5; **bridge** to M08): `π σ̂(0)/4` and
+`π σ̂(k)/2` for `k ≥ 1`. -/
+theorem taylorCoeff_mul_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
+    (k : ℕ) :
+    taylorCoeff (fun z => ↑π / 4 * herglotz σ z) k =
+      if k = 0 then ↑π / 4 * fourierCoeffR σ 0 else ↑π / 2 * fourierCoeffR σ k := by
+  sorry
+
 /-- Truncation (TeX lines 1221–1224 and 1442–1445, via Lemma B.2): for `k ≤ N`, `α_k` is the
 `k`-th Taylor coefficient of `tan(x + ∑_{i=1}^N v_i z^i)`, `x = π σ̂(0)/4`, `v_i = π σ̂(i)/2`. -/
 theorem taylorCoeff_tanHerglotz_eq {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
@@ -883,6 +1101,11 @@ theorem tanTrigPhase_eq {σ : ℝ → ℝ} {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ →
   sorry
 
 /-! ### §5. From the phases to the zeros -/
+
+/-- If `s` is real and `s ph(ξ) = s e`, then `Re(ξ conj(e s)) = Re(s) |ξ|`. -/
+private theorem re_mul_conj_of_phase {ξ s e : ℂ} (hs : s.im = 0) (h : s * ph ξ = s * e) :
+    (ξ * conj (e * s)).re = s.re * ‖ξ‖ := by
+  sorry
 
 /-- The computation (7.12) / (7.16) (TeX lines 1234–1247 and 1455–1463): if the phases of the
 `ξ_k` are `e^{ikθ}` (where `σ̂(k) ≠ 0`), `ξ₀ ≥ 0` and `T = realTrig d ξ₀ ξ` attains equality,
@@ -925,6 +1148,11 @@ theorem exists_eq_const_mul_dirichlet {n : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp
 /-- The coefficients of a conjugate reciprocal `p`: `a_j = conj(a_{n-j})` for `j ≤ n`. -/
 theorem coeff_eq_conj_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
     (hj : j ≤ n) : p.coeff j = conj (p.coeff (n - j)) := by
+  sorry
+
+/-- `|a_{n-j}| = |a_j|` for a conjugate reciprocal `p` and `j ≤ n`. -/
+theorem norm_coeff_sub_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
+    (hj : j ≤ n) : ‖p.coeff (n - j)‖ = ‖p.coeff j‖ := by
   sorry
 
 /-- `(a p)^* = conj(a) p^*`. -/
@@ -981,6 +1209,13 @@ theorem fourierCoeffR_sigmaEven_dirichlet_lt_one {m : ℕ} (hm : 1 ≤ m) :
   sorry
 
 /-! ### The centred polynomial `T` -/
+
+/-- A sum over `0 ≤ j ≤ 2m` of a function symmetric about `m`:
+`∑_{j=0}^{2m} f_j = f_m + 2 ∑_{k=1}^m f_{m+k}`. -/
+private theorem sum_range_two_mul_add_one_of_symm {m : ℕ} (f : ℕ → ℝ)
+    (hf : ∀ j ≤ 2 * m, f (2 * m - j) = f j) :
+    ∑ j ∈ Finset.range (2 * m + 1), f j = f m + 2 * ∑ k ∈ Finset.Icc 1 m, f (m + k) := by
+  sorry
 
 /-- The weighted sum of Proposition 5.1 in centred form (TeX lines 1182–1185):
 `∑_j β_j |a_j| = σ̂_*(0)|a_m| + 2 ∑_{k=1}^m σ̂_*(k)|a_{m+k}|`. -/
@@ -1130,6 +1365,18 @@ theorem fourierCoeffR_sigmaOdd_dirichlet_odd_pos {m ℓ : ℕ} (hℓ : ℓ ≤ m
 
 /-! ### The polynomial `T = V` -/
 
+/-- A sum over `0 ≤ j ≤ 2m+1` of a function symmetric about `m + 1/2`:
+`∑_{j=0}^{2m+1} f_j = 2 ∑_{ℓ=0}^m f_{m+1+ℓ}`. -/
+private theorem sum_range_two_mul_add_two_of_symm {m : ℕ} (f : ℕ → ℝ)
+    (hf : ∀ j ≤ 2 * m + 1, f (2 * m + 1 - j) = f j) :
+    ∑ j ∈ Finset.range (2 * m + 2), f j = 2 * ∑ ℓ ∈ Finset.range (m + 1), f (m + 1 + ℓ) := by
+  sorry
+
+/-- A sum over `1 ≤ k ≤ 2m+1` of a function vanishing at even `k` is the sum over `k = 2ℓ+1`. -/
+private theorem sum_Icc_eq_sum_odd {m : ℕ} (g : ℕ → ℝ) (hg : ∀ k, Even k → g k = 0) :
+    ∑ k ∈ Finset.Icc 1 (2 * m + 1), g k = ∑ ℓ ∈ Finset.range (m + 1), g (2 * ℓ + 1) := by
+  sorry
+
 /-- The weighted sum of Proposition 5.1 in the odd centred form (TeX lines 1418–1421):
 `∑_j β_j |a_j| = 2 ∑_{k=1}^n σ̂_n(k) |ξ_k|`. -/
 theorem sum_beta_dirichlet_odd {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m + 1) p = p) :
@@ -1276,6 +1523,12 @@ theorem eq_const_mul_dirichlet_of_conjRecip {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]
 
 /-! ### The defect `E(θ)` -/
 
+/-- `coeff_j Q_θ = e^{-iθ/2} (a_j + e^{iθ} conj(a_{n-j})) / 2` for `j ≤ n` (TeX line 783). -/
+theorem coeff_Qθ_eq_mul {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) (θ : ℝ) :
+    (Qθ n p θ).coeff j = exp (-(((θ / 2 : ℝ) : ℂ) * I)) / 2 *
+      (p.coeff j + exp ((θ : ℂ) * I) * conj (p.coeff (n - j))) := by
+  sorry
+
 /-- `|coeff_j Q_θ| = |a_j + e^{iθ} conj(a_{n-j})| / 2` for `j ≤ n` (TeX line 783). -/
 theorem norm_coeff_Qθ {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) (θ : ℝ) :
     ‖(Qθ n p θ).coeff j‖ = ‖p.coeff j + exp ((θ : ℂ) * I) * conj (p.coeff (n - j))‖ / 2 := by
@@ -1291,6 +1544,17 @@ theorem continuous_defect (n : ℕ) (p : ℂ[X]) :
 theorem defect_nonneg {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ) :
     0 ≤ l1Norm (Qθ n p θ) -
       ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖(Qθ n p θ).coeff j‖ := by
+  sorry
+
+/-- `∫₀^{2π} ‖Q_θ‖_{L¹} dθ = 4 ‖p‖_{L¹}` (Lemma 6.1). -/
+theorem integral_l1Norm_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
+    ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 4 * l1Norm p := by
+  sorry
+
+/-- `∫₀^{2π} |coeff_j Q_θ| dθ = 4` when `|a_j| = |a_{n-j}| = 1` (equality case of Lemma B.4). -/
+theorem integral_norm_coeff_Qθ {n : ℕ} {p : ℂ[X]} {j : ℕ} (hj : j ≤ n)
+    (h1 : ‖p.coeff j‖ = 1) (h2 : ‖p.coeff (n - j)‖ = 1) :
+    ∫ θ in (0 : ℝ)..2 * π, ‖(Qθ n p θ).coeff j‖ = 4 := by
   sorry
 
 /-- `∫₀^{2π} E = 0` when `|a_j| = 1` and equality holds in (1.3) (TeX lines 1513–1536, computed

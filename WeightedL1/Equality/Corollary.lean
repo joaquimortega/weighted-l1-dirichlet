@@ -55,6 +55,12 @@ theorem eq_const_mul_dirichlet_of_conjRecip {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]
 
 /-! ### The defect `E(θ)` -/
 
+/-- `coeff_j Q_θ = e^{-iθ/2} (a_j + e^{iθ} conj(a_{n-j})) / 2` for `j ≤ n` (TeX line 783). -/
+theorem coeff_Qθ_eq_mul {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) (θ : ℝ) :
+    (Qθ n p θ).coeff j = exp (-(((θ / 2 : ℝ) : ℂ) * I)) / 2 *
+      (p.coeff j + exp ((θ : ℂ) * I) * conj (p.coeff (n - j))) := by
+  sorry
+
 /-- `|coeff_j Q_θ| = |a_j + e^{iθ} conj(a_{n-j})| / 2` for `j ≤ n` (TeX line 783). -/
 theorem norm_coeff_Qθ {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) (θ : ℝ) :
     ‖(Qθ n p θ).coeff j‖ = ‖p.coeff j + exp ((θ : ℂ) * I) * conj (p.coeff (n - j))‖ / 2 := by
@@ -70,6 +76,17 @@ theorem continuous_defect (n : ℕ) (p : ℂ[X]) :
 theorem defect_nonneg {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ) :
     0 ≤ l1Norm (Qθ n p θ) -
       ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖(Qθ n p θ).coeff j‖ := by
+  sorry
+
+/-- `∫₀^{2π} ‖Q_θ‖_{L¹} dθ = 4 ‖p‖_{L¹}` (Lemma 6.1). -/
+theorem integral_l1Norm_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
+    ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 4 * l1Norm p := by
+  sorry
+
+/-- `∫₀^{2π} |coeff_j Q_θ| dθ = 4` when `|a_j| = |a_{n-j}| = 1` (equality case of Lemma B.4). -/
+theorem integral_norm_coeff_Qθ {n : ℕ} {p : ℂ[X]} {j : ℕ} (hj : j ≤ n)
+    (h1 : ‖p.coeff j‖ = 1) (h2 : ‖p.coeff (n - j)‖ = 1) :
+    ∫ θ in (0 : ℝ)..2 * π, ‖(Qθ n p θ).coeff j‖ = 4 := by
   sorry
 
 /-- `∫₀^{2π} E = 0` when `|a_j| = 1` and equality holds in (1.3) (TeX lines 1513–1536, computed

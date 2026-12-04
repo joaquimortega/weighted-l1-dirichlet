@@ -6,7 +6,8 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
 
 **Depends on.**
 * M00 `Defs.lean`: `dirichlet`, `beta`, `ph`, `l1Norm`, `IsRefPoly`.
-* M02 (owner A, pinned): `lemma2_1_im` (in `ofReal_re_beta_dirichlet`).
+* M02 (owner A, pinned): `lemma2_1_im` (in `ofReal_re_beta_dirichlet`), `lemma2_1_symm` (in
+  `beta_dirichlet_symm`).
 * M09 (owner E): the definitions `sigmaEven`, `sigmaOdd` only (no lemma).
 * M10 (owner E, pinned): `theorem1_1_weighted` (in `sum_beta_dirichlet_mul_le`), `theorem1_1_eq`
   (in `l1Norm_dirichlet_eq_sum`).
@@ -14,14 +15,21 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
 
 **Provides** (README §5 names in bold).
 * **`dirichlet_eval_circle`**, `dirichlet_eval_circle_mul_sin`, `ph_dirichlet_eval_circle`.
-* **`sigmaEven_dirichlet`**, **`sigmaOdd_dirichlet`** (explicit signs) and the interval forms
-  `sigmaEven_dirichlet_of_mem`, `sigmaOdd_dirichlet_of_mem` (used by M13 for the sign changes).
+* **`sigmaEven_dirichlet`**, **`sigmaOdd_dirichlet`** (explicit signs), the interval forms
+  `sigmaEven_dirichlet_of_mem`, `sigmaOdd_dirichlet_of_mem`, and the sign changes in the exact
+  form of the hypotheses of M13's `realTrig_eq_zero_of_jump`: `sigmaEven_dirichlet_jump`,
+  `sigmaOdd_dirichlet_jump`.
 * **`lemma7_1`**, **`lemma7_1_pos`**, **`corollary7_2`** (pinned).
 * Polynomial API used by M13: `coeff_dirichlet`, `natDegree_dirichlet_le`, `dirichlet_ne_zero`,
   `isRefPoly_dirichlet`, `eval_dirichlet`, `eval_dirichlet_mul_sub_one`, `eval_dirichlet_zero`,
   `eval_dirichlet_one`, `coeff_dirichlet_comp`, `natDegree_dirichlet_comp_le`,
   `dirichlet_eval_exp_two_pi`, `injective_exp_two_pi_mul_div`, `ofReal_re_beta_dirichlet`,
-  `re_beta_dirichlet_pos`, `l1Norm_dirichlet_eq_sum`, `sum_beta_dirichlet_mul_le`.
+  `re_beta_dirichlet_pos`, `beta_dirichlet_symm`, `l1Norm_dirichlet_eq_sum`,
+  `sum_beta_dirichlet_mul_le`.
+* Pieces of the proof of Lemma 7.1: `beta_dirichlet_eq_integral`,
+  `integral_exp_mul_sign_sin_piece`, `intervalIntegrable_exp_mul_sign_sin_piece`,
+  `integral_exp_mul_sign_sin_eq_sum`, `integral_exp_mul_I_piece`, `sum_neg_one_pow_mul_exp`,
+  `neg_exp_pow_eq_neg_one`, `integral_exp_mul_sign_sin_of_ne`, `integral_exp_mul_sign_sin_of_eq`.
 
 Private helpers (generic facts that other owners may also prove; kept `private` to avoid name
 clashes at merge time): `exp_mul_I_sub_one_eq`, `one_add_exp_mul_I_eq`,
@@ -51,6 +59,12 @@ Route as in the paper (TeX lines 898–982).  Differences:
 
 Casts: all real quantities inside `exp` are written `((r : ℝ) : ℂ) * I`; `n`, `j`, `k : ℕ` are cast
 to `ℝ`; `((2 * m : ℕ) : ℝ)` is rewritten with `push_cast`.
+
+**Mathlib version notes** (checked against the pinned Mathlib): `if_pos`/`if_neg` are
+deprecated — use `ite_eq_left h`/`ite_eq_right h`, `simp [h]` or `split_ifs`;
+`Fin.lt_iff_val_lt_val` is deprecated (`Fin.lt_def`); the finite-sum continuity lemma is
+`continuous_finsetSum`; `Finset.sum_*` lemmas are the `to_additive` versions of
+`Finset.prod_*`.  Every other Mathlib name cited below was checked with `#check`.
 
 ## 2. Polynomial API
 
@@ -88,7 +102,7 @@ Fields: `ne_zero := dirichlet_ne_zero n`; `natDegree_le := natDegree_dirichlet_l
 `← Polynomial.C_pow`.  Then `Polynomial.finsetSum_coeff`, `Polynomial.coeff_C_mul_X_pow`
 (`coeff (C x * X ^ k) n = if n = k then x else 0`), `Finset.sum_ite_eq'`, `Finset.mem_range`,
 `Nat.lt_succ_iff`.  For the degree: `Polynomial.natDegree_le_iff_coeff_eq_zero` and
-`coeff_dirichlet_comp` (`if_neg` for `n < j`).
+`coeff_dirichlet_comp` (`ite_eq_right` for `n < j`).
 
 ### 2.7 `dirichlet_eval_exp_two_pi` (`1 ≤ j ≤ n ⇒ D_n(e^{2πij/(n+1)}) = 0`)
 Let `w = exp (((2 * π * j / (n + 1) : ℝ) : ℂ) * I)`.
@@ -186,6 +200,17 @@ Unfold `sigmaOdd`: `Real.sign (exp (-(n t I)) * D_n(exp (2 t I))).re`.  Write
 ### 4.4 `sigmaOdd_dirichlet_of_mem` (`k ≤ n`, `t ∈ (πk/(n+1), π(k+1)/(n+1))`)
 As 4.2: `0 < t < π` (`k + 1 ≤ n + 1`) and `(n+1)t ∈ (kπ, (k+1)π)`; `sign_sin_of_mem_Ioo`.
 
+### 4.5 `sigmaEven_dirichlet_jump` (`i < 2m`), `sigmaOdd_dirichlet_jump` (`i < n`)
+Even: `s = 2π(i+1)/(2m+1)`, `δ = 2π/(2m+1)`.  `s - δ = 2πi/(2m+1)` and
+`s + δ = 2π(i+2)/(2m+1)` (`field_simp; ring`).  Left: `sigmaEven_dirichlet_of_mem (k := i)
+(by omega)` after rewriting the interval (`Set.mem_Ioo`, the two identities; cast
+`((i + 1 : ℕ) : ℝ) = i + 1` is already in the statement's form).  Right:
+`sigmaEven_dirichlet_of_mem (k := i + 1) (by omega)` (`i + 1 ≤ 2m`), then
+`pow_succ`, `mul_neg_one`.  Odd: the same with `s = π(i+1)/(n+1)`, `δ = π/(n+1)` and
+`sigmaOdd_dirichlet_of_mem` (`i ≤ n`, `i + 1 ≤ n`).  The conclusion has exactly the shape of the
+hypotheses `hleft`, `hright` (with `ε = (-1)^i`) of `realTrig_eq_zero_of_jump` (M13): this was
+checked by compiling the M13 assembly against these statements.
+
 ## 5. Lemma 7.1
 
 ### 5.1 `beta_dirichlet_eq_integral` (all `j`)
@@ -197,17 +222,23 @@ Unfold `beta`; the prefactor `(2 * π : ℂ)⁻¹` is the same.  Apply
 `exp (j t I) exp (-(n t/2) I) = exp (((j - n/2) t : ℝ) I)` (`← Complex.exp_add`, `push_cast`,
 `ring_nf`).
 
-### 5.2 `integral_exp_mul_sign_sin_eq_sum`
+### 5.2 `integral_exp_mul_sign_sin_piece`, `intervalIntegrable_exp_mul_sign_sin_piece`,
+### `integral_exp_mul_sign_sin_eq_sum`
 Let `a k = 2π k/(n+1)` (`ℝ`), `f t = exp (q t I) · ↑(sgn(sin((n+1)t/2)))`, `g t = exp (q t I)`.
-* `a 0 = 0`, `a (n + 1) = 2π` (`push_cast; field_simp`), `a (k + 1) = 2π(k+1)/(n+1)` (`push_cast`).
-* On `Ioo (a k) (a (k+1))`, `(n+1)t/2 ∈ (kπ, (k+1)π)`, so `f t = (-1)^k g t`
-  (`sign_sin_of_mem_Ioo`; cast `(((-1 : ℝ) ^ k : ℝ) : ℂ) = (-1 : ℂ) ^ k` by `push_cast`).
-* Integrability of `f` on each piece: `(fun t => (-1 : ℂ)^k * g t)` is continuous, hence
-  `IntervalIntegrable` (`Continuous.intervalIntegrable`), and
-  `IntervalIntegrable.congr_uIoo` transfers it to `f` (`Set.uIoo_of_le`, `a k ≤ a (k+1)`).
-* `intervalIntegral.sum_integral_adjacent_intervals` (with `a`, `n + 1`): `∑_{k<n+1} ∫_{a k}^{a(k+1)} f
-  = ∫_{a 0}^{a(n+1)} f = ∫_0^{2π} f`.
-* Each piece: `intervalIntegral.integral_congr_Ioo_of_le` and `intervalIntegral.integral_const_mul`.
+* **Piece identity** (all `k`): on `Ioo (a k) (a (k+1))`, `(n+1)t/2 ∈ (kπ, (k+1)π)`
+  (multiply the bounds by `(n+1)/2 > 0`), so `f t = (-1)^k g t` (`sign_sin_of_mem_Ioo`; cast
+  `(((-1 : ℝ) ^ k : ℝ) : ℂ) = (-1 : ℂ) ^ k` by `push_cast`).
+* `integral_exp_mul_sign_sin_piece`: `intervalIntegral.integral_congr_Ioo_of_le (a k ≤ a (k+1))`
+  with the piece identity, then `intervalIntegral.integral_const_mul`.
+* `intervalIntegrable_exp_mul_sign_sin_piece`: `(fun t => (-1 : ℂ)^k * g t)` is continuous, hence
+  `IntervalIntegrable` (`Continuous.intervalIntegrable`), and `IntervalIntegrable.congr_uIoo`
+  transfers it to `f` (`Set.uIoo_of_le`, piece identity read backwards).  (No measurability of
+  `Real.sign` is needed.)
+* `integral_exp_mul_sign_sin_eq_sum`: `a 0 = 0`, `a (n + 1) = 2π` (`push_cast; field_simp`),
+  `a (k + 1) = 2π(k+1)/(n+1)` (`push_cast`).  `intervalIntegral.sum_integral_adjacent_intervals`
+  (with `a`, `n + 1`, integrability from the previous item) gives
+  `∑_{k<n+1} ∫_{a k}^{a(k+1)} f = ∫_{a 0}^{a(n+1)} f = ∫_0^{2π} f`; rewrite each term with
+  `integral_exp_mul_sign_sin_piece` (`Finset.sum_congr`).
 
 ### 5.3 `integral_exp_mul_I_piece` (`q ≠ 0`)
 `c = (q : ℂ) * I ≠ 0` (`mul_ne_zero`, `Complex.ofReal_ne_zero`, `Complex.I_ne_zero`).  Rewrite the
@@ -277,13 +308,15 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
   `split_ifs`, `simp`) gives `(beta (dirichlet n) j).im = 0`; conclude with `Complex.ext`
   (`Complex.ofReal_re`, `Complex.ofReal_im`).
 * `(Complex.pos_iff.mp (lemma7_1_pos hj)).1`.
+* `beta_dirichlet_symm`: `lemma2_1_symm (natDegree_dirichlet_le n) hR (isRefPoly_dirichlet n).coeff_symm hj`
+  (M02, pinned) with `hR` as above.
 
 ## 6. Corollary 7.2
 
 ### 6.1 `l1Norm_dirichlet_eq_sum`
 `theorem1_1_eq (natDegree_dirichlet_le n) (isRefPoly_dirichlet n).coeff_nonneg` (M10, pinned):
 `l1Norm D_n = ∑ (β_j).re ‖D_n.coeff j‖`; for `j ∈ range (n+1)`, `‖D_n.coeff j‖ = 1`
-(`coeff_dirichlet`, `if_pos`, `norm_one`), `mul_one` (`Finset.sum_congr rfl`).
+(`coeff_dirichlet`, `ite_eq_left`, `norm_one`), `mul_one` (`Finset.sum_congr rfl`).
 
 ### 6.2 `sum_beta_dirichlet_mul_le`
 `theorem1_1_weighted (isRefPoly_dirichlet n) (fun j hj => (lemma7_1_pos hj).le) hp` (M10, pinned).
@@ -318,7 +351,8 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
 
 ## 8. Requests
 
-* **M02 (A):** `lemma2_1_im` as pinned (used in `ofReal_re_beta_dirichlet`).
+* **M02 (A):** `lemma2_1_im`, `lemma2_1_symm` as pinned (used in `ofReal_re_beta_dirichlet`,
+  `beta_dirichlet_symm`).
 * **M10 (E):** `theorem1_1_weighted`, `theorem1_1_eq` as pinned.
 * No other requests.  No change to `Defs.lean`.
 * **Tau Ceti:** searched `TauCeti/Analysis/Polynomial/*`, `…/Trigonometric/*`, `…/Fourier/*`
@@ -503,6 +537,26 @@ theorem sigmaOdd_dirichlet_of_mem {n k : ℕ} (hk : k ≤ n) {t : ℝ}
     sigmaOdd n (dirichlet n) t = (-1) ^ k := by
   sorry
 
+/-- The sign change of `σ_*` (`R = D_{2m}`) at `s = 2π(i+1)/(2m+1)`, `i < 2m`: `(-1)^i` on
+`(s - 2π/(2m+1), s)` and `-(-1)^i` on `(s, s + 2π/(2m+1))` (TeX lines 1249–1256; the form of
+the hypotheses of `realTrig_eq_zero_of_jump`, M13). -/
+theorem sigmaEven_dirichlet_jump {m i : ℕ} (hi : i < 2 * m) :
+    (∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1) - 2 * π / (2 * m + 1))
+        (2 * π * (i + 1) / (2 * m + 1)), sigmaEven m (dirichlet (2 * m)) t = (-1) ^ i) ∧
+      ∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1))
+        (2 * π * (i + 1) / (2 * m + 1) + 2 * π / (2 * m + 1)),
+        sigmaEven m (dirichlet (2 * m)) t = -(-1) ^ i := by
+  sorry
+
+/-- The sign change of `σ_n` (`R = D_n`) at `s = π(i+1)/(n+1)`, `i < n`: `(-1)^i` on
+`(s - π/(n+1), s)` and `-(-1)^i` on `(s, s + π/(n+1))` (TeX lines 1465–1476). -/
+theorem sigmaOdd_dirichlet_jump {n i : ℕ} (hi : i < n) :
+    (∀ t ∈ Set.Ioo (π * (i + 1) / (n + 1) - π / (n + 1)) (π * (i + 1) / (n + 1)),
+        sigmaOdd n (dirichlet n) t = (-1) ^ i) ∧
+      ∀ t ∈ Set.Ioo (π * (i + 1) / (n + 1)) (π * (i + 1) / (n + 1) + π / (n + 1)),
+        sigmaOdd n (dirichlet n) t = -(-1) ^ i := by
+  sorry
+
 /-! ### Lemma 7.1 -/
 
 /-- `β_j(D_n) = (2π)⁻¹ ∫₀^{2π} e^{i(j - n/2)t} sgn(sin((n+1)t/2)) dt` (TeX line 914). -/
@@ -510,6 +564,23 @@ theorem beta_dirichlet_eq_integral (n j : ℕ) :
     beta (dirichlet n) j = (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
       exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) := by
+  sorry
+
+/-- On the `k`-th interval `(2πk/(n+1), 2π(k+1)/(n+1))`, `sgn(sin((n+1)t/2)) = (-1)^k`, so the
+integral of `e^{iqt} sgn(sin((n+1)t/2))` over it is `(-1)^k ∫ e^{iqt}`. -/
+theorem integral_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
+    ∫ t in (2 * π * k / (n + 1) : ℝ)..(2 * π * (k + 1) / (n + 1) : ℝ),
+        exp (((q * t : ℝ) : ℂ) * I) * ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =
+      (-1 : ℂ) ^ k * ∫ t in (2 * π * k / (n + 1) : ℝ)..(2 * π * (k + 1) / (n + 1) : ℝ),
+        exp (((q * t : ℝ) : ℂ) * I) := by
+  sorry
+
+/-- The integrand of (7.1) is interval integrable on the `k`-th interval. -/
+theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
+    IntervalIntegrable
+      (fun t : ℝ => exp (((q * t : ℝ) : ℂ) * I) *
+        ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ))
+      MeasureTheory.volume (2 * π * k / (n + 1)) (2 * π * (k + 1) / (n + 1)) := by
   sorry
 
 /-- Splitting the integral of (7.1) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
@@ -582,6 +653,11 @@ theorem ofReal_re_beta_dirichlet (n j : ℕ) :
 
 /-- `Re β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
 theorem re_beta_dirichlet_pos {n j : ℕ} (hj : j ≤ n) : 0 < (beta (dirichlet n) j).re := by
+  sorry
+
+/-- Symmetry of the weights of `D_n`: `β_{n-j}(D_n) = β_j(D_n)` (Lemma 2.1 (2)). -/
+theorem beta_dirichlet_symm {n j : ℕ} (hj : j ≤ n) :
+    beta (dirichlet n) (n - j) = beta (dirichlet n) j := by
   sorry
 
 /-! ### Corollary 7.2 -/

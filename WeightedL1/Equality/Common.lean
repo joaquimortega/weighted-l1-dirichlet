@@ -115,6 +115,24 @@ theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (h
     (hpos : 0 < fourierCoeffR σ k) : 0 < taylorCoeff (tanHerglotz σ) k := by
   sorry
 
+/-- Taylor coefficients of the polynomial function `x + ∑_{i=1}^N c_i z^i`. -/
+private theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
+    taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := by
+  sorry
+
+/-- `tan` is analytic at real points of `(-π/2, π/2)`. -/
+private theorem analyticAt_tan_ofReal {x : ℝ} (hx : |x| < π / 2) :
+    AnalyticAt ℂ Complex.tan (x : ℂ) := by
+  sorry
+
+/-- The Taylor coefficients of `π H_* / 4` (Lemma 4.5; **bridge** to M08): `π σ̂(0)/4` and
+`π σ̂(k)/2` for `k ≥ 1`. -/
+theorem taylorCoeff_mul_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
+    (k : ℕ) :
+    taylorCoeff (fun z => ↑π / 4 * herglotz σ z) k =
+      if k = 0 then ↑π / 4 * fourierCoeffR σ 0 else ↑π / 2 * fourierCoeffR σ k := by
+  sorry
+
 /-- Truncation (TeX lines 1221–1224 and 1442–1445, via Lemma B.2): for `k ≤ N`, `α_k` is the
 `k`-th Taylor coefficient of `tan(x + ∑_{i=1}^N v_i z^i)`, `x = π σ̂(0)/4`, `v_i = π σ̂(i)/2`. -/
 theorem taylorCoeff_tanHerglotz_eq {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
@@ -134,6 +152,11 @@ theorem tanTrigPhase_eq {σ : ℝ → ℝ} {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ →
   sorry
 
 /-! ### §5. From the phases to the zeros -/
+
+/-- If `s` is real and `s ph(ξ) = s e`, then `Re(ξ conj(e s)) = Re(s) |ξ|`. -/
+private theorem re_mul_conj_of_phase {ξ s e : ℂ} (hs : s.im = 0) (h : s * ph ξ = s * e) :
+    (ξ * conj (e * s)).re = s.re * ‖ξ‖ := by
+  sorry
 
 /-- The computation (7.12) / (7.16) (TeX lines 1234–1247 and 1455–1463): if the phases of the
 `ξ_k` are `e^{ikθ}` (where `σ̂(k) ≠ 0`), `ξ₀ ≥ 0` and `T = realTrig d ξ₀ ξ` attains equality,
@@ -176,6 +199,11 @@ theorem exists_eq_const_mul_dirichlet {n : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp
 /-- The coefficients of a conjugate reciprocal `p`: `a_j = conj(a_{n-j})` for `j ≤ n`. -/
 theorem coeff_eq_conj_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
     (hj : j ≤ n) : p.coeff j = conj (p.coeff (n - j)) := by
+  sorry
+
+/-- `|a_{n-j}| = |a_j|` for a conjugate reciprocal `p` and `j ≤ n`. -/
+theorem norm_coeff_sub_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
+    (hj : j ≤ n) : ‖p.coeff (n - j)‖ = ‖p.coeff j‖ := by
   sorry
 
 /-- `(a p)^* = conj(a) p^*`. -/
