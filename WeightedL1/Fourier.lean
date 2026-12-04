@@ -123,6 +123,8 @@ theorem ph_mul_of_norm_eq_one {c : ℂ} (hc : ‖c‖ = 1) (z : ℂ) : ph (c * z
 theorem ph_ofReal (x : ℝ) : ph x = (Real.sign x : ℂ) := by
   sorry
 
+/-- The phase is measurable (it is continuous off `0`). -/
+@[fun_prop]
 theorem measurable_ph : Measurable ph := by
   sorry
 
