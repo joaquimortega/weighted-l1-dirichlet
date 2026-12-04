@@ -12,9 +12,8 @@ public import WeightedL1.TanSeries
 # M08, part 2. Jets of `tan(π/4 · H_*)` and Lemma 4.6
 
 The coefficientwise majorization of the jets of `b = tan(π/4 · h)` by those of
-`G = tan(π/4 · H_*)` (Lemma 4.6), positivity of the coefficients of `G`, and the fact that
-truncating `H_*` at degree `d` does not change the first `d + 1` coefficients of `G`
-(blueprint `M08_Herglotz.md`, §3).
+`G = tan(π/4 · H_*)` (Lemma 4.6) and the positivity of the coefficients of `G`
+(blueprint `M08_Herglotz.md`, §4).
 -/
 
 @[expose] public noncomputable section
@@ -59,33 +58,13 @@ theorem taylorCoeff_tan_herglotz_zero (σ : ℝ → ℝ) :
       Complex.tan (↑π / 4 * fourierCoeffR σ 0) := by
   sorry
 
-/-- Positivity of the coefficients of `G` (used in Lemmas 7.5 and 7.7): `α_0 > 0` if
-`σ̂(0) > 0`, and `α_k > 0` if `σ̂(k) > 0`, `1 ≤ k ≤ d`, when `σ̂(j) ≥ 0` for `j ≤ d`. -/
+/-- Positivity of the coefficients of `G` (used in Lemmas 7.5 and 7.7; TeX lines 1197 and 1430):
+if `σ̂(0) ≥ 0` and `σ̂(j) ≥ 0` for `1 ≤ j ≤ d`, then `α_k > 0` for every `k ≤ d` with `σ̂(k) > 0`
+(for `k = 0`, `α_0 = tan(π σ̂(0)/4)`). -/
 theorem lemma4_6_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
-    (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) :
-    (0 < fourierCoeffR σ 0 → 0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) 0) ∧
-      ∀ k ∈ Finset.Icc 1 d, 0 < fourierCoeffR σ k →
-        0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := by
-  sorry
-
-/-- Truncating `H_*` at degree `d` does not change the first `d + 1` Taylor coefficients of
-`G = tan(π/4 · H_*)` (paper, lines 1221 and 1442, via Lemma B.2). -/
-theorem taylorCoeff_tan_herglotz_eq_trunc {σ : ℝ → ℝ} (hσm : Measurable σ)
-    (hσ : ∀ t, |σ t| ≤ 1) (d : ℕ) {k : ℕ} (hk : k ≤ d) :
-    taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k =
-      taylorCoeff (fun z => Complex.tan (↑π / 4 *
-        (fourierCoeffR σ 0 + 2 * ∑ j ∈ Finset.Icc 1 d, fourierCoeffR σ j * z ^ j))) k := by
-  sorry
-
-/-- The truncation of `taylorCoeff_tan_herglotz_eq_trunc` in the form of Lemma 7.4:
-`α_k` are the coefficients of `tan(x + ∑_{i=1}^d v_i z^i)` with `x = π σ̂(0)/4`,
-`v_i = π σ̂(i)/2` (real when `σ̂(i) ≥ 0`). -/
-theorem taylorCoeff_tan_herglotz_eq_real {σ : ℝ → ℝ} (hσm : Measurable σ)
-    (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0)
-    (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ} (hkd : k ≤ d) :
-    taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k =
-      taylorCoeff (fun z => Complex.tan (↑(π / 4 * (fourierCoeffR σ 0).re) +
-        ∑ i ∈ Finset.Icc 1 d, ((π / 2 * (fourierCoeffR σ i).re : ℝ) : ℂ) * z ^ i)) k := by
+    (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ}
+    (hkd : k ≤ d) (hpos : 0 < fourierCoeffR σ k) :
+    0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := by
   sorry
 
 end WL1

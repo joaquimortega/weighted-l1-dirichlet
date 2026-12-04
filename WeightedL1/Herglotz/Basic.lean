@@ -30,22 +30,6 @@ on `𝔻` to `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k` of (4.6). -/
 def herglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ :=
   (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (σ t : ℂ) * ((exp (↑t * I) + z) / (exp (↑t * I) - z))
 
-/-! ### Integrability helpers -/
-
-/-- A bounded measurable real function times a continuous complex function is interval
-integrable. -/
-theorem intervalIntegrable_ofReal_mul_of_abs_le_one {σ : ℝ → ℝ} (hσm : Measurable σ)
-    (hσ : ∀ t, |σ t| ≤ 1) {f : ℝ → ℂ} {a b : ℝ} (hf : ContinuousOn f (Set.uIcc a b)) :
-    IntervalIntegrable (fun t => (σ t : ℂ) * f t) volume a b := by
-  sorry
-
-/-- A bounded measurable real function times a continuous real function is interval
-integrable. -/
-theorem intervalIntegrable_mul_of_abs_le_one {σ : ℝ → ℝ} (hσm : Measurable σ)
-    (hσ : ∀ t, |σ t| ≤ 1) {f : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Set.uIcc a b)) :
-    IntervalIntegrable (fun t => σ t * f t) volume a b := by
-  sorry
-
 /-! ### The kernel `(e^{it} + z) / (e^{it} - z)` -/
 
 /-- `1 - ‖z‖ ≤ ‖e^{it} - z‖`. -/
@@ -75,11 +59,6 @@ theorem integral_re_herglotzKernel {z : ℂ} (hz : ‖z‖ < 1) :
   sorry
 
 /-! ### Expansion, jet and analyticity of `H_*` -/
-
-/-- `σ̂(0)` is real: `σ̂(0) = (2π)⁻¹ ∫₀^{2π} σ`. -/
-theorem fourierCoeffR_zero_eq_ofReal (σ : ℝ → ℝ) :
-    fourierCoeffR σ 0 = (((2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, σ t : ℝ) : ℂ) := by
-  sorry
 
 /-- `H_*(0) = σ̂(0)`. -/
 theorem herglotz_zero (σ : ℝ → ℝ) : herglotz σ 0 = fourierCoeffR σ 0 := by
@@ -156,11 +135,6 @@ theorem abs_re_herglotz_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
   sorry
 
 /-! ### Composition with `tan` -/
-
-/-- `cos w ≠ 0` on the strip `|Re w| < π/2`. -/
-theorem cos_ne_zero_of_abs_re_lt_pi_div_two {w : ℂ} (hw : |w.re| < π / 2) :
-    Complex.cos w ≠ 0 := by
-  sorry
 
 /-- `tan ∘ f` is analytic at `z₀` if `f` is and `cos (f z₀) ≠ 0`. -/
 theorem analyticAt_tan_comp_of_cos_ne_zero {f : ℂ → ℂ} {z₀ : ℂ} (hf : AnalyticAt ℂ f z₀)

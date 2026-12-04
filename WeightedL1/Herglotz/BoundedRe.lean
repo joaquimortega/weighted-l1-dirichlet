@@ -52,12 +52,6 @@ theorem norm_lt_one_of_schurClass {B : ℂ → ℂ} (hB : SchurClass B) (h0 : �
     ∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ < 1 := by
   sorry
 
-/-- `(4/π) arctan ∘ B` is analytic on `𝔻` when `B` is and `|B| < 1` there. -/
-theorem differentiableOn_arctan_comp {B : ℂ → ℂ} (hB : DifferentiableOn ℂ B (ball 0 1))
-    (hB1 : ∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ < 1) :
-    DifferentiableOn ℂ (fun z => 4 / ↑π * Complex.arctan (B z)) (ball 0 1) := by
-  sorry
-
 /-! ### Proposition 4.4 -/
 
 /-- **Proposition 4.4** (p. 6): let `σ` be real, measurable, `|σ| ≤ 1`, with `σ̂(0) < 1`.  If

@@ -12,23 +12,25 @@ Owner: D.  One file, `WeightedL1/Rigidity.lean` (imports `WeightedL1.Herglotz`).
 * **M00** `Defs.lean`: `ph`, `fourierCoeffR`, `realTrig`, `SchurClass`, `taylorCoeff`,
   `toeplitz`, `opNorm`.
 * **M08** (this owner, `blueprint/M08_Herglotz.md`): `schurClass_tan_herglotz`, `lemma4_6`,
-  `taylorCoeff_arctan_eq_of_taylorCoeff_eq`, `differentiableOn_arctan_comp`,
-  `weighted_sum_le_of_abs_re_le`, `phaseChoice_mu_eq`, `phaseChoice_abs_mu_le`,
-  `phaseChoice_norm_q_le`, `intervalIntegrable_mul_of_abs_le_one`.
-* **M01** (owner A): `continuous_realTrig`, `periodic_realTrig` if exported (requested in M08
-  Requests; inline fallback: M08 doc §3.0).
+  `taylorCoeff_arctan_eq_of_taylorCoeff_eq`, `weighted_sum_le_of_abs_re_le`, `phaseChoice_mu_eq`,
+  `phaseChoice_abs_mu_le`, `phaseChoice_norm_q_le`.
+* **M01** (owner A, draft e2f4676): `integral_abs_realTrig_pos (h : ∃ t, realTrig d ξ₀ ξ t ≠ 0) :
+  0 < ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|`; `intervalIntegrable_of_abs_le (hσm : Measurable
+  σ) (hσ : ∀ t, |σ t| ≤ C) (a b)`.
 * **M03** (owner B): `opNorm_nonneg`, `opNorm_toeplitz_smul (d) (r : ℂ) (c) :
   opNorm (toeplitz d fun k => r * c k) = ‖r‖ * opNorm (toeplitz d c)` (B's current draft; fallback
   below).
-* **M05** (owner C): `exists_abs_re_arctan_le (hρ : ρ < 1) : ∃ M < π / 4, ∀ z, ‖z‖ ≤ ρ →
-  |(Complex.arctan z).re| ≤ M`.
+* **M05** (owner C, draft fbf8017): `exists_abs_re_arctan_le (hρ : ρ < 1) : ∃ M < π / 4, ∀ z,
+  ‖z‖ ≤ ρ → |(Complex.arctan z).re| ≤ M`; `arctan_comp_of_norm_lt (hB : DifferentiableOn ℂ B U)
+  (hn : ∀ z ∈ U, ‖B z‖ < 1) : DifferentiableOn ℂ (fun z => 4 / ↑π * arctan (B z)) U ∧ …`;
+  `re_four_div_pi_mul (z) : (4 / ↑π * z).re = 4 / π * z.re`.
 * **M07** (owner B): `theorem4_2`, `proposition4_3` (pinned).
 * Mathlib (all names verified with `#check`).
 
 ## Provides
 
 * `lemma7_3`, `lemmaB_5` (pinned, README §5).
-* Helpers that owner F may use: `integral_abs_pos_of_periodic`, `opNorm_toeplitz_tan_le_one`
+* Helpers that owner F may use: `opNorm_toeplitz_tan_le_one`
   (`‖T_d(η)‖ ≤ 1`, the first step of Lemma 7.3), `exists_bounded_of_opNorm_le` (scaled
   Carathéodory–Fejér), `exists_re_le_of_opNorm_lt_one` (strict Proposition 4.4),
   `ae_of_ae_restrict_Ioc_of_periodic`, `eqOn_Icc_of_ae_restrict_Ioo`,
@@ -65,22 +67,10 @@ Notation: `T t := realTrig d ξ₀ ξ t`, `‖T‖ := (2π)⁻¹ ∫₀^{2π} |T
 `b := fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))`.
 ComplexOrder conventions as in M08 doc §2.
 
-### 2.1 `integral_abs_pos_of_periodic`
+### 2.1 (removed)
 
-`T` continuous, `2π`-periodic, `T t₀ ≠ 0` ⇒ `0 < ∫₀^{2π} |T|`.
-1. `|T|` is `2π`-periodic (`hTp.comp (fun x => |x|)` / `Function.Periodic.comp`), so with
-   `a := t₀ − π`: `∫₀^{2π} |T| = ∫_a^{a + 2π} |T|` (`Function.Periodic.intervalIntegral_add_eq
-   (hf : Periodic f T) (t s : ℝ) : ∫ x in t..t + T, f x = ∫ x in s..s + T, f x` with `t := 0`,
-   `s := a`, and `zero_add`).
-2. `intervalIntegral.integral_pos_iff_support_of_nonneg_ae' (hf : 0 ≤ᵐ[μ.restrict (Ι a b)] f)
-   (hfi : IntervalIntegrable f μ a b) : 0 < ∫ x in a..b, f x ∂μ ↔ a < b ∧ 0 < μ (support f ∩
-   Ioc a b)`; `hf := ae_of_all _ fun t => abs_nonneg _`, `hfi := (continuous_abs.comp hT).
-   intervalIntegrable _ _`; `a < a + 2π` (`Real.two_pi_pos`).
-3. `U := {t | T t ≠ 0} ∩ Ioo a (a + 2π)` is open (`(isOpen_ne_fun hT continuous_const).inter
-   isOpen_Ioo`), contains `t₀` (`t₀ − π < t₀ < t₀ + π`, `Real.pi_pos`), so
-   `0 < volume U` (`IsOpen.measure_pos volume hU ⟨t₀, _⟩`); `U ⊆ support |T| ∩ Ioc a (a + 2π)`
-   (`abs_ne_zero`/`abs_pos`, `Ioo_subset_Ioc_self`), `measure_mono`.
-(~25 lines.)
+`‖T‖_{L¹} > 0` for a nonzero real trigonometric polynomial is M01's `integral_abs_realTrig_pos`
+(the first scaffold had a duplicate).
 
 ### 2.2 `opNorm_toeplitz_tan_le_one`
 
@@ -114,13 +104,12 @@ hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc`; `exact (theorem4_2 d 
 2. `obtain ⟨B, hBd, hBρ, hBk⟩ := exists_bounded_of_opNorm_le hρ0 hNρ`;
    `hB1 : ∀ z ∈ ball 0 1, ‖B z‖ < 1 := fun z hz => (hBρ z hz).trans_lt hρ1`.
 3. `obtain ⟨M, hM, hMb⟩ := exists_abs_re_arctan_le hρ1` (M05).
-4. `refine ⟨fun z => 4 / ↑π * Complex.arctan (B z), differentiableOn_arctan_comp hBd hB1,
+4. `refine ⟨fun z => 4 / ↑π * Complex.arctan (B z), (arctan_comp_of_norm_lt hBd hB1).1,
    ⟨4 / π * M, ?_, fun z hz => ?_⟩, taylorCoeff_arctan_eq_of_taylorCoeff_eq hμ q
    (hBd.analyticAt (Metric.ball_mem_nhds 0 one_pos)) hBk⟩` (the last term gives both jet
    conjuncts: use `.1`, `.2`).  `4/π · M < 4/π · π/4 = 1` (`mul_lt_mul_of_pos_left`,
-   `div_mul_cancel₀`); `|Re H z| = 4/π |Re arctan (B z)| ≤ 4/π · M` (`(4 / ↑π : ℂ) =
-   ((4 / π : ℝ) : ℂ)` by `push_cast`, `Complex.re_ofReal_mul`, `abs_mul`, `abs_of_pos`,
-   `hMb _ (hBρ z hz)`).
+   `div_mul_cancel₀`); `|Re H z| = 4/π |Re arctan (B z)| ≤ 4/π · M` (M05 `re_four_div_pi_mul`,
+   `abs_mul`, `abs_of_pos`, `hMb _ (hBρ z hz)`).
 
 ### 2.5 `lemma7_3` (pinned)
 
@@ -138,28 +127,38 @@ hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc`; `exact (theorem4_2 d 
 5. `hw := weighted_sum_le_of_abs_re_le hk ξ₀ ξ hHd hMb hH0 hHk :
    S ≤ M * ‖T‖` where `S` is the right side of `heq` (`hH0 : taylorCoeff H 0 = ↑μ` matches,
    `hHk` gives `2 * q k`).  With `heq : ‖T‖ = S`: `‖T‖ ≤ M ‖T‖`.
-6. `0 < ‖T‖`: `mul_pos (by positivity) (integral_abs_pos_of_periodic hTc hTp hT)` with
-   `hTc : Continuous (realTrig d ξ₀ ξ)`, `hTp : Function.Periodic (realTrig d ξ₀ ξ) (2 * π)`
-   (M01 or inline, M08 doc §3.0).
+6. `0 < ‖T‖`: `mul_pos (by positivity) (integral_abs_realTrig_pos hT)` (M01).
 7. `1 ≤ M` (`le_of_mul_le_mul_right` after `one_mul`), contradicting `hM1`: `linarith`/`nlinarith`.
 (~40 lines.)
 
 ### 2.6 `ae_of_ae_restrict_Ioc_of_periodic`
 
 `P : ℝ → Prop`, `Function.Periodic P c` (i.e. `P (x + c) = P x`), `c > 0`, `P` a.e. on
-`(0, c]` ⇒ `P` a.e. on `ℝ`.  (Route validated in a scratch file.)
-1. `hfd := isAddFundamentalDomain_Ioc hc 0 volume : IsAddFundamentalDomain
-   (AddSubgroup.zmultiples c) (Ioc 0 (0 + c)) volume`; `rw [zero_add] at hfd`.
-2. `rw [ae_iff]`; `refine hfd.measure_zero_of_invariant _ ?_ ?_`
-   (`MeasureTheory.IsAddFundamentalDomain.measure_zero_of_invariant (h : IsAddFundamentalDomain G s
-   μ) (t : Set α) (ht : ∀ g : G, g +ᵥ t = t) (hts : μ (t ∩ s) = 0) : μ t = 0`; the instances
-   `VAddInvariantMeasure`, `MeasurableConstVAdd`, `Countable` for `zmultiples c` are found
-   automatically).
-3. Invariance: `rintro ⟨g, hg⟩`; `obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 hg`;
-   `ext x`; `Set.mem_vadd_set_iff_neg_vadd_mem` (`x ∈ a +ᵥ A ↔ -a +ᵥ x ∈ A`); the action is
-   `vadd_eq_add` on the coercion: `-(n • c) + x = x - n • c` (`neg_add_eq_sub`), and
-   `hP.sub_zsmul_eq n : P (x - n • c) = P x` (`Function.Periodic.sub_zsmul_eq`); `simp` closes.
-4. Null intersection: `rw [ae_iff, Measure.restrict_apply' measurableSet_Ioc] at h; exact h`.
+`(0, c]` ⇒ `P` a.e. on `ℝ`.  Uses the fundamental domain `(0, c]` of `c ℤ`
+(`isAddFundamentalDomain_Ioc`) and `MeasureTheory.IsAddFundamentalDomain.measure_zero_of_invariant
+(h : IsAddFundamentalDomain G s μ) (t : Set α) (ht : ∀ g : G, g +ᵥ t = t) (hts : μ (t ∩ s) = 0) :
+μ t = 0` (the instances `VAddInvariantMeasure`, `MeasurableConstVAdd`, `Countable` for
+`AddSubgroup.zmultiples c` acting on `ℝ` are found automatically).  **Tested proof** (compiles
+against the pinned Mathlib):
+
+```lean
+  have hfd := isAddFundamentalDomain_Ioc hc 0 (volume : Measure ℝ)
+  rw [zero_add] at hfd
+  rw [ae_iff]
+  refine hfd.measure_zero_of_invariant _ ?_ ?_
+  · rintro ⟨g, hg⟩
+    obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hg
+    ext x
+    rw [Set.mem_vadd_set_iff_neg_vadd_mem]
+    simp only [Set.mem_ofPred_eq, AddSubgroup.vadd_def, vadd_eq_add]
+    have : (↑(-(⟨n • c, hg⟩ : AddSubgroup.zmultiples c)) : ℝ) + x = x - n • c := by
+      push_cast; ring
+    rw [this, hP.sub_zsmul_eq n]
+  · rw [ae_iff, Measure.restrict_apply' measurableSet_Ioc] at h
+    exact h
+```
+
+(`Set.mem_ofPred_eq` is the current name of the deprecated `Set.mem_setOf_eq`.)
 
 ### 2.7 `eqOn_Icc_of_ae_restrict_Ioo`
 
@@ -172,8 +171,9 @@ hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc`; `exact (theorem4_2 d 
 
 `φ t := |T t| − T t * g t ≥ 0` everywhere: `T t * g t ≤ |T t * g t| = |T t| |g t| ≤ |T t|`
 (`le_abs_self`, `abs_mul`, `mul_le_of_le_one_right (abs_nonneg _) (hg1 t)`).  Integrability:
-`|T|` continuous; `T * g` from `intervalIntegrable_mul_of_abs_le_one hg hg1 hT.continuousOn`
-(gives `fun t => g t * T t`; `mul_comm` via `IntervalIntegrable.congr` or `simpa only [mul_comm]`).
+`|T|` continuous; `T * g` from `(intervalIntegrable_of_abs_le hg hg1 0 (2 * π)).continuousOn_mul
+hT.continuousOn` (M01 and Mathlib `IntervalIntegrable.continuousOn_mul`, which gives exactly
+`fun t => T t * g t`).
 `∫₀^{2π} φ = ∫|T| − ∫ T g = 0` (`intervalIntegral.integral_sub`, `hTg`, `sub_self`).
 `(intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae (by positivity) (ae_of_all _ hφ)
 hφi).1 this : φ =ᵐ[volume.restrict (Ioc 0 (2π))] 0`; `filter_upwards [this] with t ht`;
@@ -205,13 +205,6 @@ Generated from `WeightedL1/Rigidity.lean` (everything between `namespace WL1` an
 
 ```lean
 /-! ### Lemma 7.3 -/
-
-/-- A continuous `2π`-periodic function that is not identically zero has
-`∫₀^{2π} |T| > 0`. -/
-theorem integral_abs_pos_of_periodic {T : ℝ → ℝ} (hT : Continuous T)
-    (hTp : Function.Periodic T (2 * π)) (h : ∃ t, T t ≠ 0) :
-    0 < ∫ t in (0 : ℝ)..2 * π, |T t| := by
-  sorry
 
 /-- First step of Lemma 7.3 (lines 1018–1019): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
 of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2). -/
@@ -327,15 +320,16 @@ theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodi
   every `t`" uses that a nonempty open set has positive Lebesgue measure (Mathlib
   `Measure.eqOn_open_of_ae_eq`).
 * Checked, no issue: line 1073 (`T ≠ 0 ⇒ ‖T‖_{L¹} > 0` uses continuity of `T`;
-  `integral_abs_pos_of_periodic`).
+  M01 `integral_abs_realTrig_pos`).
 
 ## 5. Requests
 
-* **M01 (owner A)**: `continuous_realTrig`, `periodic_realTrig` (see M08 doc, Requests 3).
+All dependencies exist in the owners' current drafts with the forms of "Depends on"; please keep
+them:
+* **M01 (owner A)**: `integral_abs_realTrig_pos`, `intervalIntegrable_of_abs_le`.
 * **M03 (owner B)**: `opNorm_nonneg (A : Matrix ι ι ℂ) : 0 ≤ opNorm A` and
   `opNorm_toeplitz_smul (d : ℕ) (r : ℂ) (c : ℕ → ℂ) : opNorm (toeplitz d fun k => r * c k) =
-  ‖r‖ * opNorm (toeplitz d c)` with these exact forms (they are in B's current draft).
-* **M05 (owner C)**: `exists_abs_re_arctan_le (hρ : ρ < 1) : ∃ M < π / 4, ∀ z, ‖z‖ ≤ ρ →
-  |(Complex.arctan z).re| ≤ M` (README §5 form; `M = arctan ρ` works, N12-1).
-* **M13 (owner F)**: the helpers of §"Provides" are available; `lemma7_3` expects the constant term
-  `fourierCoeffR σ 0 * ph ξ₀` exactly as pinned.
+  ‖r‖ * opNorm (toeplitz d c)`.
+* **M05 (owner C)**: `exists_abs_re_arctan_le`, `arctan_comp_of_norm_lt`, `re_four_div_pi_mul`
+  (`M = arctan ρ` works in the first, N12-1).
+* **M13 (owner F)**: `lemma7_3`, `lemmaB_5` as pinned; the helpers of "Provides" are available.

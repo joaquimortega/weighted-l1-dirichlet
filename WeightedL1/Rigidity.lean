@@ -24,13 +24,6 @@ namespace WL1
 
 /-! ### Lemma 7.3 -/
 
-/-- A continuous `2π`-periodic function that is not identically zero has
-`∫₀^{2π} |T| > 0`. -/
-theorem integral_abs_pos_of_periodic {T : ℝ → ℝ} (hT : Continuous T)
-    (hTp : Function.Periodic T (2 * π)) (h : ∃ t, T t ≠ 0) :
-    0 < ∫ t in (0 : ℝ)..2 * π, |T t| := by
-  sorry
-
 /-- First step of Lemma 7.3 (lines 1018–1019): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
 of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2). -/
 theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)

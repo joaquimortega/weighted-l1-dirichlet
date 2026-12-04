@@ -47,13 +47,6 @@ theorem circleCoeff_neg_eq_zero {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (
 
 /-! ### Pairing with a real trigonometric polynomial -/
 
-/-- `T(t) = ξ₀ + ∑_{k=1}^d (ξ_k e^{ikt} + conj(ξ_k) e^{-ikt})`. -/
-theorem realTrig_eq_sum_exp (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) (t : ℝ) :
-    (realTrig d ξ₀ ξ t : ℂ) =
-      ξ₀ + ∑ k ∈ Finset.Icc 1 d,
-        (ξ k * exp (↑k * ↑t * I) + conj (ξ k) * exp (-(↑k * ↑t * I))) := by
-  sorry
-
 /-- `(2π)⁻¹ ∫ T(t) H(r e^{it}) dt = ξ₀ a₀ + ∑_{k=1}^d conj(ξ_k) a_k r^k`, `a_k` the Taylor
 coefficients of `H`. -/
 theorem integral_realTrig_mul_circle {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1))
