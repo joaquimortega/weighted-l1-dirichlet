@@ -13,7 +13,7 @@ public import WeightedL1.Equality.Common
 Equality in Proposition 5.1 for `R = D_{2m}`, `m ≥ 1`, and a conjugate reciprocal `p` forces
 `p = c D_{2m}(e^{iθ} z)` (blueprint M13, §8).  Throughout, `σ = sigmaEven m (dirichlet (2 * m))`
 is the sign `σ_*` of (4.2), `ξ₀ = Re a_m`, `ξ_k = a_{m+k}` and `T = realTrig m ξ₀ ξ` is the
-centred trigonometric polynomial (2.1) `e^{-imt} p(e^{it})`.
+centred trigonometric polynomial (3.1) `e^{-imt} p(e^{it})`.
 -/
 
 @[expose] public noncomputable section
@@ -51,14 +51,14 @@ theorem sum_beta_dirichlet_even {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m) 
           (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k).re * ‖p.coeff (m + k)‖ := by
   sorry
 
-/-- `T(t) = e^{-imt} p(e^{it})` (2.1). -/
+/-- `T(t) = e^{-imt} p(e^{it})` (3.1). -/
 theorem even_realTrig_eq {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
     (hpc : conjRecip (2 * m) p = p) (t : ℝ) :
     ((realTrig m (p.coeff m).re (fun i => p.coeff (m + i)) t : ℝ) : ℂ) =
       exp (-((m : ℂ) * t * I)) * p.eval (exp ((t : ℂ) * I)) := by
   sorry
 
-/-- `‖T‖_{L¹} = ‖p‖_{L¹}` (2.2). -/
+/-- `‖T‖_{L¹} = ‖p‖_{L¹}` (3.2). -/
 theorem even_integral_abs_realTrig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
     (hpc : conjRecip (2 * m) p = p) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig m (p.coeff m).re (fun i => p.coeff (m + i)) t| =
@@ -73,7 +73,7 @@ theorem even_exists_realTrig_ne_zero {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
 
 /-! ### The proof of Lemma 7.5 -/
 
-/-- The claim `|η_k| = α_k`, `0 ≤ k ≤ m` (7.10) (TeX lines 1206–1213). -/
+/-- The claim `|η_k| = α_k`, `0 ≤ k ≤ m` (7.16) (TeX lines 1206–1213). -/
 theorem even_norm_eta_eq_alpha {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
@@ -92,7 +92,7 @@ theorem even_coeff_ne_zero {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     p.coeff m ≠ 0 := by
   sorry
 
-/-- The phases (7.11) (TeX lines 1217–1232): if moreover `a_m > 0`, then
+/-- The phases (7.17) (TeX lines 1217–1232): if moreover `a_m > 0`, then
 `σ̂_*(k) ph(a_{m+k}) = σ̂_*(k) e^{ikθ}`, `1 ≤ k ≤ m`, for some `θ` (Lemma 7.4). -/
 theorem even_phase {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p)

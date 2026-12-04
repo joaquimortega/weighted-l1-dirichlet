@@ -7,8 +7,8 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
 **Depends on.**
 * M00 `Defs.lean`: `dirichlet`, `beta`, `ph`, `l1Norm`, `IsRefPoly`.
 * M01/M02 (owner A): `ph_ofReal`, `ph_mul_of_norm_eq_one` (in `ph_dirichlet_eval_circle`),
-  `IsRefPoly.im_beta` (in `ofReal_re_beta_dirichlet`).  Forms checked against branch `bp/bp-A`
-  (commit `e2f4676`): `ph_ofReal (x : ℝ) : ph x = (Real.sign x : ℂ)`,
+  `IsRefPoly.im_beta` (in `ofReal_re_beta_dirichlet`).  Forms checked on `main` (`7a45335`; first
+  seen on `bp/bp-A` at `e2f4676`): `ph_ofReal (x : ℝ) : ph x = (Real.sign x : ℂ)`,
   `ph_mul_of_norm_eq_one {c} (hc : ‖c‖ = 1) (z) : ph (c * z) = c * ph z`,
   `IsRefPoly.im_beta (hR : IsRefPoly n R) (j) : (beta R j).im = 0`.
 * M09 (owner E): the definitions `sigmaEven`, `sigmaOdd` only (no lemma).
@@ -53,7 +53,7 @@ and `∑_{k<N} (-1)^k = 1` (`N` odd).  Positivity: `tan y / y > 0` for `0 < |y| 
 Corollary 7.2 is Theorem 1.1 (weighted form, M10) plus Lemma 2.2/Theorem 1.1 `p = R` (M10).
 
 Route as in the paper (TeX lines 898–982).  Differences:
-* `β_j(D_n)` is an interval integral; the a.e. identity of (7.1) is an identity on the open
+* `β_j(D_n)` is an interval integral; the a.e. identity (7.2) is an identity on the open
   interval `(0, 2π)` used with `intervalIntegral.integral_congr_Ioo_of_le`.
 * Integrability of the sign function is never needed as a measurability statement: on each piece
   the integrand agrees on the open interval with a continuous function
@@ -73,10 +73,10 @@ deprecated — use `ite_eq_left h`/`ite_eq_right h`, `simp [h]` or `split_ifs`;
 ## 2. Polynomial API
 
 ### 2.1 `coeff_dirichlet` (`(dirichlet n).coeff j = if j ≤ n then 1 else 0`)
-`simp only [dirichlet, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow]`, then
-`Finset.sum_ite_eq'` (or `Finset.sum_boole`-style `simp`) with `Finset.mem_range` and
-`Nat.lt_succ_iff`.  Expect `simp [dirichlet, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow,
-Nat.lt_succ_iff]` to close it (the summand is `if j = i then 1 else 0`; use `eq_comm` if needed).
+`simp only [dirichlet, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow]`; the summand is
+`if j = i then 1 else 0`, so `rw [Finset.sum_ite_eq]` (unprimed; `sum_ite_eq'` fails) and `simp`
+(tested, §7).  (A bare `simp [dirichlet, Polynomial.finsetSum_coeff, …]` also closes it but
+trips the `unusedSimpArgs` linter.)
 
 ### 2.2 `natDegree_dirichlet_le`
 `Polynomial.natDegree_sum_le_of_forall_le` with `Polynomial.natDegree_X_pow_le` and
@@ -104,8 +104,8 @@ Fields: `ne_zero := dirichlet_ne_zero n`; `natDegree_le := natDegree_dirichlet_l
 `(dirichlet n).comp (C w * X) = ∑_{j ≤ n} C (w ^ j) * X ^ j`: unfold `dirichlet`,
 `Polynomial.sum_comp`, `Polynomial.X_pow_comp` (`(X ^ k).comp p = p ^ k`), `mul_pow`,
 `← Polynomial.C_pow`.  Then `Polynomial.finsetSum_coeff`, `Polynomial.coeff_C_mul_X_pow`
-(`coeff (C x * X ^ k) n = if n = k then x else 0`), `Finset.sum_ite_eq'`, `Finset.mem_range`,
-`Nat.lt_succ_iff`.  For the degree: `Polynomial.natDegree_le_iff_coeff_eq_zero` and
+(`coeff (C x * X ^ k) n = if n = k then x else 0`), then `rw [Finset.sum_ite_eq]` (unprimed) and
+`simp` (tested, §7).  For the degree: `Polynomial.natDegree_le_iff_coeff_eq_zero` and
 `coeff_dirichlet_comp` (`ite_eq_right` for `n < j`).
 
 ### 2.7 `dirichlet_eval_exp_two_pi` (`1 ≤ j ≤ n ⇒ D_n(e^{2πij/(n+1)}) = 0`)
@@ -325,7 +325,84 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
 (`j ∈ range (n+1) ↔ j ≤ n`: `Finset.mem_range`, `Nat.lt_succ_iff`), and
 `sum_beta_dirichlet_mul_le hp`.
 
-## 7. NOTEBOOK candidates
+## 7. Tested recipes
+
+The following proofs (from the referee report `reviews/rv6_M11-M13.md`, Appendix B.6) compile with
+no warning and no `sorry` in this tree, in a test file with the header `module` /
+`public import WeightedL1` / `@[expose] public section` / `open Complex Polynomial Real Metric` /
+`open scoped ComplexConjugate ComplexOrder` / `namespace WL1`: `coeff_dirichlet` (§2.1),
+`coeff_dirichlet_comp` (§2.6), `neg_exp_pow_eq_neg_one` (§5.5), `sum_neg_one_pow_mul_exp`
+(§5.4), `sign_sin_of_mem_Ioo` (§3.4), `sigmaEven_dirichlet_jump` from
+`sigmaEven_dirichlet_of_mem` (§4.5; the odd jump is identical with `π/(n+1)`).
+
+```lean
+example (n j : ℕ) : (dirichlet n).coeff j = if j ≤ n then 1 else 0 := by
+  simp only [dirichlet, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow]
+  rw [Finset.sum_ite_eq]; simp
+
+example (n j : ℕ) (w : ℂ) :
+    ((dirichlet n).comp (C w * X)).coeff j = if j ≤ n then w ^ j else 0 := by
+  simp only [dirichlet, Polynomial.sum_comp, Polynomial.X_pow_comp, mul_pow, ← Polynomial.C_pow,
+    Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
+  rw [Finset.sum_ite_eq]; simp
+
+example (n j : ℕ) :
+    (-exp (((2 * π * (j - n / 2) / (n + 1) : ℝ) : ℂ) * I)) ^ (n + 1) = -1 := by
+  rw [neg_pow, ← Complex.exp_nat_mul]
+  have h1 : ((n + 1 : ℕ) : ℂ) * (((2 * π * (j - n / 2) / (n + 1) : ℝ) : ℂ) * I) =
+      j * (2 * π * I) - n * (π * I) := by
+    have : ((n : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero n
+    push_cast; field_simp
+  rw [h1, Complex.exp_sub, Complex.exp_nat_mul_two_pi_mul_I, Complex.exp_nat_mul,
+    Complex.exp_pi_mul_I]
+  have : ((-1 : ℂ)) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+  rw [pow_succ]; field_simp
+
+example {N : ℕ} {x : ℝ} (hx : 1 + exp ((x : ℂ) * I) ≠ 0)
+    (hN : (-exp ((x : ℂ) * I)) ^ N = -1) :
+    ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k * exp (((k * x : ℝ) : ℂ) * I) =
+      2 / (1 + exp ((x : ℂ) * I)) := by
+  have hterm : ∀ k : ℕ, (-1 : ℂ) ^ k * exp (((k * x : ℝ) : ℂ) * I) = (-exp ((x : ℂ) * I)) ^ k :=
+    fun k => by
+      rw [neg_pow (cexp ((x : ℂ) * I)), ← Complex.exp_nat_mul]; push_cast; ring_nf
+  have hr : -exp ((x : ℂ) * I) ≠ 1 := fun h => hx (by linear_combination -h)
+  simp_rw [hterm]
+  rw [geom_sum_eq hr N, hN]
+  have : -exp ((x : ℂ) * I) - 1 = -(1 + exp ((x : ℂ) * I)) := by ring
+  rw [this]; field_simp; ring
+
+example {k : ℕ} {y : ℝ} (hy : y ∈ Set.Ioo (k * π) ((k + 1) * π)) :
+    Real.sign (Real.sin y) = (-1) ^ k := by
+  obtain ⟨h1, h2⟩ := hy
+  have hs : 0 < Real.sin (y - k * π) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hy' : Real.sin y = (-1) ^ k * Real.sin (y - k * π) := by
+    rw [← Real.sin_add_nat_mul_pi]; ring_nf
+  rw [hy']
+  rcases Nat.even_or_odd k with he | ho
+  · rw [he.neg_one_pow, one_mul, Real.sign_of_pos hs]
+  · rw [ho.neg_one_pow, neg_one_mul, Real.sign_of_neg (by linarith)]
+
+example {m i : ℕ} (hi : i < 2 * m) :
+    (∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1) - 2 * π / (2 * m + 1))
+        (2 * π * (i + 1) / (2 * m + 1)), sigmaEven m (dirichlet (2 * m)) t = (-1) ^ i) ∧
+      ∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1))
+        (2 * π * (i + 1) / (2 * m + 1) + 2 * π / (2 * m + 1)),
+        sigmaEven m (dirichlet (2 * m)) t = -(-1) ^ i := by
+  constructor
+  · intro t ht
+    apply sigmaEven_dirichlet_of_mem (k := i) (by omega)
+    have : 2 * π * (i + 1) / (2 * m + 1) - 2 * π / (2 * m + 1) = 2 * π * i / (2 * m + 1) := by
+      ring
+    rwa [this] at ht
+  · intro t ht
+    rw [sigmaEven_dirichlet_of_mem (k := i + 1) (by omega), pow_succ]
+    · ring
+    · have : 2 * π * (i + 1) / (2 * m + 1) + 2 * π / (2 * m + 1) =
+          2 * π * ((i + 1 : ℕ) + 1) / (2 * m + 1) := by push_cast; ring
+      rw [this] at ht; push_cast at ht ⊢; exact ht
+```
+
+## 8. NOTEBOOK candidates
 
 * **N11-1 (G).** TeX lines 928–933.  *Printed:* "since `(-e^{ix})^N = -1`,
   `(e^{ix}-1)/(iq) ∑_{k=0}^{N-1} (-e^{ix})^k = (e^{ix}-1)/(iq) · 2/(1+e^{ix})`".  *Correct:* two
@@ -334,20 +411,20 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
   `1 + e^{ix} ≠ 0`, which holds because `|x| = 2π|j - n/2|/(n+1) < π` for `0 ≤ j ≤ n` (this is
   where `0 ≤ j ≤ n` is used; the same bound gives `cos(x/2) ≠ 0` in the last step, line 934).
   *Why:* `neg_exp_pow_eq_neg_one`, `integral_exp_mul_sign_sin_of_ne`.
-* **N11-2 (S).** TeX lines 905–911.  *Printed:* `D_n(e^{it}) = (e^{iNt}-1)/(e^{it}-1)` for
-  `0 < t < 2π`.  *Remark:* the formalization uses the division-free identity
-  `D_n(e^{it}) sin(t/2) = e^{int/2} sin(Nt/2)`, valid for all `t`
-  (`dirichlet_eval_circle_mul_sin`).  Not an error.
+* **N11-2 (D, optional; not a paper issue).** TeX lines 905–911.  The formalization uses the
+  division-free identity `D_n(e^{it}) sin(t/2) = e^{int/2} sin(Nt/2)`, valid for all `t`
+  (`dirichlet_eval_circle_mul_sin`), instead of `(e^{iNt}-1)/(e^{it}-1)` on `(0, 2π)`.  A route
+  choice; the referee (`rv6`) recommends not filing it as a NOTEBOOK entry.
 * **N11-3 (S).** TeX lines 883–895.  *Remark:* the closed formula of Lemma 7.1 holds for every
   `j ∈ ℕ` (not only `j ≤ n`): `1 + e^{ix} ≠ 0` and `cos(x/2) ≠ 0` also hold for `j > n` because
   `2j - n` and `(n+1)(2k+1)` have different parities.  Not needed; the pinned statement keeps
   `j ≤ n` and the proof uses it for these two non-vanishing facts.  (Low priority; may be
   dropped.)
-* **N11-4 (D).** The a.e. identity (7.1) `s_n(e^{it}) = e^{int/2} sgn(sin(Nt/2))` is used on the
+* **N11-4 (D).** The a.e. identity (7.2) `s_n(e^{it}) = e^{int/2} sgn(sin(Nt/2))` is used on the
   open interval `(0, 2π)`, with `ph 0 = 0` matching `sgn 0 = 0` at the interior zeros, so it is an
   everywhere identity there (`ph_dirichlet_eval_circle`).
 
-## 8. Requests
+## 9. Requests
 
 * **M01/M02 (A):** `ph_ofReal`, `ph_mul_of_norm_eq_one`, `IsRefPoly.im_beta` — all present on
   `bp/bp-A` with the forms quoted above.
@@ -357,7 +434,7 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
   at `v4.36.0`; nothing replaces a substantial part of this module (`Polynomial.l1Norm` there is
   the coefficient norm; no Dirichlet kernel identities).  No vendoring requested.
 
-## 9. Lean statements
+## 10. Lean statements
 
 Verbatim copy of `WeightedL1/Dirichlet.lean` (statements with `sorry`).
 
@@ -565,7 +642,7 @@ theorem integral_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
         exp (((q * t : ℝ) : ℂ) * I) := by
   sorry
 
-/-- The integrand of (7.1) is interval integrable on the `k`-th interval. -/
+/-- The integrand of (7.3) is interval integrable on the `k`-th interval. -/
 theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
     IntervalIntegrable
       (fun t : ℝ => exp (((q * t : ℝ) : ℂ) * I) *
@@ -573,7 +650,7 @@ theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
       MeasureTheory.volume (2 * π * k / (n + 1)) (2 * π * (k + 1) / (n + 1)) := by
   sorry
 
-/-- Splitting the integral of (7.1) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
+/-- Splitting the integral of (7.3) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
 which `sgn(sin((n+1)t/2)) = (-1)^k` (TeX lines 921–927). -/
 theorem integral_exp_mul_sign_sin_eq_sum (n : ℕ) (q : ℝ) :
     ∫ t in (0 : ℝ)..2 * π, exp (((q * t : ℝ) : ℂ) * I) *
@@ -605,7 +682,7 @@ theorem neg_exp_pow_eq_neg_one (n j : ℕ) :
     (-exp (((2 * π * (j - n / 2) / (n + 1) : ℝ) : ℂ) * I)) ^ (n + 1) = -1 := by
   sorry
 
-/-- The integral (7.1) for `j ≠ n/2`: `2 tan(π(j - n/2)/(n+1)) / (j - n/2)` (TeX lines
+/-- The integral (7.3) for `j ≠ n/2`: `2 tan(π(j - n/2)/(n+1)) / (j - n/2)` (TeX lines
 917–937). -/
 theorem integral_exp_mul_sign_sin_of_ne {n j : ℕ} (hj : j ≤ n) (hjn : 2 * j ≠ n) :
     ∫ t in (0 : ℝ)..2 * π, exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
@@ -618,7 +695,7 @@ private theorem sum_range_neg_one_pow_of_odd {N : ℕ} (hN : Odd N) :
     ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k = 1 := by
   sorry
 
-/-- The integral (7.1) for `j = n/2`: `2π/(n+1)` (TeX lines 944–951). -/
+/-- The integral (7.3) for `j = n/2`: `2π/(n+1)` (TeX lines 944–951). -/
 theorem integral_exp_mul_sign_sin_of_eq {n j : ℕ} (hjn : 2 * j = n) :
     ∫ t in (0 : ℝ)..2 * π, exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =

@@ -26,7 +26,13 @@ namespace WL1
 
 /-! ### The sign `σ_n` of `D_n` -/
 
-/-- `σ̂_n(k) = β_{(n+k)/2}(D_n)` for odd `k ≤ n` and `0` for even `k ≤ n` ((5.6) with
+/-- The coefficient function `ξ` of the odd case is M09's `oddCoeff (2m+1) p`
+(`(2m + 1 + k)/2 = m + 1 + ⌊k/2⌋` for odd `k`). -/
+private theorem oddCoeff_eq (m : ℕ) (p : ℂ[X]) :
+    oddCoeff (2 * m + 1) p = fun i => if Even i then 0 else p.coeff (m + 1 + i / 2) := by
+  sorry
+
+/-- `σ̂_n(k) = β_{(n+k)/2}(D_n)` for odd `k ≤ n` and `0` for even `k ≤ n` ((5.7) with
 `R = D_n`, `(n + k)/2 = m + 1 + ⌊k/2⌋`). -/
 theorem fourierCoeffR_sigmaOdd_dirichlet {m k : ℕ} (hk : k ≤ 2 * m + 1) :
     fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k =
@@ -78,7 +84,7 @@ theorem odd_exists_realTrig_ne_zero {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
 
 /-! ### The proof of Lemma 7.7 -/
 
-/-- The claim `|η_k| = α_k`, `1 ≤ k ≤ n` (7.15) (TeX lines 1418–1434), and also for even `k`
+/-- The claim `|η_k| = α_k`, `1 ≤ k ≤ n` (7.23) (TeX lines 1418–1434), and also for even `k`
 (both sides vanish), as needed by Lemma 7.4. -/
 theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     (hp : p.natDegree ≤ 2 * m + 1) (hpc : conjRecip (2 * m + 1) p = p)
@@ -90,7 +96,7 @@ theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
       taylorCoeff (tanHerglotz (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1)))) k := by
   sorry
 
-/-- The phases (7.16) (TeX lines 1436–1453): `σ̂_n(k) ph(ξ_k) = σ̂_n(k) e^{ikτ}`, `1 ≤ k ≤ n`,
+/-- The phases (7.24) (TeX lines 1436–1453): `σ̂_n(k) ph(ξ_k) = σ̂_n(k) e^{ikτ}`, `1 ≤ k ≤ n`,
 for some `τ` (Lemma 7.4 with `x = 0`). -/
 theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m + 1)
     (hpc : conjRecip (2 * m + 1) p = p)

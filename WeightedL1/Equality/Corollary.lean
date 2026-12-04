@@ -29,14 +29,7 @@ namespace WL1
 
 /-! ### Preliminaries -/
 
-/-- The converse direction: `p(z) = e^{iγ} D_n(e^{iτ} z)` has the `L¹` norm of `D_n`
-(TeX lines 1602–1606). -/
-theorem l1Norm_eq_of_eval_eq_rotate {n : ℕ} {p : ℂ[X]} {γ τ : ℝ}
-    (h : ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z)) :
-    l1Norm p = l1Norm (dirichlet n) := by
-  sorry
-
-/-- Equality in (1.4) forces `|a_j| = 1` (7.17) and equality in (1.3) (7.18)
+/-- Equality in (1.4) forces `|a_j| = 1` (7.26) and equality in (1.3) (7.27)
 (TeX lines 1502–1511). -/
 theorem norm_coeff_eq_one_of_l1Norm_eq {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) (h : l1Norm p = l1Norm (dirichlet n)) :
