@@ -1,7 +1,7 @@
 ## Quality pass (Tau Ceti filters)
 
 Final pass (December 2026) over the completed formalization, with the checks Q1–Q5 of Tau Ceti's PR template
-(`tauceti-review/pull_request_template.md`) applied to every declaration of `WeightedL1/` except the frozen
+([`.github/pull_request_template.md`](https://github.com/TauCetiProject/TauCeti/blob/v4.36.0/.github/pull_request_template.md) of Tau Ceti `v4.36.0`) applied to every declaration of `WeightedL1/` except the frozen
 definitions of `Defs.lean`.
 
 **Measured facts (final tree).** 25 files in `WeightedL1/` with 8615 lines (8779 before the pass), plus the root
