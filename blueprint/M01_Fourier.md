@@ -76,8 +76,10 @@ or `Complex.exp_add` + `Complex.exp_two_pi_mul_I`.
 
 **`periodic_exp_int_mul k`.**  `↑k * ↑(t + 2π) * I = ↑k * ↑t * I + ↑k * (2 * π * I)`
 (`push_cast; ring`), then `Complex.exp_add` and `Complex.exp_int_mul_two_pi_mul_I k`
-(`exp (↑n * (2 * π * I)) = 1`, `n : ℤ`).  Keep the cast `((k : ℤ) : ℂ)` un-normalized when
-rewriting with it (if `push_cast` produced `-↑↑j`, use `← Int.cast_neg`, `← Int.cast_natCast`).
+(`exp (↑n * (2 * π * I)) = 1`, `n : ℤ`).  The exponent must contain an explicit integer cast:
+state the decomposition as `have h : _ = _ + ((k : ℤ) : ℂ) * (2 * π * I) := by push_cast; ring`
+and `rw [h, …]` (pattern tested in M02 `beta_integrand_two_pi_sub`); do not `push_cast` the
+goal itself, which destroys the `↑(n : ℤ)` form.
 
 **`norm_exp_nat_mul`, `norm_exp_int_mul`.**  `rw [Complex.norm_exp]; simp` (the real part of
 `↑j * ↑t * I` is `0`).  Alternatively rewrite `↑j * ↑t = ↑((j : ℝ) * t)` and use
@@ -298,15 +300,22 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
   by `Polynomial.coeff_eq_zero_of_natDegree_lt (hp.trans_lt (not_le.mp hj))`.
 * **`conjRecip_add`, `conjRecip_C_mul`**: `Polynomial.ext`; `coeff_add`, `coeff_C_mul`,
   `coeff_conjRecip`; `split_ifs`; `map_add`, `map_mul`; `simp`.
-* **`conjRecip_eval_circle (hp) t`**: tested skeleton:
-  rewrite the left side with `eval_circle (natDegree_conjRecip_le n p)` and the right side with
-  `eval_circle hp`, `map_sum`, `Finset.mul_sum`; then reindex the right sum with
-  `← Finset.sum_range_reflect` (`∑ j ∈ range n', f (n' - 1 - j) = ∑ j ∈ range n', f j`), first
-  simplifying `n + 1 - 1 - j = n - j` (`Nat.add_sub_cancel`).  For `j ≤ n` the terms agree:
-  `coeff_conjRecip` (condition true: `Nat.sub_le`), `Nat.sub_sub_self`, `map_mul`,
-  `conj_exp_nat_mul`, `Nat.cast_sub hj`, and
-  `exp (↑n * ↑t * I) * exp (-(↑j * ↑t * I)) = exp ((↑n - ↑j) * ↑t * I)` (`← Complex.exp_add`,
-  `ring_nf`).
+* **`conjRecip_eval_circle (hp) t`**: tested proof:
+  ```
+  rw [eval_circle (natDegree_conjRecip_le n p), eval_circle hp, map_sum, Finset.mul_sum]
+  rw [← Finset.sum_range_reflect]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hj' : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  rw [Nat.add_sub_cancel, coeff_conjRecip]
+  simp only [Nat.sub_le, ite_true, Nat.sub_sub_self hj', map_mul, conj_exp_nat_mul,
+    Nat.cast_sub hj']
+  rw [mul_left_comm, ← Complex.exp_add]
+  congr 2
+  ring
+  ```
+  (`Finset.sum_range_reflect : ∑ j ∈ range n', f (n' - 1 - j) = ∑ j ∈ range n', f j`; the
+  reflected index `n + 1 - 1 - j` is simplified by `Nat.add_sub_cancel`.)  Mathematically:
+  `e^{int} conj p(e^{it}) = ∑_{i ≤ n} conj(a_i) e^{i(n-i)t}` and `j = n - i`.
 * **`l1Norm_conjRecip (hp)`**: `l1Norm_congr` with `conjRecip_eval_circle`, `norm_mul`,
   `Complex.norm_conj`, `norm_exp_nat_mul`, `one_mul`.
 * **`natDegree_le_of_conjRecip_eq (hpc)`**: `hpc ▸ natDegree_conjRecip_le n p`.
@@ -374,7 +383,7 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
 
 `realTrig d ξ₀ ξ t = ξ₀ + 2 * (∑ k ∈ Icc 1 d, ξ k * exp (↑k * ↑t * I)).re` (Defs).
 
-* **`continuous_realTrig`**: `unfold realTrig; fun_prop` (`Complex.continuous_re`, finite sums).
+* **`continuous_realTrig`**: `unfold realTrig; fun_prop` (tested).
 * **`periodic_realTrig`**: unfold; `periodic_exp_int_mul k` with `k = (k : ℕ)` cast
   (`Int.cast_natCast`), or directly `push_cast; ring_nf; Complex.exp_add,
   Complex.exp_nat_mul_two_pi_mul_I`; `Finset.sum_congr`.
@@ -384,7 +393,8 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
 * **`realTrig_mul_eq d ξ₀ ξ σ t`**: `add_mul`, `mul_assoc`; `(S.re) * σ t = (S * ↑(σ t)).re`
   (`Complex.re_mul_ofReal`), `Finset.sum_mul`, `Complex.re_sum`, and
   `ξ k * e * ↑(σ t) = ξ k * (↑(σ t) * e)` (`ring`).
-* **`integral_realTrig_mul d ξ₀ ξ (hσ)`**: tested proof (it compiles against the scaffold):
+* **`integral_realTrig_mul d ξ₀ ξ (hσ)`**: tested proof (this exact text compiles against the
+  scaffold):
   ```
   have hk : ∀ k : ℕ, IntervalIntegrable (fun t : ℝ => (σ t : ℂ) * exp (↑k * ↑t * I))
       volume 0 (2 * π) := fun k => intervalIntegrable_ofReal_mul hσ (by fun_prop)
@@ -408,7 +418,8 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
     ← Finset.mul_sum]
   ring
   ```
-  (Without `Int.cast_natCast` the last goal differs only by `((k : ℤ) : ℂ)` vs `(k : ℂ)`.)
+  (`Int.cast_natCast` is essential: without it the last goal differs by `((k : ℤ) : ℂ)` vs
+  `(k : ℂ)`.)
   Mathematically: `T σ = ξ₀ σ + 2 ∑ Re(ξ_k σ e^{ikt})`, integrate termwise, and
   `(2π)⁻¹ ∫ σ e^{ikt} = conj σ̂(k)`, `(2π)⁻¹ ∫ σ = Re σ̂(0)`.
 * **`integral_abs_realTrig_pos (h : ∃ t, realTrig d ξ₀ ξ t ≠ 0)`**: obtain `t₀`; by
@@ -481,6 +492,7 @@ theorem integral_exp_mul_exp_neg (j k : ℤ) :
 
 /-! ### The phase `ph z = z / |z|` -/
 
+/-- `ph 0 = 0`. -/
 @[simp]
 theorem ph_zero : ph 0 = 0 := by
   sorry
@@ -578,9 +590,11 @@ theorem eval_circle {p : ℂ[X]} {n : ℕ} (hp : p.natDegree ≤ n) (t : ℝ) :
     p.eval (exp (↑t * I)) = ∑ j ∈ Finset.range (n + 1), p.coeff j * exp (↑j * ↑t * I) := by
   sorry
 
+/-- `t ↦ p(e^{it})` is continuous. -/
 theorem continuous_eval_circle (p : ℂ[X]) : Continuous fun t : ℝ => p.eval (exp (↑t * I)) := by
   sorry
 
+/-- `t ↦ p(e^{it})` is `2π`-periodic. -/
 theorem periodic_eval_circle (p : ℂ[X]) :
     Function.Periodic (fun t : ℝ => p.eval (exp (↑t * I))) (2 * π) := by
   sorry
@@ -623,13 +637,16 @@ theorem ofReal_l1Norm (p : ℂ[X]) :
     (l1Norm p : ℂ) = (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (‖p.eval (exp (↑t * I))‖ : ℂ) := by
   sorry
 
+/-- `t ↦ |p(e^{it})|` is interval integrable (it is continuous). -/
 theorem intervalIntegrable_norm_eval_circle (p : ℂ[X]) (a b : ℝ) :
     IntervalIntegrable (fun t : ℝ => ‖p.eval (exp (↑t * I))‖) volume a b := by
   sorry
 
+/-- `‖p‖_{L¹} ≥ 0`. -/
 theorem l1Norm_nonneg (p : ℂ[X]) : 0 ≤ l1Norm p := by
   sorry
 
+/-- `‖0‖_{L¹} = 0`. -/
 @[simp]
 theorem l1Norm_zero : l1Norm 0 = 0 := by
   sorry
@@ -638,16 +655,20 @@ theorem l1Norm_zero : l1Norm 0 = 0 := by
 theorem norm_coeff_le_l1Norm (p : ℂ[X]) (j : ℕ) : ‖p.coeff j‖ ≤ l1Norm p := by
   sorry
 
+/-- `‖p‖_{L¹} > 0` for `p ≠ 0`. -/
 theorem l1Norm_pos {p : ℂ[X]} (hp : p ≠ 0) : 0 < l1Norm p := by
   sorry
 
+/-- `‖c p‖_{L¹} = |c| ‖p‖_{L¹}`. -/
 theorem l1Norm_C_mul (c : ℂ) (p : ℂ[X]) : l1Norm (C c * p) = ‖c‖ * l1Norm p := by
   sorry
 
+/-- `‖-p‖_{L¹} = ‖p‖_{L¹}`. -/
 @[simp]
 theorem l1Norm_neg (p : ℂ[X]) : l1Norm (-p) = l1Norm p := by
   sorry
 
+/-- The triangle inequality `‖p + q‖_{L¹} ≤ ‖p‖_{L¹} + ‖q‖_{L¹}`. -/
 theorem l1Norm_add_le (p q : ℂ[X]) : l1Norm (p + q) ≤ l1Norm p + l1Norm q := by
   sorry
 
@@ -672,21 +693,26 @@ theorem l1Norm_eq_of_eval_eq {p q : ℂ[X]} {c : ℂ} {τ : ℝ}
 
 /-! ### Conjugate reciprocal polynomials -/
 
+/-- The coefficients of `p*`: `conj a_{n-j}` for `j ≤ n`, `0` for `j > n`. -/
 theorem coeff_conjRecip (n : ℕ) (p : ℂ[X]) (j : ℕ) :
     (conjRecip n p).coeff j = if j ≤ n then conj (p.coeff (n - j)) else 0 := by
   sorry
 
+/-- `deg p* ≤ n`. -/
 theorem natDegree_conjRecip_le (n : ℕ) (p : ℂ[X]) : (conjRecip n p).natDegree ≤ n := by
   sorry
 
+/-- `p** = p` for `deg p ≤ n`. -/
 theorem conjRecip_conjRecip {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     conjRecip n (conjRecip n p) = p := by
   sorry
 
+/-- `(p + q)* = p* + q*`. -/
 theorem conjRecip_add (n : ℕ) (p q : ℂ[X]) :
     conjRecip n (p + q) = conjRecip n p + conjRecip n q := by
   sorry
 
+/-- `(c p)* = conj c · p*`. -/
 theorem conjRecip_C_mul (n : ℕ) (c : ℂ) (p : ℂ[X]) :
     conjRecip n (C c * p) = C (conj c) * conjRecip n p := by
   sorry
@@ -768,9 +794,11 @@ theorem fourierCoeffR_congr_ae {σ τ : ℝ → ℝ}
 
 /-! ### Real trigonometric polynomials -/
 
+/-- A real trigonometric polynomial is continuous. -/
 theorem continuous_realTrig (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) : Continuous (realTrig d ξ₀ ξ) := by
   sorry
 
+/-- A real trigonometric polynomial is `2π`-periodic. -/
 theorem periodic_realTrig (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     Function.Periodic (realTrig d ξ₀ ξ) (2 * π) := by
   sorry

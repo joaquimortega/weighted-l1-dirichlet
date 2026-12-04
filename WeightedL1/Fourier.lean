@@ -91,6 +91,7 @@ theorem integral_exp_mul_exp_neg (j k : ℤ) :
 
 /-! ### The phase `ph z = z / |z|` -/
 
+/-- `ph 0 = 0`. -/
 @[simp]
 theorem ph_zero : ph 0 = 0 := by
   sorry
@@ -188,9 +189,11 @@ theorem eval_circle {p : ℂ[X]} {n : ℕ} (hp : p.natDegree ≤ n) (t : ℝ) :
     p.eval (exp (↑t * I)) = ∑ j ∈ Finset.range (n + 1), p.coeff j * exp (↑j * ↑t * I) := by
   sorry
 
+/-- `t ↦ p(e^{it})` is continuous. -/
 theorem continuous_eval_circle (p : ℂ[X]) : Continuous fun t : ℝ => p.eval (exp (↑t * I)) := by
   sorry
 
+/-- `t ↦ p(e^{it})` is `2π`-periodic. -/
 theorem periodic_eval_circle (p : ℂ[X]) :
     Function.Periodic (fun t : ℝ => p.eval (exp (↑t * I))) (2 * π) := by
   sorry
@@ -233,13 +236,16 @@ theorem ofReal_l1Norm (p : ℂ[X]) :
     (l1Norm p : ℂ) = (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (‖p.eval (exp (↑t * I))‖ : ℂ) := by
   sorry
 
+/-- `t ↦ |p(e^{it})|` is interval integrable (it is continuous). -/
 theorem intervalIntegrable_norm_eval_circle (p : ℂ[X]) (a b : ℝ) :
     IntervalIntegrable (fun t : ℝ => ‖p.eval (exp (↑t * I))‖) volume a b := by
   sorry
 
+/-- `‖p‖_{L¹} ≥ 0`. -/
 theorem l1Norm_nonneg (p : ℂ[X]) : 0 ≤ l1Norm p := by
   sorry
 
+/-- `‖0‖_{L¹} = 0`. -/
 @[simp]
 theorem l1Norm_zero : l1Norm 0 = 0 := by
   sorry
@@ -248,16 +254,20 @@ theorem l1Norm_zero : l1Norm 0 = 0 := by
 theorem norm_coeff_le_l1Norm (p : ℂ[X]) (j : ℕ) : ‖p.coeff j‖ ≤ l1Norm p := by
   sorry
 
+/-- `‖p‖_{L¹} > 0` for `p ≠ 0`. -/
 theorem l1Norm_pos {p : ℂ[X]} (hp : p ≠ 0) : 0 < l1Norm p := by
   sorry
 
+/-- `‖c p‖_{L¹} = |c| ‖p‖_{L¹}`. -/
 theorem l1Norm_C_mul (c : ℂ) (p : ℂ[X]) : l1Norm (C c * p) = ‖c‖ * l1Norm p := by
   sorry
 
+/-- `‖-p‖_{L¹} = ‖p‖_{L¹}`. -/
 @[simp]
 theorem l1Norm_neg (p : ℂ[X]) : l1Norm (-p) = l1Norm p := by
   sorry
 
+/-- The triangle inequality `‖p + q‖_{L¹} ≤ ‖p‖_{L¹} + ‖q‖_{L¹}`. -/
 theorem l1Norm_add_le (p q : ℂ[X]) : l1Norm (p + q) ≤ l1Norm p + l1Norm q := by
   sorry
 
@@ -282,21 +292,26 @@ theorem l1Norm_eq_of_eval_eq {p q : ℂ[X]} {c : ℂ} {τ : ℝ}
 
 /-! ### Conjugate reciprocal polynomials -/
 
+/-- The coefficients of `p*`: `conj a_{n-j}` for `j ≤ n`, `0` for `j > n`. -/
 theorem coeff_conjRecip (n : ℕ) (p : ℂ[X]) (j : ℕ) :
     (conjRecip n p).coeff j = if j ≤ n then conj (p.coeff (n - j)) else 0 := by
   sorry
 
+/-- `deg p* ≤ n`. -/
 theorem natDegree_conjRecip_le (n : ℕ) (p : ℂ[X]) : (conjRecip n p).natDegree ≤ n := by
   sorry
 
+/-- `p** = p` for `deg p ≤ n`. -/
 theorem conjRecip_conjRecip {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     conjRecip n (conjRecip n p) = p := by
   sorry
 
+/-- `(p + q)* = p* + q*`. -/
 theorem conjRecip_add (n : ℕ) (p q : ℂ[X]) :
     conjRecip n (p + q) = conjRecip n p + conjRecip n q := by
   sorry
 
+/-- `(c p)* = conj c · p*`. -/
 theorem conjRecip_C_mul (n : ℕ) (c : ℂ) (p : ℂ[X]) :
     conjRecip n (C c * p) = C (conj c) * conjRecip n p := by
   sorry
@@ -378,9 +393,11 @@ theorem fourierCoeffR_congr_ae {σ τ : ℝ → ℝ}
 
 /-! ### Real trigonometric polynomials -/
 
+/-- A real trigonometric polynomial is continuous. -/
 theorem continuous_realTrig (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) : Continuous (realTrig d ξ₀ ξ) := by
   sorry
 
+/-- A real trigonometric polynomial is `2π`-periodic. -/
 theorem periodic_realTrig (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     Function.Periodic (realTrig d ξ₀ ξ) (2 * π) := by
   sorry

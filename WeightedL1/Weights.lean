@@ -147,6 +147,7 @@ theorem slope_l1Norm_eq (R : ℂ[X]) (j : ℕ) (ε : ℝ) :
       (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, varQuot R j ε t := by
   sorry
 
+/-- The difference quotient `t ↦ varQuot R j ε t` is continuous. -/
 theorem continuous_varQuot (R : ℂ[X]) (j : ℕ) (ε : ℝ) : Continuous (varQuot R j ε) := by
   sorry
 

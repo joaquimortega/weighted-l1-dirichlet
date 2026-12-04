@@ -56,9 +56,9 @@ No route change relative to the paper except the reflection `t ↦ 2π - t` in L
 (NOTEBOOK M02-1) and the generality (NOTEBOOK M02-2/3/4).
 
 **Hints.**  With `open Complex Real`, write `Complex.exp_add`, `Complex.exp_neg`, … explicitly.
-When rewriting with `Complex.exp_int_mul_two_pi_mul_I` keep the integer cast un-normalized
-(`push_cast` turns `((-(j : ℤ)) : ℂ)` into `-↑↑j`; use `Int.cast_neg`/`Int.cast_natCast`
-backwards).  The core `if_pos` is deprecated in this toolchain.
+When rewriting with `Complex.exp_int_mul_two_pi_mul_I` the exponent must contain an explicit
+integer cast `↑(n : ℤ)`: prove the decomposition in a `have` by `push_cast; ring` and rewrite
+with it (see `beta_integrand_two_pi_sub`).  The core `if_pos` is deprecated in this toolchain.
 
 ## 2. Proofs
 
@@ -82,15 +82,20 @@ hypotheses); pointwise `conj (B t) = exp (-(↑j * ↑t * I)) * ph (R.eval (e t)
 
 ### 2.2 Lemma 2.1
 
-**`beta_integrand_two_pi_sub (hR) j t`.**  Two facts, then `rw [e1, e2, eval_conj_of_im_coeff
-hR, ph_conj]` (tested):
-* `e1 : exp (↑(2 * π - t) * I) = conj (exp (↑t * I))`:
-  `rw [conj_exp_ofReal_mul_I]; push_cast; rw [sub_mul, Complex.exp_sub, Complex.exp_two_pi_mul_I,
-  one_div, ← Complex.exp_neg]`.
-* `e2 : exp (-(↑j * ↑(2 * π - t) * I)) = exp (↑j * ↑t * I)`: write the exponent as
-  `↑j * ↑t * I + ↑(-(j : ℤ)) * (2 * π * I)` (`push_cast; ring`, then restore the integer cast
-  with `← Int.cast_natCast, ← Int.cast_neg` so the term has the form `↑n * (2 * π * I)` with
-  `n : ℤ`), `Complex.exp_add`, `Complex.exp_int_mul_two_pi_mul_I`, `mul_one`.
+**`beta_integrand_two_pi_sub (hR) j t`.**  Tested proof:
+```
+have e1 : exp (↑(2 * π - t) * I) = conj (exp (↑t * I)) := by
+  rw [conj_exp_ofReal_mul_I]
+  push_cast
+  rw [sub_mul, Complex.exp_sub, Complex.exp_two_pi_mul_I, one_div, ← Complex.exp_neg]
+have e2 : exp (-(↑j * ↑(2 * π - t) * I)) = exp (↑j * ↑t * I) := by
+  have h : -(↑j * ↑(2 * π - t) * I) = ↑j * ↑t * I + ((-(j : ℤ) : ℤ) : ℂ) * (2 * π * I) := by
+    push_cast; ring
+  rw [h, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+rw [e1, e2, eval_conj_of_im_coeff hR, ph_conj]
+```
+(The point of `h` is to present the exponent with an explicit integer cast `↑(n : ℤ)`, the form
+required by `Complex.exp_int_mul_two_pi_mul_I : exp (↑n * (2 * π * I)) = 1`.)
 
 **`conj_beta_eq_self (hR) j`.**  `rw [conj_beta, ← integral_comp_two_pi_sub]`, then
 `simp_rw [beta_integrand_two_pi_sub hR j]` (or `congr 1; congr 1; funext t; exact ...`), and the
@@ -193,7 +198,7 @@ eval_X]`, then `exp (↑t * I) ^ j = exp (↑j * ↑t * I)` (`← Complex.exp_na
 (`div_eq_inv_mul`, `← intervalIntegral.integral_const_mul`, `mul_left_comm`), and `varQuot` by
 `rfl`.
 
-**`continuous_varQuot R j ε`.**  `unfold varQuot; fun_prop` (tested).
+**`continuous_varQuot R j ε`.**  `unfold varQuot; fun_prop` (tested in this exact form).
 
 **`abs_varQuot_le_one R j ε t`.**  If `ε = 0`: `varQuot = 0` (`simp [varQuot]`).  Otherwise
 `|ε⁻¹ * x| = |ε|⁻¹ * |x|` (`abs_mul`, `abs_inv`) and, with `u = R(e t)`, `v = e^{ijt}`,
@@ -356,6 +361,7 @@ theorem slope_l1Norm_eq (R : ℂ[X]) (j : ℕ) (ε : ℝ) :
       (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, varQuot R j ε t := by
   sorry
 
+/-- The difference quotient `t ↦ varQuot R j ε t` is continuous. -/
 theorem continuous_varQuot (R : ℂ[X]) (j : ℕ) (ε : ℝ) : Continuous (varQuot R j ε) := by
   sorry
 
