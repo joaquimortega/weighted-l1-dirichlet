@@ -15,12 +15,7 @@ simplifications and deliberate divergences of the formalization.
   per group of modules, and `rv7` on the cross-module interfaces (no blockers).  The fix passes applied their
   findings, and the statements were frozen at the git tag `scaffold-reviewed`.  Where a referee confirmed,
   rejected, reclassified or reworded a candidate, the referee's verdict is the one recorded here.
-- *Proofs.* The Lean library `WeightedL1` has no `sorry` (2026-12-04). Every numbered result of the paper is
-  proved, including the Carathéodory–Fejér theorem (Theorem 4.2), which the paper only cites (N-10, N-61). The
-  formal proofs therefore confirm every entry below that has a Lean name. The 30 main results
-  (`comparator/statements.lean`) depend only on `propext`, `Classical.choice` and `Quot.sound`, and `lake
-  comparator` accepts them against the self-contained `WL1Challenge.lean` (`comparator/last_run.log`). No
-  frozen statement changed during the implementation, and the implementation added no entry about the paper.
+- STATUS-PLACEHOLDER
 - *Corrected paper.* `fixed/weighted_l1_fixed.pdf` (and the red-marked `fixed/weighted_l1_fixed_red.pdf`,
   local) incorporate the TeX changes below with minimal edits: `fixed/changes.py` (one change list entry per
   TeX change, with the id of its notebook entry), `fixed/bib_additions.bib`, `fixed/CHANGES.md`.  Both PDFs
@@ -81,7 +76,7 @@ C-8 → N-32, C-9 → N-51, C-10 → N-52, C-11 → N-35, C-12 → N-40.
   analyticity of `A` in Lemma B.2 (Weierstrass M-test; N-51); analyticity of `Φ⁻¹` and injectivity of `Φ` in
   Lemma B.1 (N-47, N-48).
 - **Lemma 7.4 relies on an unproved "Recall"** about the signs of the Taylor coefficients of `tan` at `x ≥ 0`
-  (l. 1114; N-33).  The derivative polynomials `P_{r+1} = P_r'(1 + X²)` give it.
+  (l. 1114; N-33).  The derivative polynomials `S_{r+1} = S_r'(1 + X²)` give it.
 - **Main route changes of the formalization:** `H_*` is the Herglotz integral, not a power series (N-63); jets
   replace the composition of power series (N-64); Lemma 4.6 expands `tan` at the constant terms `πμ/4`,
   `πσ̂(0)/4` (N-65); Lemma 7.4 is proved by induction after a rotation (N-67).
@@ -248,7 +243,7 @@ instance of the orthogonality lemma of N-66.
   `taylorCoeff_arctan_eq_of_taylorCoeff_eq`); M12 N12-3; rv3; rv5.
 - **TeX change:** 
   - l. 517: after `by Lemma \ref{lem:composition_analytic}` insert `(note that $\arctan$ is analytic at $B(0)=b(0)\in(-1,1)$)`
-  - l. 525: after `…d+1} \tilde{\delta}_j z^j,⏎    \]⏎    as desired.` insert `Here $\frac{4}{\pi}\arctan b(z) = \Phi^{-1}(\Phi(h(z))) = h(z)$ for $z$ near $0$, since $h(z) \in A$ for $z$ near $0$ (proof of Lemma \ref{lem:construct_G}~(3)) and $\Phi^{-1}(\Phi(w)) = w$ for $w \in A$ (Lemma \ref{lem:Phi_conformal}).`
+  - l. 521: after `…$\delta_j$ to account for a factor of $4/\pi$,` insert `and since $\frac{4}{\pi}\arctan b(z) = \Phi^{-1}(\Phi(h(z))) = h(z)$ for $z$ near $0$ ($h(z) \in A$ for $z$ near $0$ by the proof of Lemma \ref{lem:construct_G}~(3), and $\Phi^{-1}\circ\Phi = \mathrm{id}$ on $A$ by Lemma \ref{lem:Phi_conformal}),`
   - l. 1048: after `…have the same first $d+1$ Taylor coefficients` insert `(as in the proof of Proposition \ref{prop:real_strip}, $\frac{4}{\pi}\arctan b = h$ near $0$, and $\arctan$ is analytic at $B_\rho(0) = b(0)$)`
 
 ### N-17 (S) — Corollary 4.7 holds without `σ̂(0) < 1`; the case `β_m(R) = 1` of Proposition 5.1 becomes unnecessary
@@ -261,7 +256,7 @@ instance of the orthogonality lemma of N-66.
 - **Status:** C-6; M08 N08-10 (`norm_fourierCoeffR_le_one_sub_re`, `corollary4_7_of_eq_one`; the pinned
   `corollary4_7` has no `σ̂(0) < 1`); M09 §5 item 2; rv4; rv5.
 - **TeX change:** the statement is left unchanged (strengthening it would also change l. 258, 529–531 and delete
-  l. 627–637); a remark is added after the proof (it becomes Remark 4.8; no other number changes).  l. 584: after `\end{proof}` insert `\begin{remark}⏎Corollary \ref{cor:real_strip} also holds when $\widehat{\sigma}(0)=1$. Indeed, then, for $k \ne 0$,⏎\[⏎|\widehat{\sigma}(k)| = \bigg|\frac{1}{2\pi}\int_0^{2\pi} (\sigma(t)-1)e^{-ikt}\,dt\bigg| \le \frac{1}{2\pi}\int_0^{2\pi} (1-\sigma(t))\,dt = 1-\widehat{\sigma}(0) = 0,⏎\]⏎so the claim reads $|\xi_0| \le \norm{T}_{L^1}$, which holds because $\xi_0 = \frac{1}{2\pi}\int_0^{2\pi} T(t)\,dt$. In particular, the separate treatment of the case $\beta_m(R)=1$ in the proof of Proposition \ref{prop:conjugate_reciprocal_both_degrees} could be avoided.⏎\end{remark}`
+  l. 627–637); a remark is added after the proof (it becomes Remark 4.8; no other number changes).  l. 584: after `\end{proof}` insert `\begin{remark}⏎Corollary \ref{cor:real_strip} also holds when $\widehat{\sigma}(0)=1$. Indeed, in that case, for $k \ne 0$,⏎\[⏎|\widehat{\sigma}(k)| = \bigg|\frac{1}{2\pi}\int_0^{2\pi} (\sigma(t)-1)e^{-ikt}\,dt\bigg| \le \frac{1}{2\pi}\int_0^{2\pi} (1-\sigma(t))\,dt = 1-\widehat{\sigma}(0) = 0,⏎\]⏎so the claim reads $|\xi_0| \le \norm{T}_{L^1}$, which holds because $\xi_0 = \frac{1}{2\pi}\int_0^{2\pi} T(t)\,dt$. In particular, the separate treatment of the case $\beta_m(R)=1$ in the proof of Proposition \ref{prop:conjugate_reciprocal_both_degrees} could be avoided.⏎\end{remark}`
 
 ### N-18 (G) — Corollary 4.7: the tail `∑_{k≥d+1} δ_k r^k e^{ikt}` is integrated term by term
 - **Printed** (l. 576): "`Any term with $\operatorname{Re}\sum_{k \ge d+1} \delta_k r^k e^{ikt} $ vanishes because $k \ge d+1$.`"
@@ -270,7 +265,7 @@ instance of the orthogonality lemma of N-66.
   not said.  Lemma 7.3 repeats the argument (l. 1057).
 - **Status:** M01-1 (G; rv1 reclassified the original S as G); M08 N08-9 (G/D); rv1; rv5.  The formal route
   avoids the tail altogether (N-66).
-- **TeX change:** l. 576: after `vanishes because $k \ge d+1$` insert `(for fixed $r<1$ the series $\sum_{k \ge d+1} \delta_k r^k e^{ikt}$ converges uniformly in $t$, since $\sum_{k} |\delta_k| r^k<\infty$, so it can be integrated term by term)`
+- **TeX change:** l. 576: after `vanishes because $k \ge d+1$` insert `(for fixed $r<1$ the series $\sum_{k \ge d+1} \delta_k r^k e^{ikt}$ converges uniformly in $t$, since $\sum_{k} |\delta_k| r^k<\infty$ ($H$ being analytic on $\D$), so it can be integrated term by term)`
 
 ### N-19 (S, optional) — (4.17) does not use the realness of `σ̂(k)`
 - **Printed** (l. 578): "`2\sum_{k=1}^d \operatorname{Re}(\xi_k \overline{q_k})r^k = \widehat{\sigma}(0)|\xi_0| + 2\sum_{k=1}^d \widehat{\sigma}(k) |\xi_k|r^k`"
@@ -355,7 +350,7 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
   `|x| = 2π|j − n/2|/(n + 1) ≤ πn/(n + 1) < π` (the only use of `0 ≤ j ≤ n`), and the same bound gives
   `cos(x/2) ≠ 0` in the last step (l. 934).
 - **Status:** M11 N11-1 (`neg_exp_pow_eq_neg_one`, `integral_exp_mul_sign_sin_of_ne`); rv6.
-- **TeX change:** l. 928: after `Therefore, since $(-e^{ix})^N=-1$` insert `(as $(-e^{ix})^N = (-1)^N e^{2\pi i q}$ and $2q = 2j-n \equiv n \pmod 2$) and $e^{ix} \ne -1$ (as $|x| \le \pi n/(n+1) < \pi$, which also gives $\cos(x/2) \ne 0$ below)`
+- **TeX change:** l. 928: after `Therefore, since $(-e^{ix})^N=-1$` insert `(as $(-e^{ix})^N = (-1)^N e^{2\pi i q} = (-1)^{N+2q} = -1$, since $2q = 2j-n$ and $N = n+1$) and $e^{ix} \ne -1$ (as $|x| \le \pi n/(n+1) < \pi$, which also gives $\cos(x/2) \ne 0$ below)`
 
 ### N-28 (S, optional) — Lemma 7.1 holds for every `j ∈ ℕ`
 - **Printed** (l. 884): "`Let $D_n(z)=\sum_{j=0}^n z^j$. Then, for $0\le j\le n$,`"
@@ -375,12 +370,11 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
 - **Printed** (l. 1042): "`Since $|B_\rho(z)|\le\rho<1$, there exists a constant $M_\rho<1$ such that`"
 - **Correct:** `w ↦ |Re (4/π) arctan w|` is continuous on the compact disc `|w| ≤ ρ` and `< 1` at each point
   (Lemma B.1), so its maximum `M_ρ` is `< 1`.  Explicitly, `Re arctan w = ½ arctan(2 Re w/(1 − |w|²))` for
-  `|w| < 1`, which gives `M_ρ = (4/π) arctan ρ`.
+  `|w| < 1`, which gives `M_ρ = (4/π) arctan ρ`; this value is recorded here only (not needed for the proof, and not
+  added to the corrected paper, which keeps "a constant `M_ρ < 1`").
 - **Why:** the existence of `M_ρ` is asserted without argument.
 - **Status:** M05 N05-5 (from rv3; `exists_abs_re_arctan_le`); M12 N12-1; rv3; rv5.
-- **TeX change:** 
-  - l. 1042: after `Since $|B_\rho(z)|\le\rho<1$,` insert `and since $w \mapsto \abs{\Re \frac{4}{\pi}\arctan w}$ is continuous and $<1$ on the compact disc $\{|w| \le \rho\}$,`
-  - l. 1042: after `a constant $M_\rho<1$` insert `(in fact $M_\rho = \frac{4}{\pi}\arctan\rho$)`
+- **TeX change:** l. 1042: after `Since $|B_\rho(z)|\le\rho<1$,` insert `and since $w \mapsto \abs{\Re \frac{4}{\pi}\arctan w}$ is continuous and $<1$ on the compact disc $\{|w| \le \rho\}$,`
 
 ### N-31 (S) — Corollary 4.7 and Lemma 7.3 share one estimate
 - **Printed** (l. 1057): "`Repeating the Fourier orthogonality argument in the proof of Corollary \ref{cor:real_strip}, by \eqref{eq:T_Ur_integral},`"
@@ -399,13 +393,14 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
 ### N-33 (G) — Lemma 7.4: the signs of the Taylor coefficients of `tan` at `x`
 - **Printed** (l. 1114): "`Recall that if $x>0$, then $c_r>0$ for every $r$. If $x=0$, then $c_r>0$ for odd $r$ and $c_r=0$ for even $r$.`"
 - **Correct:** no proof or reference is given, and `c_1 > 0` is also used implicitly (l. 1134, `c_1|u_k| < c_1 v_k`).
-  Proof: `c_r = tan^{(r)}(x)/r! = P_r(tan x)/r!` with `P_0 = X`, `P_{r+1} = P_r'(1 + X²)`.  By induction, `P_r` has
+  Proof: `c_r = tan^{(r)}(x)/r! = S_r(tan x)/r!` with `S_0 = X`, `S_{r+1} = S_r'(1 + X²)` (called `S_r` because `P_r`
+  is the Poisson kernel in §4).  By induction, `S_r` has
   nonnegative coefficients, positive exactly in the degrees `i ≤ r + 1` with `i ≡ r + 1 (mod 2)`.  For
-  `0 < x < π/2`, `P_r(tan x) ≥ r! tan^{r+1} x > 0`; for `x = 0`, `P_r(0)` is the constant coefficient, positive iff `r`
+  `0 < x < π/2`, `S_r(tan x) ≥ r! tan^{r+1} x > 0`; for `x = 0`, `S_r(0)` is the constant coefficient, positive iff `r`
   is odd; and `c_1 = 1 + tan² x > 0`.
 - **Status:** M06 N06-2 (`coeff_tanPoly_*`, `tanCoeff_pos`, `tanCoeff_zero_even`, `tanCoeff_zero_odd_pos`,
   `tanCoeff_one_pos`); rv3.
-- **TeX change:** l. 1114: after `…$c_r>0$ for odd $r$ and $c_r=0$ for even $r$.` insert `Indeed, $c_r = P_r(\tan x)/r!$, where $P_0(X)=X$ and $P_{r+1} = P_r'\,(1+X^2)$, so that $\frac{d^r}{du^r}\tan u = P_r(\tan u)$; by induction on $r$, the coefficient of $X^i$ in $P_r$ is positive if $i \le r+1$ and $i \equiv r+1 \pmod 2$, and zero otherwise. Since $\tan x > 0$ for $0 < x < \pi/2$, the claims follow; in particular $c_1 = 1 + \tan^2 x > 0$, which is used below.`
+- **TeX change:** l. 1114: after `…$c_r>0$ for odd $r$ and $c_r=0$ for even $r$.` insert `Indeed, $c_r = S_r(\tan x)/r!$, where $S_0(X)=X$ and $S_{r+1} = S_r'\,(1+X^2)$, so that $\frac{d^r}{du^r}\tan u = S_r(\tan u)$; by induction on $r$, the coefficient of $X^i$ in $S_r$ is positive if $i \le r+1$ and $i \equiv r+1 \pmod 2$, and zero otherwise. Since $\tan x > 0$ for $0 < x < \pi/2$, the claims follow; in particular $c_1 = 1 + \tan^2 x > 0$, which is used below.`
 
 ### N-34 (T) — "Tayor"
 - **Printed** (l. 1142): "`Since the Tayor expansion for $\tan$ when $x=0$ contains only odd powers`"
@@ -503,11 +498,13 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
   of Section 2 and of every reference; there is no other Lemma A.1–A.3.
 - **Why:** build of the snapshot.
 - **Status:** added while compiling.
-- **TeX change:** `\thesection` is set to `2` for the three restatements and restored before the proof of Lemma 2.3, so that
-  the equation (A.1) in that proof keeps its number.  
-  - l. 1624 (block): `\weightproperties*` → `\gdef\thesection{2}% the restated Lemmas 2.1--2.3 keep their numbers⏎\weightproperties*`
-  - l. 1657 (block): `\weightsum*` → `\weightsum*% numbered 2.2, see the change before Lemma 2.1`
-  - l. 1670 (block): `\firstvariation*` → `\firstvariation*⏎\gdef\thesection{\Alph{section}}`
+- **TeX change:** `\thesection` is set to `2` around each of the three restatements and restored right after it, so
+  that the proofs, and the equation (A.1) in the proof of Lemma 2.3, keep the numbering of Appendix A.  In the red
+  version the three changes are shown by a single note "Renumbered: … printed as Lemmas A.1–A.3" (key `red` of
+  `fixed/changes.py`), so that the N-05 change in the restated Lemma 2.3 stays visible.  
+  - l. 1624 (block): `\weightproperties*` → `\gdef\thesection{2}% the restated Lemmas 2.1--2.3 keep their numbers⏎\weightproperties*⏎\gdef\thesection{\Alph{section}}`
+  - l. 1657 (block): `\weightsum*` → `\gdef\thesection{2}\weightsum*⏎\gdef\thesection{\Alph{section}}`
+  - l. 1670 (block): `\firstvariation*` → `\gdef\thesection{2}\firstvariation*⏎\gdef\thesection{\Alph{section}}`
 
 ### N-45 (S) — Lemma 2.1 (1): one substitution, no periodicity
 - **Printed** (l. 1628): "`By a change of variables and periodicity,`"
@@ -708,7 +705,7 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
   termwise extraction of Taylor coefficients is Weierstrass's theorem.
 - **Formalization:** `tan` is expanded at the real points `πμ/4` and `πσ̂(0)/4`.  For `k ≤ d` the coefficient is then the
   finite sum `∑_{r≤k} t_r(x) [z^k](f − x)^r`, and the domination uses `|t_r(πμ/4)| ≤ t_r(πσ̂(0)/4)`
-  (`t_r(x) = P_r(tan x)/r!` with `P_r` of nonnegative integer coefficients, and `|tan(πμ/4)| ≤ tan(πσ̂(0)/4)` since
+  (`t_r(x) = S_r(tan x)/r!` with `S_r` of nonnegative integer coefficients (`tanPoly r`), and `|tan(πμ/4)| ≤ tan(πσ̂(0)/4)` since
   `|μ| ≤ σ̂(0) ≤ 1`).
 - **Status:** C-3 (proposed as G; S/D per rv3 and rv5); M06 N06-1 (`abs_tanCoeff_le`); M08 N08-5
   (`exists_hasJet_tan_majorant`); rv3; rv5.
