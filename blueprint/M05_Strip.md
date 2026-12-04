@@ -16,6 +16,7 @@ of Proposition 4.4 (TeX 502–526), Lemma 7.3 (TeX ~989–1078, the bound `M_ρ 
 | `one_sub_mul_I_ne_zero`, `re_cayley_pos`, `re_arctan` | the Cayley transform `(1 + zI)/(1 − zI)` |
 | **`abs_re_arctan_lt`** | `‖z‖ < 1 → |Re arctan z| < π/4` |
 | `differentiableAt_arctan`, **`differentiableOn_arctan_ball`** | `arctan` is holomorphic on `𝔻` |
+| `analyticAt_arctan` | `‖z‖ < 1 → AnalyticAt ℂ Complex.arctan z` (added after rv3 5.5) |
 | `tan_arctan_eq` | `‖z‖ < 1 → tan (arctan z) = z` |
 | **`exists_abs_re_arctan_le`** | `ρ < 1 → ∃ M < π/4, ∀ z, ‖z‖ ≤ ρ → |Re arctan z| ≤ M` |
 | `re_pi_mul_div_four`, `re_pi_div_four_mul`, `re_four_div_pi_mul` | real parts of real multiples |
@@ -29,6 +30,9 @@ the Herglotz module use `↑π / 4 * H z`; the two composition lemmas are stated
 shape.  For `U = Metric.ball 0 1` they give `SchurClass (fun z => Complex.tan (↑π / 4 * H z))`
 directly (`⟨h.1, fun z hz => (h.2 z hz).le⟩`).  For Proposition 4.4, `arctan_tan_eq` gives
 `arctan (tan (π/4 · h z)) = π/4 · h z` near `0` (where `|Re(π/4 · h)| < π/2`).
+For `HasJet.comp` / `lemmaB_2` with `ψ = arctan` (Proposition 4.4, TeX 517–523, in M08; Lemma 7.3,
+TeX 1047–1049, in M12) use `analyticAt_arctan (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z`;
+for `ψ = fun w => 4 / ↑π * Complex.arctan w`, `analyticAt_const.mul (analyticAt_arctan hz)`.
 
 ## Overview
 
@@ -50,7 +54,8 @@ arctan (tan z) = z`, but nothing on the derivative of `Complex.arctan`.  We prov
 ## Detailed proofs
 
 Conventions: `π` is `Real.pi`; `strip = {w | |w.re| < 1}` (`Defs.lean`), so
-`w ∈ strip ↔ |w.re| < 1` is `Iff.rfl` (`Set.mem_setOf_eq`).  `mem_ball_zero_iff :
+`w ∈ strip ↔ |w.re| < 1` is `Iff.rfl` (tested; the lemma `Set.mem_setOf_eq` is deprecated in
+this toolchain, use `Set.mem_ofPred_eq` if a rewrite is needed).  `mem_ball_zero_iff :
 z ∈ ball 0 r ↔ ‖z‖ < r`.  `abs_lt : |a| < b ↔ -b < a ∧ a < b`.
 
 ### 1. `cos_ne_zero_of_abs_re_lt`
@@ -79,8 +84,21 @@ Let `a := w.re`, `b := w.im`.
    (cos² a − sin² a)(cosh² b − sinh² b)`; with `Real.cos_two_mul' : cos (2x) = cos x ^ 2 −
    sin x ^ 2` and `Real.cosh_sq_sub_sinh_sq b : cosh b ^ 2 - sinh b ^ 2 = 1`:
    `rw [Real.cos_two_mul']; linear_combination (Real.cos a ^ 2 - Real.sin a ^ 2) *
-   Real.cosh_sq_sub_sinh_sq b` (adjust the sign/factor if `linear_combination` complains; the
-   identity is a polynomial identity given those two facts).
+   Real.cosh_sq_sub_sinh_sq b`.
+
+Tested (merged tree, project linters):
+
+```lean
+  have hs : Complex.sin w = ↑(Real.sin w.re * Real.cosh w.im) +
+      ↑(Real.cos w.re * Real.sinh w.im) * I := by
+    rw [Complex.sin_eq]; push_cast; ring
+  have hc : Complex.cos w = ↑(Real.cos w.re * Real.cosh w.im) +
+      ↑(-(Real.sin w.re * Real.sinh w.im)) * I := by
+    rw [Complex.cos_eq]; push_cast; ring
+  rw [hs, hc, Complex.sq_norm, Complex.sq_norm, Complex.normSq_add_mul_I,
+    Complex.normSq_add_mul_I, Real.cos_two_mul']
+  linear_combination (Real.cos w.re ^ 2 - Real.sin w.re ^ 2) * Real.cosh_sq_sub_sinh_sq w.im
+```
 
 ### 4. `norm_tan_lt_one`
 
@@ -107,6 +125,19 @@ Let `x := z.re`, `y := z.im`, `a := 1 + z * I`, `b := 1 - z * I`.
    z.re * z.re + z.im * z.im`; `hz` and `norm_nonneg` give `‖z‖ ^ 2 < 1` by `nlinarith` or
    `pow_lt_one₀`).  `div_pos`.
 
+Tested (merged tree, project linters):
+
+```lean
+  have hb : 0 < Complex.normSq (1 - z * I) := Complex.normSq_pos.mpr (one_sub_mul_I_ne_zero hz)
+  have hn : z.re ^ 2 + z.im ^ 2 < 1 := by
+    have h2 : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
+    rw [Complex.sq_norm, Complex.normSq_apply] at h2; nlinarith
+  rw [Complex.div_re, ← add_div]
+  apply div_pos _ hb
+  simp [Complex.mul_re, Complex.mul_im]
+  nlinarith
+```
+
 ### 7. `re_arctan`
 
 `unfold Complex.arctan` (or `rw [Complex.arctan]`); `Complex.mul_re`; `(-I / 2).re = 0`,
@@ -120,19 +151,43 @@ Let `x := z.re`, `y := z.im`, `a := 1 + z * I`, `b := 1 - z * I`.
 
 ### 9. `differentiableAt_arctan`
 
-`have e : Complex.arctan = fun z => -I / 2 * Complex.log ((1 + z * I) / (1 - z * I)) :=
-funext fun _ => rfl`; `rw [e]`.  Then
-`((((differentiableAt_const _).add (differentiableAt_id.mul_const I)).div
-((differentiableAt_const _).sub (differentiableAt_id.mul_const I)) (one_sub_mul_I_ne_zero hz)).clog
-hslit).const_mul (-I / 2)`, where `hslit : (1 + z * I) / (1 - z * I) ∈ slitPlane :=
-Complex.mem_slitPlane_iff.mpr (Or.inl (re_cayley_pos hz))`.  Lemmas: `DifferentiableAt.div
-(hc) (hd) (hx : d x ≠ 0)`, `DifferentiableAt.clog (h₁ : DifferentiableAt ℂ f x)
-(h₂ : f x ∈ slitPlane)`, `DifferentiableAt.const_mul`.  (`fun_prop` with a discharger may also
-work; `id`-forms may need `show`.)
+Unfold `Complex.arctan` by a `funext … rfl` equation, then build the derivative in named steps
+(`DifferentiableAt.clog (h₁ : DifferentiableAt ℂ f x) (h₂ : f x ∈ slitPlane)`,
+`DifferentiableAt.const_mul`; `W ∈ slitPlane` from `Re W > 0`).  **Do not** write the derivative
+as one nested term `((((differentiableAt_const _).add …).div …).clog hslit).const_mul (-I / 2)`:
+it times out at `whnf` (rv3 5.1).  Tested (merged tree, project linters):
+
+```lean
+  have e : Complex.arctan = fun z => -I / 2 * Complex.log ((1 + z * I) / (1 - z * I)) :=
+    funext fun _ => rfl
+  rw [e]
+  have hslit : (1 + z * I) / (1 - z * I) ∈ slitPlane :=
+    Complex.mem_slitPlane_iff.mpr (Or.inl (re_cayley_pos hz))
+  have hb := one_sub_mul_I_ne_zero hz
+  have h1 : DifferentiableAt ℂ (fun w : ℂ => (1 + w * I) / (1 - w * I)) z := by
+    fun_prop (disch := exact hb)
+  have h2 : DifferentiableAt ℂ (fun w : ℂ => Complex.log ((1 + w * I) / (1 - w * I))) z :=
+    h1.clog hslit
+  exact h2.const_mul (-I / 2)
+```
 
 ### 10. `differentiableOn_arctan_ball`
 
-`fun z hz => (differentiableAt_arctan (mem_ball_zero_iff.mp hz)).differentiableWithinAt`.
+`fun _ hz => (differentiableAt_arctan (mem_ball_zero_iff.mp hz)).differentiableWithinAt`
+(tested).  Name the point `_`: with `fun z hz => …` the `unusedVariables` linter fires, since
+`z` is only used implicitly (rv3 5.3).
+
+### 10a. `analyticAt_arctan`
+
+Tested (merged tree, project linters):
+
+```lean
+theorem analyticAt_arctan {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z :=
+  differentiableOn_arctan_ball.analyticAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hz))
+```
+
+(`DifferentiableOn.analyticAt (hd : DifferentiableOn ℂ f s) (hz : s ∈ 𝓝 z)`, `isOpen_ball`,
+`IsOpen.mem_nhds`.)  Uses: `HasJet.comp` and `lemmaB_2` with `ψ = arctan` (M08, M12).
 
 ### 11. `tan_arctan_eq`
 
@@ -149,6 +204,23 @@ impossible (`norm_nonneg`).  Case `0 ≤ ρ`: let `K := closedBall (0 : ℂ) ρ`
 * `IsCompact.exists_isMaxOn hK hne hf : ∃ z₀ ∈ K, IsMaxOn f K z₀`.  Take `M := f z₀`;
   `M < π / 4` by `abs_re_arctan_lt` (`‖z₀‖ ≤ ρ < 1`, `mem_closedBall_zero_iff`); for `‖z‖ ≤ ρ`,
   `f z ≤ M` by `hmax (mem_closedBall_zero_iff.mpr hz)` (`isMaxOn_iff`).
+
+Tested (merged tree, project linters):
+
+```lean
+  rcases lt_or_ge ρ 0 with hneg | hρ0
+  · exact ⟨0, by positivity, fun z hz => absurd (norm_nonneg z) (by linarith)⟩
+  have hK : IsCompact (closedBall (0 : ℂ) ρ) := isCompact_closedBall _ _
+  have hne : (closedBall (0 : ℂ) ρ).Nonempty := ⟨0, mem_closedBall_self hρ0⟩
+  have hcont : ContinuousOn (fun z => |(Complex.arctan z).re|) (closedBall (0 : ℂ) ρ) :=
+    (Complex.continuous_re.comp_continuousOn
+      (differentiableOn_arctan_ball.mono (closedBall_subset_ball hρ)).continuousOn).abs
+  obtain ⟨z₀, hz₀, hmax⟩ := hK.exists_isMaxOn hne hcont
+  refine ⟨_, abs_re_arctan_lt ((mem_closedBall_zero_iff.mp hz₀).trans_lt hρ), fun z hz => ?_⟩
+  exact hmax (mem_closedBall_zero_iff.mpr hz)
+```
+
+(An explicit constant also exists, `M = arctan ρ`; see N05-5.)
 
 ### 13. `re_pi_mul_div_four`, `re_pi_div_four_mul`, `re_four_div_pi_mul`
 
@@ -171,8 +243,9 @@ Also `π / 4 < π / 2`.  Then the four conjuncts:
    * `MapsTo`: `mem_ball_zero_iff.mpr (norm_tan_lt_one (aux w hw))`.
    * `InjOn`: from `hEq : tan (π w₁/4) = tan (π w₂/4)` apply `congrArg Complex.arctan` and
      `arctan_tan_eq` on both sides (`|Re| < π/4 < π/2`): `↑π * w₁ / 4 = ↑π * w₂ / 4`; cancel
-     (`div_left_inj' four_ne_zero`, `mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr
-     Real.pi_ne_zero)`).
+     with `div_left_inj₀` (not the deprecated `div_left_inj'`) and `mul_left_cancel₀`.  Tested:
+     `rw [div_left_inj₀ four_ne_zero] at h; exact mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr
+     Real.pi_ne_zero) h`.
    * `SurjOn`: for `z ∈ ball 0 1`, the witness `4 / ↑π * arctan z` and conjunct 4.
 3. *Holomorphy of the inverse*: `differentiableOn_arctan_ball.const_mul (4 / ↑π)`.
 4. For `z ∈ ball 0 1` (`hz : ‖z‖ < 1`):
@@ -192,8 +265,17 @@ Bound: `norm_tan_lt_one`.
 ### 16. `arctan_comp_of_norm_lt`
 
 For `z ∈ U` (`hn z hz : ‖B z‖ < 1`):
-* holomorphy: `((differentiableAt_arctan (hn z hz)).comp_differentiableWithinAt z (hB z hz)).const_mul
-  (4 / ↑π)`;
+* holomorphy: state the intermediate function explicitly; the one-term version
+  `((differentiableAt_arctan (hn z hz)).comp_differentiableWithinAt z (hB z hz)).const_mul (4 / ↑π)`
+  times out at `isDefEq` (rv3 5.2).  Tested (merged tree, project linters):
+
+  ```lean
+  fun z hz => by
+    have h1 : DifferentiableWithinAt ℂ (fun z => Complex.arctan (B z)) U z :=
+      (differentiableAt_arctan (hn z hz)).comp_differentiableWithinAt z (hB z hz)
+    exact h1.const_mul _
+  ```
+
 * `|Re| < 1`: as in §14.4 (membership);
 * identity: `↑π / 4 * (4 / ↑π * a) = a` (`field_simp`), then `tan_arctan_eq (hn z hz)`.
 
@@ -278,6 +360,11 @@ theorem differentiableAt_arctan {z : ℂ} (hz : ‖z‖ < 1) :
 theorem differentiableOn_arctan_ball : DifferentiableOn ℂ Complex.arctan (Metric.ball 0 1) := by
   sorry
 
+/-- `arctan` is analytic at every point of the unit disc (for `HasJet.comp` and `lemmaB_2` with
+`ψ = arctan`). -/
+theorem analyticAt_arctan {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z := by
+  sorry
+
 /-- `tan ∘ arctan` is the identity on the unit disc. -/
 theorem tan_arctan_eq {z : ℂ} (hz : ‖z‖ < 1) : Complex.tan (Complex.arctan z) = z := by
   sorry
@@ -358,8 +445,25 @@ end WL1
   (cosh 2v + cos 2u)` is equivalent to `|cos w|² − |sin w|² = cos(2 Re w)` (with
   `|cos w|² + |sin w|² = cosh(2 Im w)`); the formalization uses the latter, which needs no
   division.  *Status:* M05.
+* **N05-5 (G), Lemma 7.3, TeX 1042–1045 (p. 15)** (from rv3).  *Printed:* "Since
+  `|B_ρ(z)| ≤ ρ < 1`, there exists a constant `M_ρ < 1` such that `|Re H(z)| ≤ M_ρ`."
+  *Correct:* `z ↦ |Re (4/π) arctan z|` is continuous on the compact disc `|z| ≤ ρ` and `< 1` at
+  each point (Lemma B.1), so its maximum `M_ρ` is `< 1`.  Explicitly `M_ρ = (4/π) arctan ρ`: the
+  disc `|z| ≤ ρ` lies in the lens bounded by the circles through `±i` and `±ρ`, which are the
+  `tan`-images of the lines `Re w = ±arctan ρ`.  *Why:* the existence of `M_ρ` is asserted without
+  argument.  *Status:* rv3; formalized in M05 as `exists_abs_re_arctan_le` (compactness), used by
+  M12 (see also N12-1 in the M12 doc).
+* **N05-6 (G), Proposition 4.4 TeX 523 and Lemma 7.3 TeX 1047–1049** (from rv3).  *Printed:*
+  `(4/π) arctan b(z) = h(z)` (TeX 523), and "`H(z)` and the polynomial `h(z)` … have the same
+  first `d+1` Taylor coefficients" (TeX 1047–1049).  *Correct:* both use `arctan(tan w) = w` for
+  `w = πh(z)/4`; this holds because `|Re(πh(z)/4)| < π/2` near `0` (`h(0) = μ ∈ (−1, 1)` real) and
+  `arctan ∘ tan = id` on the strip `|Re w| < π/2` (it fails outside it).  *Why:* the inverse
+  relation is used implicitly.  *Status:* rv3; formalized in M05 as `arctan_tan_eq`, used by M08
+  (`eventuallyEq_arctan_tan_jetPoly`) and M12.
 
 ## Requests
 
-* None.  (Tau Ceti `v4.36.0` has no complex `arctan` derivative or strip lemma; its only complex
+* None.  `analyticAt_arctan` was added to the scaffold after rv3 (5.5); M08 and M12 on main do not
+  declare an equivalent lemma (M08 §6.2 derives it inline from `differentiableOn_arctan_ball`
+  and may now cite `analyticAt_arctan`).  (Tau Ceti `v4.36.0` has no complex `arctan` derivative or strip lemma; its only complex
   arctan file, `TauCeti/Analysis/SpecialFunctions/Complex/Arctan.lean`, concerns real arguments.)

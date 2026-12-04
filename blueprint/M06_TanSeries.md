@@ -52,6 +52,8 @@
   comparing with `taylorCoeff_tan_incr`, normalise the jet with `HasJet.congr_coeff` to
   `fun k => (if k = 0 then ↑x else 0) + (if k ∈ Finset.Icc 1 N then v k else 0)` (whose
   `mk … - C x` *is* `incrSeries N v`, see §18 step 4), or compare coefficients only up to `N`.
+  Alternatively, as the paper does, apply `lemmaB_2` with `F₂ = fun z => ↑x + ∑ v_i z^i`
+  (rv3 6.8).
 
 ## Overview
 
@@ -118,9 +120,20 @@ Write `p := tanPoly r`.  `tanPoly_succ`, `mul_add`, `mul_one`, `coeff_add`:
 ### 3. `coeff_tanPoly_eq_zero_of_lt`
 
 Induction on `r` generalizing `j`.  `r = 0`: `tanPoly_zero`, `Polynomial.coeff_X : X.coeff n =
-if 1 = n then 1 else 0`, `1 < j` so `if_neg (by omega)`.  Step (`r + 2 < j`): write `j = i + 2`
-(`obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩`), `coeff_tanPoly_succ_add_two`, both
-coefficients vanish by IH (`r + 1 < i + 3` and `r + 1 < i + 1`, `omega`); `mul_zero`, `add_zero`.
+if 1 = n then 1 else 0`, `1 < j` so `ite_eq_right (by omega)` (`if_pos`/`if_neg` are deprecated
+in this toolchain; use `ite_eq_left`/`ite_eq_right`, same signatures).  Step (`r + 2 < j`): write
+`j = i + 2` (`obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩`), `coeff_tanPoly_succ_add_two`,
+both coefficients vanish by IH (`r + 1 < i + 3` and `r + 1 < i + 1`, `omega`); `simp`.  Tested
+(merged tree, project linters):
+
+```lean
+  induction r generalizing j with
+  | zero => rw [tanPoly_zero, Polynomial.coeff_X, ite_eq_right (by omega)]
+  | succ r ih =>
+    obtain ⟨i, rfl⟩ : ∃ i, j = i + 2 := ⟨j - 2, by omega⟩
+    rw [coeff_tanPoly_succ_add_two, ih (by omega), ih (by omega)]
+    simp
+```
 
 ### 4. `coeff_tanPoly_eq_zero_of_even`
 
@@ -134,7 +147,9 @@ Induction on `r` generalizing `j`.  `r = 0`: `Even j → j ≠ 1` (`Nat.even_iff
 ### 5. `coeff_tanPoly_pos`
 
 Induction on `r` generalizing `j`.  `r = 0`: `j ≤ 1`, `Odd j` ⟹ `j = 1` (`Nat.odd_iff`, `omega`),
-`coeff_X`, `if_pos rfl`, `zero_lt_one`.  Step (`j ≤ r + 2`, `Odd (r + 1 + j)`):
+`coeff_X`, `ite_eq_left rfl`, `one_pos` (tested:
+`obtain rfl : j = 1 := by rw [Nat.odd_iff] at h; omega` then
+`rw [tanPoly_zero, Polynomial.coeff_X, ite_eq_left rfl]; exact one_pos`).  Step (`j ≤ r + 2`, `Odd (r + 1 + j)`):
 * `j = 0`: `coeff_tanPoly_succ_zero`, IH at `j = 1` (`1 ≤ r + 1`, `Odd (r + 1)`).
 * `j = 1`: `coeff_tanPoly_succ_one`; `Odd (r + 2)` forces `r` odd, so `r ≥ 1` and `2 ≤ r + 1`
   (`omega` after `Nat.odd_iff`); IH at `j = 2`; `Nat.mul_pos two_pos`.
@@ -172,6 +187,10 @@ Unfold `tanCoeff`.  `r = 0`: `tanPoly_zero`, `aeval_X`, `Nat.factorial_zero`, `N
   `> 0` (`coeff_tanPoly_pos le_rfl ⟨r, by ring⟩`, `Nat.cast_pos`, `pow_pos`).  `div_pos` with
   `Nat.cast_pos.mpr (Nat.factorial_pos r)`.
 
+(rv3 6.7: the endpoint `x = π/2` of `tanCoeff_nonneg` and `le_coeff_tanJet` holds only through
+Lean's `Real.tan (π/2) = 0`.  The non-strict hypothesis is kept: it is true, and M08 already passes
+`hy.le` to `le_coeff_tanJet`.)
+
 ### 9. `tanCoeff_zero_even`, `tanCoeff_zero_odd_pos`
 
 `Real.tan_zero`.  `aeval (0 : ℝ) p = ↑(p.coeff 0)`: from `aeval_eq_sum_range`,
@@ -196,14 +215,26 @@ Unfold `tanCoeff`.  `r = 0`: `tanPoly_zero`, `aeval_X`, `Nat.factorial_zero`, `N
 
 ### 11. `analyticAt_tan`, `hasDerivAt_tan_one_add_sq`
 
-* `have e : Complex.tan = fun z => Complex.sin z / Complex.cos z := funext Complex.tan_eq_sin_div_cos`;
-  `rw [e]`; `Complex.analyticAt_sin.div Complex.analyticAt_cos hz` (`AnalyticAt.div` concludes
-  `AnalyticAt ℂ (f / g) x`; `fun z => sin z / cos z` is `sin / cos` up to `Pi.div_def` — use
-  `show` or `AnalyticAt.fun_div` if available).
-* `(Complex.hasDerivAt_tan hz).congr_deriv h` (`HasDerivAt.congr_deriv`), with
-  `h : 1 / cos z ^ 2 = 1 + tan z ^ 2`: `rw [Complex.tan_eq_sin_div_cos]; field_simp;
-  linear_combination Complex.sin_sq_add_cos_sq z` (or `rw [← Complex.sin_sq_add_cos_sq z]; ring`
-  after clearing denominators).
+* `analyticAt_tan`: rewrite `tan` as `fun z => sin z / cos z` and use `AnalyticAt.fun_div`.
+  Tested (merged tree, project linters):
+
+```lean
+  have e : Complex.tan = fun z => Complex.sin z / Complex.cos z :=
+    funext Complex.tan_eq_sin_div_cos
+  rw [e]
+  exact Complex.analyticAt_sin.fun_div Complex.analyticAt_cos hz
+```
+
+* `hasDerivAt_tan_one_add_sq`: `(Complex.hasDerivAt_tan hz).congr_deriv` (`HasDerivAt.congr_deriv`)
+  with `1 / cos z ^ 2 = 1 + tan z ^ 2`.  After `field_simp` the needed `linear_combination`
+  coefficient is `-1` (rv3 6.2; `linear_combination Complex.sin_sq_add_cos_sq z` fails).  Tested:
+
+```lean
+  refine (Complex.hasDerivAt_tan hz).congr_deriv ?_
+  rw [Complex.tan_eq_sin_div_cos]
+  field_simp
+  linear_combination (-1 : ℂ) * Complex.sin_sq_add_cos_sq z
+```
 
 ### 12. `iteratedDeriv_tan_eqOn`, `iteratedDeriv_tan`, `iteratedDeriv_tan_ofReal`
 
@@ -218,13 +249,41 @@ continuous_const`.  Induction on `r`.
   HasDerivAt (fun x => aeval x q) (aeval x (derivative q)) x`, with `R = ℕ`, `𝕜 = ℂ`;
   `HasDerivAt.comp`) gives the derivative `aeval (tan z) (derivative (tanPoly r)) * (1 + tan z ^ 2)`
   (`.deriv`), which is `aeval (tan z) (tanPoly (r + 1))` (`tanPoly_succ`, `map_mul`, `map_add`,
-  `map_one`, `map_pow`, `aeval_X`).
+  `map_one`, `map_pow`, `aeval_X`).  **Pitfall** (rv3 6.3): `HasDerivAt.comp` produces the
+  function `(fun x => aeval x (tanPoly r)) ∘ Complex.tan`, so `rw [this.deriv]` does not fire on
+  `deriv (fun z => aeval (Complex.tan z) (tanPoly r)) z` until the function is restated as that
+  composition (`rfl`).  Tested (merged tree, project linters):
+
+```lean
+  have hU : IsOpen {z : ℂ | Complex.cos z ≠ 0} :=
+    isOpen_ne_fun Complex.continuous_cos continuous_const
+  induction r with
+  | zero => intro z _; simp [tanPoly_zero]
+  | succ r ih =>
+    intro z hz
+    rw [iteratedDeriv_succ, (ih.eventuallyEq_of_mem (hU.mem_nhds hz)).deriv_eq]
+    have := ((tanPoly r).hasDerivAt_aeval (Complex.tan z)).comp z (hasDerivAt_tan_one_add_sq hz)
+    rw [show (fun z => aeval (Complex.tan z) (tanPoly r)) =
+      (fun x => aeval x (tanPoly r)) ∘ Complex.tan from rfl, this.deriv, tanPoly_succ]
+    simp [map_mul, map_add, map_pow]
+```
+
 * `iteratedDeriv_tan hz r := iteratedDeriv_tan_eqOn r hz`.
 * `iteratedDeriv_tan_ofReal`: `Complex.cos ↑x = ↑(Real.cos x) ≠ 0` (`← Complex.ofReal_cos`,
   `Complex.ofReal_ne_zero`); `iteratedDeriv_tan`; `Complex.tan ↑x = ↑(Real.tan x)`
   (`← Complex.ofReal_tan`); `Polynomial.aeval_algebraMap_apply ℂ (Real.tan x) (tanPoly r) :
   aeval (algebraMap ℝ ℂ t) p = algebraMap ℝ ℂ (aeval t p)` with `Complex.coe_algebraMap :
   ⇑(algebraMap ℝ ℂ) = ofReal`; finally `tanCoeff`, `Complex.ofReal_div`, `Complex.ofReal_natCast`.
+  Tested (rv3 A.4; recompiled against the merged tree):
+
+```lean
+  have hc : Complex.cos ↑x ≠ 0 := by
+    rw [← Complex.ofReal_cos]; exact Complex.ofReal_ne_zero.mpr hx
+  rw [iteratedDeriv_tan hc, ← Complex.ofReal_tan,
+    show ((Real.tan x : ℝ) : ℂ) = algebraMap ℝ ℂ (Real.tan x) from rfl,
+    Polynomial.aeval_algebraMap_apply ℂ (Real.tan x) (tanPoly r), Complex.coe_algebraMap,
+    tanCoeff, Complex.ofReal_div, Complex.ofReal_natCast]
+```
 
 ### 13. `hasJet_tan_comp`, `taylorCoeff_tan_comp`, `coeff_zero_tanJet`
 
@@ -265,7 +324,29 @@ Write `a_k := PowerSeries.coeff k a`.
   `Complex.ofReal_mul`) `≤ ∑ p, b₁_{p.1} * b₂_{p.2}` (`Finset.sum_le_sum`; for
   `p ∈ antidiagonal k`, `Finset.HasAntidiagonal.mem_antidiagonal` gives `p.1 + p.2 = k`, so
   `p.1, p.2 ≤ d`; then `mul_le_mul (h₁ _ _) (h₂ _ _) (Complex.zero_le_real.mpr (norm_nonneg _))
-  (h₁.nonneg _)`).
+  (h₁.nonneg _)`).  **Antidiagonal spelling** (rv3 6.6): a bare `Finset.antidiagonal k` elaborates
+  to the `Set.IsPWO` version here; write `Finset.HasAntidiagonal.antidiagonal k` in `calc` steps.
+  Tested (merged tree, project linters):
+
+```lean
+  intro k hk
+  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
+  calc (‖∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
+          PowerSeries.coeff p.1 a₁ * PowerSeries.coeff p.2 a₂‖ : ℂ)
+      ≤ ((∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
+          ‖PowerSeries.coeff p.1 a₁‖ * ‖PowerSeries.coeff p.2 a₂‖ : ℝ) : ℂ) := by
+        rw [Complex.real_le_real]
+        refine (norm_sum_le _ _).trans (le_of_eq ?_)
+        simp only [norm_mul]
+    _ = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
+          (‖PowerSeries.coeff p.1 a₁‖ : ℂ) * ‖PowerSeries.coeff p.2 a₂‖ := by push_cast; rfl
+    _ ≤ ∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
+          PowerSeries.coeff p.1 b₁ * PowerSeries.coeff p.2 b₂ := by
+        refine Finset.sum_le_sum fun p hp => ?_
+        have hp' := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
+        exact mul_le_mul (h₁ _ (by omega)) (h₂ _ (by omega))
+          (Complex.zero_le_real.mpr (norm_nonneg _)) (h₁.nonneg (by omega))
+```
 * `JetMajorized.pow`: induction on `r`; `r = 0`: `pow_zero`, and `1 = PowerSeries.C 1`
   (`map_one`), `jetMajorized_C (by simp : ‖(1:ℂ)‖ ≤ (1:ℝ))` (cast `((1:ℝ):ℂ) = 1`); step:
   `pow_succ`, `ih.mul h`.
@@ -301,7 +382,13 @@ Write `a_k := PowerSeries.coeff k a`.
 * `coeff_pow_eq_zero_of_lt`: `PowerSeries.X_dvd_iff : X ∣ φ ↔ constantCoeff φ = 0`
   (`← PowerSeries.coeff_zero_eq_constantCoeff_apply`) gives `w = X * v`; `mul_pow`;
   `PowerSeries.coeff_X_pow_mul' : coeff d (X ^ n * p) = if n ≤ d then coeff (d - n) p else 0`,
-  `if_neg (by omega)`.
+  `ite_eq_right (by omega)`.  Tested (merged tree, project linters):
+
+```lean
+  obtain ⟨v, rfl⟩ := PowerSeries.X_dvd_iff.mpr
+    (by rwa [← PowerSeries.coeff_zero_eq_constantCoeff_apply] : PowerSeries.constantCoeff w = 0)
+  rw [mul_pow, PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega)]
+```
 * `coeff_pow_self`: as above, `w = X * v`, `w ^ k = X ^ k * v ^ k`, `coeff_X_pow_mul'`
   (`k ≤ k`, `k - k = 0`), `coeff 0 (v ^ k) = (coeff 0 v) ^ k` (`coeff_zero_eq_constantCoeff_apply`,
   `map_pow`), and `coeff 1 w = coeff 1 (X * v) = coeff 0 v` (`PowerSeries.coeff_succ_X_mul`).
@@ -376,6 +463,15 @@ Let `U := incrSeries N u`, `V := incrSeries N (fun i => (v i : ℂ))`, `c' r := 
      gives `↑(c 1) * u k = ↑‖↑(c 1) * u k‖ = ↑(c 1 * v k)`, so `u k = ↑(v k)`
      (`mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hc1.ne')`, `Complex.ofReal_mul`).
 
+**Tactic pitfalls** (rv3 6.4; the mathematics is unaffected).  Comparing
+`c₁u_k + ∑_r c_r [z^k]U^r` with `c₁u_k + ρ` by `congr 1`, and proving `0 ≤ ρ` by
+`hρ ▸ Finset.sum_nonneg …`, both hit `isDefEq` timeouts (Lean apparently tries to decide
+`coeff k (U ^ r) =?= coeff k (V ^ r)` by unfolding the power-series product); introducing `ρ` by
+`set` or `obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = ∑ … := ⟨_, rfl⟩` does not help by itself.  Use
+`Finset.sum_congr` + `rw` for the comparison and `rw [hρ]; exact Finset.sum_nonneg …` for
+`0 ≤ ρ`; `hρ.symm ▸ Finset.single_le_sum …` is fine.  A complete tested proof is in the appendix
+(A.1).
+
 ### 20. `phase_rigidity_series`
 
 If `N = 0`, `Icc 1 0 = ∅`: take `θ = 0`.  Otherwise `1 ≤ N`, `1 ∈ Icc 1 N`.
@@ -398,19 +494,179 @@ If `N = 0`, `Icc 1 0 = ∅`: take `θ = 0`.  Otherwise `1 ≤ N`, `1 ∈ Icc 1 N
    `u k = (e ^ k)⁻¹ * u' k = ↑(v k) * exp (↑k * ↑θ * I)` (`inv_mul_cancel_left₀ (pow_ne_zero _
    (Complex.exp_ne_zero _))`, `mul_comm`).
 
+A complete tested proof is in the appendix (A.2).
+
 ### 21. `lemma7_4` (pinned)
 
 1. `hcos : Real.cos x ≠ 0 := (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hx⟩).ne'`.
 2. `c r := tanCoeff x r`; `hc r := tanCoeff_nonneg hx0 hx.le r`; `hc1 := tanCoeff_one_pos x`.
 3. `hcv`: for `k ∈ Icc 2 N` with `0 < v k`: `rcases hx0.eq_or_lt with h0 | hpos`.  If `0 = x`:
-   `k` is not even (else `hpar h0.symm k ⟨_, _⟩ heven : v k = 0`), so `Odd k`
+   `k` is not even (else `hpar h0.symm k (Finset.mem_Icc.mpr ⟨_, _⟩) heven : v k = 0`; the
+   anonymous constructor `⟨_, _⟩` alone fails on `Finset.Icc` membership, rv3 6.5), so `Odd k`
    (`Nat.not_even_iff_odd`); `h0 ▸ tanCoeff_zero_odd_pos hodd`.  If `0 < x`:
    `tanCoeff_pos hpos hx k`.
 4. `heq'`: for `k ∈ Icc 1 N`, rewrite both sides of `heq k hk` with `taylorCoeff_tan_incr hcos u
    (k ≤ N)` and `taylorCoeff_tan_incr hcos (fun i => (v i : ℂ)) (k ≤ N)` (the function
    `fun z => Complex.tan (↑x + ∑ i ∈ Icc 1 N, (fun i => (v i : ℂ)) i * z ^ i)` is the one in the
    statement up to beta-reduction); `tanJet N x W` is `compJet (fun r => (c r : ℂ)) N W` (`rfl`).
-5. `phase_rigidity_series hc hc1 huv hv1 hcv heq'`.
+5. `phase_rigidity_series hc hc1 huv hv1 hcv heq'`.  A complete tested proof is in the appendix
+   (A.3).
+
+## Appendix: tested proofs of §19–§21
+
+Proof bodies of the scaffold statements of the same name.  A.1 and A.2 are rv3's appendix
+proofs; A.3 is rv3's with the `Finset.mem_Icc.mpr` form of step 3.  All three were recompiled
+(as `example`s with the scaffold statements) in a `module`-headed file importing the merged
+`WeightedL1`, with `-Dweak.linter.mathlibStandardSet=true
+-Dweak.linter.unusedVariables.analyzeTactics=true`: no errors, no warnings.
+
+### A.1 `phase_rigidity_aux`
+
+```lean
+  have hU0 : PowerSeries.coeff 0 (incrSeries N u) = 0 := coeff_zero_incrSeries N u
+  have hV0 : PowerSeries.coeff 0 (incrSeries N fun i => (v i : ℂ)) = 0 :=
+    coeff_zero_incrSeries N _
+  have hv0 : ∀ i ∈ Finset.Icc 1 N, 0 ≤ v i := fun i hi => (norm_nonneg _).trans (huv i hi)
+  have hVnn : ∀ j, 0 ≤ PowerSeries.coeff j (incrSeries N fun i => (v i : ℂ)) := by
+    intro j; rw [coeff_incrSeries]; split_ifs with h
+    · exact Complex.zero_le_real.mpr (hv0 j h)
+    · exact le_rfl
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k IH =>
+  intro hk
+  obtain ⟨hk1, hkN⟩ := Finset.mem_Icc.mp hk
+  have hN : 1 ≤ N := hk1.trans hkN
+  rcases (show k = 1 ∨ 2 ≤ k by omega) with rfl | hk2
+  · exact hu1
+  have hlow : ∀ j < k, PowerSeries.coeff j (incrSeries N u) =
+      PowerSeries.coeff j (incrSeries N fun i => (v i : ℂ)) := by
+    intro j hj
+    rw [coeff_incrSeries, coeff_incrSeries]
+    split_ifs with h
+    · exact IH j hj h
+    · rfl
+  have hterm : ∀ r, 0 ≤ (c r : ℂ) *
+      PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r) := fun r =>
+    mul_nonneg (Complex.zero_le_real.mpr (hc r))
+      (((jetMajorized_self_iff.mpr fun j _ => hVnn j).pow r).nonneg le_rfl)
+  obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = ∑ r ∈ Finset.Ico 2 (N + 1),
+      (c r : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r) := ⟨_, rfl⟩
+  have e1 : PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N u)) =
+      c 1 * u k + ρ := by
+    have hs : ∑ r ∈ Finset.Ico 2 (N + 1), (c r : ℂ) * PowerSeries.coeff k (incrSeries N u ^ r) =
+        ρ := by
+      rw [hρ]
+      refine Finset.sum_congr rfl fun r hr => ?_
+      rw [coeff_pow_eq_of_coeff_eq hU0 hV0 hlow (Finset.mem_Ico.mp hr).1]
+    rw [coeff_compJet_eq hk1 hN, coeff_incrSeries, ite_eq_left hk, hs]
+  have e2 : PowerSeries.coeff k
+      (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => (v i : ℂ))) = c 1 * v k + ρ := by
+    rw [coeff_compJet_eq hk1 hN, coeff_incrSeries, ite_eq_left hk, hρ]
+  have hρ0 : 0 ≤ ρ := by rw [hρ]; exact Finset.sum_nonneg fun r _ => hterm r
+  rcases (hv0 k hk).eq_or_lt with h0 | hpos
+  · have : ‖u k‖ ≤ 0 := h0 ▸ huv k hk
+    rw [← h0]; simpa using norm_le_zero_iff.mp this
+  · have hck : 0 < c k := hcv k (Finset.mem_Icc.mpr ⟨hk2, hkN⟩) hpos
+    have hρpos : 0 < ρ := by
+      have hle : (c k : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ k) ≤ ρ :=
+        hρ.symm ▸ Finset.single_le_sum
+          (f := fun r => (c r : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r))
+          (fun r _ => hterm r) (Finset.mem_Ico.mpr ⟨hk2, by omega⟩)
+      have hV1 : PowerSeries.coeff 1 (incrSeries N fun i => (v i : ℂ)) = v 1 := by
+        rw [coeff_incrSeries, ite_eq_left (Finset.mem_Icc.mpr ⟨le_rfl, hN⟩)]
+      rw [coeff_pow_self hV0, hV1] at hle
+      refine lt_of_lt_of_le ?_ hle
+      have : (0:ℝ) < c k * v 1 ^ k := mul_pos hck (pow_pos hv1 k)
+      exact_mod_cast this
+    obtain ⟨ρr, hρr⟩ : ∃ ρr : ℝ, ρ = ρr := ⟨ρ.re, Complex.eq_re_of_ofReal_le hρ0⟩
+    have hρr0 : 0 < ρr := by rw [hρr] at hρpos; exact_mod_cast hρpos
+    have h := heq k hk
+    rw [e1, e2, hρr] at h
+    have h' : ‖(c 1 : ℂ) * u k + ρr‖ = c 1 * v k + ρr := by exact_mod_cast h
+    have hn1 : ‖(c 1 : ℂ) * u k‖ = c 1 * ‖u k‖ := by
+      rw [norm_mul, Complex.norm_of_nonneg (hc 1)]
+    have htri := norm_add_le ((c 1 : ℂ) * u k) (ρr : ℂ)
+    rw [Complex.norm_of_nonneg hρr0.le, hn1, h'] at htri
+    have hle := huv k hk
+    have hnorm : ‖u k‖ = v k := by
+      refine le_antisymm hle (le_of_mul_le_mul_left ?_ hc1)
+      linarith
+    have heq2 : ‖(c 1 : ℂ) * u k + ρr‖ = ‖(c 1 : ℂ) * u k‖ + ρr := by
+      rw [h', hn1, hnorm]
+    have := eq_norm_of_norm_add_ofReal hρr0 heq2
+    rw [hn1, hnorm] at this
+    have hc1' : (c 1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc1.ne'
+    apply mul_left_cancel₀ hc1'
+    rw [this]; push_cast; ring
+```
+
+### A.2 `phase_rigidity_series`
+
+```lean
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · exact ⟨0, fun k hk => by simp at hk⟩
+  have h1 : (1:ℕ) ∈ Finset.Icc 1 N := Finset.mem_Icc.mpr ⟨le_rfl, hN⟩
+  have hu1n : ‖u 1‖ = v 1 := by
+    have h := heq 1 h1
+    rw [coeff_one_compJet (coeff_zero_incrSeries N u) hN,
+      coeff_one_compJet (coeff_zero_incrSeries N _) hN,
+      coeff_incrSeries, coeff_incrSeries, ite_eq_left h1, ite_eq_left h1] at h
+    have h' : ‖(c 1 : ℂ) * u 1‖ = c 1 * v 1 := by exact_mod_cast h
+    rw [norm_mul, Complex.norm_of_nonneg (hc 1)] at h'
+    exact mul_left_cancel₀ hc1.ne' h'
+  obtain ⟨θ, hθ⟩ : ∃ θ, θ = Complex.arg (u 1) := ⟨_, rfl⟩
+  obtain ⟨e, he_def⟩ : ∃ e : ℂ, e = Complex.exp (↑(-θ) * I) := ⟨_, rfl⟩
+  have he : ‖e‖ = 1 := by rw [he_def]; exact Complex.norm_exp_ofReal_mul_I _
+  have hrot : ∀ k, PowerSeries.coeff k
+      (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => e ^ i * u i)) =
+      e ^ k * PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N u)) := by
+    intro k
+    rw [← rescale_incrSeries, ← rescale_compJet, PowerSeries.coeff_rescale]
+  have huv' : ∀ k ∈ Finset.Icc 1 N, ‖(fun i => e ^ i * u i) k‖ ≤ v k := fun k hk => by
+    simp only [norm_mul, norm_pow, he, one_pow, one_mul]; exact huv k hk
+  have heq' : ∀ k ∈ Finset.Icc 1 N,
+      (‖PowerSeries.coeff k
+        (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => e ^ i * u i))‖ : ℂ) =
+      PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => (v i : ℂ))) :=
+    fun k hk => by rw [hrot, norm_mul, norm_pow, he, one_pow, one_mul]; exact heq k hk
+  have hu1' : (fun i => e ^ i * u i) 1 = v 1 := by
+    simp only [pow_one]
+    conv_lhs => rw [← Complex.norm_mul_exp_arg_mul_I (u 1)]
+    rw [hu1n, mul_left_comm, he_def, ← hθ, ← Complex.exp_add]
+    simp
+  have hfin := phase_rigidity_aux hc hc1 huv' hv1 hu1' hcv heq'
+  refine ⟨θ, fun k hk => ?_⟩
+  have hk' : e ^ k * u k = v k := hfin k hk
+  have hek : e ^ k * Complex.exp (↑k * ↑θ * I) = 1 := by
+    rw [he_def, ← Complex.exp_nat_mul, ← Complex.exp_add]; push_cast; ring_nf; simp
+  calc u k = (e ^ k * Complex.exp (↑k * ↑θ * I)) * u k := by rw [hek, one_mul]
+    _ = Complex.exp (↑k * ↑θ * I) * (e ^ k * u k) := by ring
+    _ = v k * Complex.exp (↑k * ↑θ * I) := by rw [hk']; ring
+```
+
+### A.3 `lemma7_4`
+
+```lean
+  have hcos : Real.cos x ≠ 0 := (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hx⟩).ne'
+  refine phase_rigidity_series (c := tanCoeff x) (fun r => tanCoeff_nonneg hx0 hx.le r)
+    (tanCoeff_one_pos x) huv hv1 ?_ ?_
+  · intro k hk hvk
+    obtain ⟨hk2, hkN⟩ := Finset.mem_Icc.mp hk
+    rcases hx0.eq_or_lt with h0 | hpos
+    · have hodd : Odd k := by
+        rw [← Nat.not_even_iff_odd]; intro he
+        have := hpar h0.symm k (Finset.mem_Icc.mpr ⟨by omega, hkN⟩) he
+        linarith
+      rw [← h0]; exact tanCoeff_zero_odd_pos hodd
+    · exact tanCoeff_pos hpos hx k
+  · intro k hk
+    have hkN : k ≤ N := (Finset.mem_Icc.mp hk).2
+    have := heq k hk
+    rw [taylorCoeff_tan_incr hcos u hkN, taylorCoeff_tan_incr hcos (fun i => (v i : ℂ)) hkN]
+      at this
+    exact this
+```
 
 ## Lean statements
 
@@ -809,18 +1065,20 @@ end WL1
 
 ## NOTEBOOK candidates
 
-* **N06-1 (S/D), Lemma 4.6, TeX 456–498 (p. 7)** (confirms coordinator candidate C-3).
+* **N06-1 (S/D), Lemma 4.6, TeX 456–498 (p. 7)** (coordinator candidate C-3; rv3: C-3 should be
+  classified S/D, not G).
   *Printed:* the Taylor series of `tan` at `0`, `tan u = ∑ t_p u^p` (TeX 459–461), is composed
   with `πH_*/4` and `πh/4`, whose constant terms `πσ̂(0)/4`, `πμ/4` are not `0`; "by Cauchy's
   integral formula, we can compute the Taylor coefficients `α_k` and `η_k` term by term"
   (TeX 475), and then each `α_k = ∑_{p≥1} t_p (π/4)^p [z^k] H_*^p` is an *infinite* series over `p`.
-  *Correct:* the argument is valid (uniform convergence on `|z| ≤ r₀` justifies termwise
-  extraction of coefficients, and the domination is termwise), but it hides an interchange of
-  summations.  The formalization expands `tan` at the real points `πμ/4` and `πσ̂(0)/4`, where for
+  *Correct:* the argument is complete: the paper proves uniform convergence on `|z| ≤ r₀`
+  (TeX 469–475), and termwise extraction of Taylor coefficients from a uniformly convergent series
+  of analytic functions is Weierstrass's theorem; the domination is termwise.  So this is not a
+  gap but a route change.  The formalization expands `tan` at the real points `πμ/4` and `πσ̂(0)/4`, where for
   each `k ≤ d` the coefficient is a *finite* sum `∑_{r ≤ k} t_r(x) [z^k](f − x)^r`, and uses
   `|t_r(πμ/4)| ≤ t_r(πσ̂(0)/4)` (`abs_tanCoeff_le`: `tan^{(r)} = P_r(tan)` with `P_r` having
   natural coefficients and `|tan(πμ/4)| ≤ tan(πσ̂(0)/4)` as `|μ| ≤ σ̂(0) < 1`).
-  *Status:* M06 (D: route change).
+  *Status:* M06 (S/D: route change; confirmed by rv3).
 * **N06-2 (G), Lemma 7.4, TeX 1114 (p. 16).** *Printed:* "Recall that if `x>0`, then `c_r>0` for
   every `r`. If `x=0`, then `c_r>0` for odd `r` and `c_r=0` for even `r`."  No proof or reference.
   *Correct:* `c_r = tan^{(r)}(x)/r! = P_r(tan x)/r!` with `P_0 = X`, `P_{r+1} = P_r'(1+X²)`; by
