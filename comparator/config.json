@@ -1,0 +1,41 @@
+{
+  "challenge_module": "WL1Challenge",
+  "solution_module": "WL1Solution",
+  "theorem_names": [
+    "WL1.lemma2_1_im",
+    "WL1.lemma2_1_symm",
+    "WL1.lemma2_1_norm_le",
+    "WL1.lemma2_2",
+    "WL1.lemma2_3",
+    "WL1.theorem4_2",
+    "WL1.proposition4_3",
+    "WL1.proposition4_4",
+    "WL1.corollary4_7",
+    "WL1.proposition5_1",
+    "WL1.lemma6_1",
+    "WL1.theorem1_1",
+    "WL1.theorem1_1_weighted",
+    "WL1.theorem1_1_eq",
+    "WL1.lemma7_1",
+    "WL1.lemma7_1_pos",
+    "WL1.corollary7_2",
+    "WL1.lemma7_3",
+    "WL1.lemma7_4",
+    "WL1.lemma7_5",
+    "WL1.lemma7_6",
+    "WL1.lemma7_7",
+    "WL1.corollary1_2_eq_iff",
+    "WL1.corollary1_2_unique",
+    "WL1.lemmaB_1",
+    "WL1.lemmaB_2",
+    "WL1.lemmaB_3",
+    "WL1.lemmaB_4",
+    "WL1.lemmaB_5",
+    "WL1.lemmaB_6"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

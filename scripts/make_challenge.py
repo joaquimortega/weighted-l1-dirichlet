@@ -22,7 +22,7 @@ stmts = (root / "comparator" / "statements.lean").read_text()
 # Textual identity: each docstring + statement (up to its ` :=`) must occur verbatim, exactly once,
 # in exactly one file of the project.  (comparator then checks the elaborated statements.)
 project = {p: p.read_text() for p in sorted((root / "WeightedL1").rglob("*.lean"))}
-blocks = re.findall(r"^/--.*?-/\ntheorem .*?(?= :=(?: by sorry|\n  by sorry)\n)", stmts,
+blocks = re.findall(r"^/--.*?-/\ntheorem .*?(?= :=(?: by sorry|\n  by sorry| by\n  sorry)\n)", stmts,
                     flags=re.M | re.S)
 assert len(blocks) == len(re.findall(r"^theorem ", stmts, flags=re.M)), \
     "every theorem in statements.lean needs a docstring and the proof `:= by sorry`"
