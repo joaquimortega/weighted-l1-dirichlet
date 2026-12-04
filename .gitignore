@@ -1,0 +1,15 @@
+.lake/
+*.olean
+/build
+
+# The source paper is kept locally only.
+literature/
+*.pdf
+
+# Corrected paper: only the clean PDF is committed; TeX sources and the red-marked version stay local.
+fixed/*
+!fixed/weighted_l1_fixed.pdf
+
+# Scratch files
+scratch/
+wt/
