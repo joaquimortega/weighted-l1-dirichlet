@@ -71,29 +71,37 @@ private theorem sum_Icc_of_even_eq_zero {M : Type*} [AddCommMonoid M] {g : ℕ �
 
 /-! ### Elementary facts on `Real.sign` -/
 
+/-- `Real.sign` is measurable. -/
 private theorem measurable_realSign : Measurable Real.sign := by
   sorry
 
+/-- `|sgn x| ≤ 1`. -/
 private theorem abs_realSign_le_one (x : ℝ) : |Real.sign x| ≤ 1 := by
   sorry
 
 /-! ### Basic properties of `σ_*` and `σ_n` -/
 
+/-- `σ_*` is measurable. -/
 theorem measurable_sigmaEven (m : ℕ) (R : ℂ[X]) : Measurable (sigmaEven m R) := by
   sorry
 
+/-- `|σ_*| ≤ 1` everywhere. -/
 theorem abs_sigmaEven_le (m : ℕ) (R : ℂ[X]) (t : ℝ) : |sigmaEven m R t| ≤ 1 := by
   sorry
 
+/-- `σ_*` is `2π`-periodic. -/
 theorem sigmaEven_periodic (m : ℕ) (R : ℂ[X]) : Function.Periodic (sigmaEven m R) (2 * π) := by
   sorry
 
+/-- `σ_n` is measurable. -/
 theorem measurable_sigmaOdd (n : ℕ) (R : ℂ[X]) : Measurable (sigmaOdd n R) := by
   sorry
 
+/-- `|σ_n| ≤ 1` everywhere. -/
 theorem abs_sigmaOdd_le (n : ℕ) (R : ℂ[X]) (t : ℝ) : |sigmaOdd n R t| ≤ 1 := by
   sorry
 
+/-- `σ_n` is `2π`-periodic (for every `n`). -/
 theorem sigmaOdd_periodic (n : ℕ) (R : ℂ[X]) : Function.Periodic (sigmaOdd n R) (2 * π) := by
   sorry
 

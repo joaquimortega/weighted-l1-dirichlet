@@ -39,6 +39,7 @@ def Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) : ℂ[X] :=
 
 /-! ### The family `Q_θ` -/
 
+/-- `Q_θ(z) = (e^{-iθ/2} p(z) + e^{iθ/2} p*(z)) / 2`. -/
 theorem eval_Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) (z : ℂ) :
     (Qθ n p θ).eval z =
       exp (-(↑θ / 2 * I)) / 2 * p.eval z + exp (↑θ / 2 * I) / 2 * (conjRecip n p).eval z := by
@@ -68,10 +69,12 @@ theorem norm_coeff_Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) {j : ℕ} (hj : j ≤ n
     ‖(Qθ n p θ).coeff j‖ = ‖p.coeff j + exp (↑θ * I) * conj (p.coeff (n - j))‖ / 2 := by
   sorry
 
+/-- Each coefficient of `Q_θ` depends continuously on `θ`. -/
 theorem continuous_coeff_Qθ (n : ℕ) (p : ℂ[X]) (j : ℕ) :
     Continuous fun θ : ℝ => (Qθ n p θ).coeff j := by
   sorry
 
+/-- `Q_θ` has degree at most `n`. -/
 theorem natDegree_Qθ_le {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ) :
     (Qθ n p θ).natDegree ≤ n := by
   sorry
@@ -120,6 +123,7 @@ theorem norm_add_exp_mul_eq_of_norm_eq {a c : ℂ} (h : ‖a‖ = ‖c‖) (θ :
     ‖a + exp (↑θ * I) * c‖ = (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| := by
   sorry
 
+/-- `θ ↦ |a + e^{iθ} c|` is continuous. -/
 theorem continuous_norm_add_exp_mul (a c : ℂ) :
     Continuous fun θ : ℝ => ‖a + exp (↑θ * I) * c‖ := by
   sorry
@@ -129,10 +133,12 @@ theorem integral_norm_add_exp_mul_ge (a c : ℂ) :
     4 * (‖a‖ + ‖c‖) ≤ ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ := by
   sorry
 
+/-- Equality in (B.9) when `|a| = |c|`. -/
 theorem integral_norm_add_exp_mul_of_norm_eq {a c : ℂ} (h : ‖a‖ = ‖c‖) :
     ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ = 4 * (‖a‖ + ‖c‖) := by
   sorry
 
+/-- Strict inequality in (B.9) when `|a| ≠ |c|`. -/
 theorem integral_norm_add_exp_mul_gt {a c : ℂ} (h : ‖a‖ ≠ ‖c‖) :
     4 * (‖a‖ + ‖c‖) < ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ := by
   sorry
@@ -158,6 +164,7 @@ theorem integral_norm_eval_Qθ_circle {n : ℕ} {p : ℂ[X]} (hp : p.natDegree �
     ∫ θ in (0 : ℝ)..2 * π, ‖(Qθ n p θ).eval (exp (↑t * I))‖ = 4 * ‖p.eval (exp (↑t * I))‖ := by
   sorry
 
+/-- `(θ, t) ↦ |Q_θ(e^{it})|` is jointly continuous. -/
 theorem continuous_norm_eval_Qθ (n : ℕ) (p : ℂ[X]) :
     Continuous fun x : ℝ × ℝ => ‖(Qθ n p x.1).eval (exp (↑x.2 * I))‖ := by
   sorry
@@ -192,6 +199,7 @@ theorem weightedCoeff_Qθ_le {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
     ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖(Qθ n p θ).coeff j‖ ≤ l1Norm (Qθ n p θ) := by
   sorry
 
+/-- `θ ↦ ∑_j w_j |coeff_j Q_θ|` is continuous. -/
 theorem continuous_weightedCoeff_Qθ (n : ℕ) (p : ℂ[X]) (w : ℕ → ℝ) :
     Continuous fun θ : ℝ => ∑ j ∈ Finset.range (n + 1), w j * ‖(Qθ n p θ).coeff j‖ := by
   sorry
@@ -250,10 +258,15 @@ theorem l1Norm_Qθ_eq_weightedCoeff_of_eq {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly
 
 /-! ### Theorem 1.1 -/
 
+/-- A complex number `z ≥ 0` equals its norm. -/
+private theorem ofReal_norm_of_nonneg {z : ℂ} (hz : 0 ≤ z) : ((‖z‖ : ℝ) : ℂ) = z := by
+  sorry
+
 /-- **Theorem 1.1** (p. 2): equality holds in (1.3) when `p = R`. -/
 theorem theorem1_1_eq {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) (hb : ∀ j, 0 ≤ R.coeff j) :
     l1Norm R = ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖R.coeff j‖ := by sorry
 
+/-- `R + ε z^j` has degree at most `n` for `j ≤ n`. -/
 theorem natDegree_add_C_mul_X_pow_le {n j : ℕ} {R : ℂ[X]} (hR : R.natDegree ≤ n) (hj : j ≤ n)
     (ε : ℂ) : (R + C ε * X ^ j).natDegree ≤ n := by
   sorry
