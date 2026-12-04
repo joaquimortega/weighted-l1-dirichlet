@@ -6,12 +6,12 @@ Proposition 5.1, (5.1)–(5.8)).  Equation numbers are those of the PDF built fr
 
 ## 1. Header
 
-**Depends on** (forms as drafted by the owners on 2026-12-04; if a form changes, adapt the proof,
-not the statements below):
+**Depends on** (forms re-checked with `#check` against the merged tree, `main` `004af34`; if a
+form changes, adapt the proof, not the statements below):
 
 * **M00 `Defs.lean`**: `ph`, `l1Norm`, `beta`, `IsRefPoly`, `conjRecip`, `fourierCoeffR`,
   `realTrig`.
-* **M01 `Fourier.lean` (owner A)**:
+* **M01 `WeightedL1/Fourier.lean` (owner A)**:
   * `eval_circle {p : ℂ[X]} {n : ℕ} (hp : p.natDegree ≤ n) (t : ℝ) :
     p.eval (exp (↑t * I)) = ∑ j ∈ Finset.range (n + 1), p.coeff j * exp (↑j * ↑t * I)`;
   * `periodic_eval_circle (p) : Function.Periodic (fun t : ℝ => p.eval (exp (↑t * I))) (2 * π)`;
@@ -31,10 +31,12 @@ not the statements below):
     (ξ k * exp (↑k * ↑t * I) + conj (ξ k) * exp (-(↑k * ↑t * I)))`;
   * `fourierCoeffR_shift {σ} (hσ : Function.Periodic σ (2 * π)) (θ : ℝ) (k : ℤ) :
     fourierCoeffR (fun t => σ (t + θ)) k = exp (↑k * ↑θ * I) * fourierCoeffR σ k`.
-* **M02 `Weights.lean` (owner A)**: `lemma2_1_symm` (pinned),
+* **M02 `WeightedL1/Weights.lean` (owner A)**: `lemma2_1_symm` (pinned),
   `intervalIntegrable_beta_integrand (R : ℂ[X]) (j : ℕ) (a b : ℝ) : IntervalIntegrable
   (fun t : ℝ => exp (↑j * ↑t * I) * conj (ph (R.eval (exp (↑t * I))))) volume a b`.
-* **M08 `Herglotz.lean` (owner D)**: `corollary4_7` (pinned; **without** `σ̂(0) < 1`).
+* **M08 (owner D)**: `corollary4_7` (pinned; **without** `σ̂(0) < 1`), declared in
+  `WeightedL1/Herglotz/BoundedRe.lean` and re-exported by `WeightedL1/Herglotz.lean`, which this
+  file imports.
 
 **Provides** (README §5 names in bold; all in namespace `WL1`):
 **`sigmaEven`**, **`sigmaOdd`** (definitions, already in the skeleton), `oddCoeff`,
@@ -75,6 +77,11 @@ Differences with the paper:
 * The Fourier coefficients are derived from the index-general identities
   `β_j(R) = σ̂_*(m - j)` and `β_j(R) = σ̂_n(n - 2j)` (every `j : ℕ`, pure integrand congruence
   plus, for `σ_n`, the change of variables `s = 2t`), then Lemma 2.1 (2) (`lemma2_1_symm`).
+* **Redundant but used hypotheses (kept on purpose).**  In `realTrig_centeredEven/Odd` and
+  `l1Norm_eq_integral_abs_realTrig_even/odd`, `hp : p.natDegree ≤ …` follows from `hpc`
+  (`natDegree_le_of_conjRecip_eq`, M01) but is used to call `eval_circle`; `hn : Odd n` in
+  `ph_eval_circle_eq_sigmaOdd`, `beta_eq_fourierCoeffR_sigmaOdd` is used through
+  `realTrig_centeredOdd`.  M13 calls these lemmas with these hypotheses; do not remove them.
 * Realness of `e^{-imt}R(e^{it})` and `e^{-int}R(e^{2it})` is obtained from the `realTrig`
   identities for conjugate reciprocal polynomials applied to `R` (`conjRecip_eq_self`), so `R`
   and `p` share one computation.
@@ -239,8 +246,9 @@ hn`.  Left side: `ofReal_realTrig`, `Complex.ofReal_zero`, `zero_add`, then
 `g k = oddCoeff n p k * exp (↑k*↑t*I) + conj (oddCoeff n p k) * exp (-(↑k*↑t*I))` (for even `k`,
 `oddCoeff n p k = 0` by `simp [oddCoeff, Nat.not_odd_iff_even.2 hk]`, hence `g k = 0`).  Right
 side: `centeredOdd_eq_sum rfl hp t`.  Compare summands for `l < m + 1`:
-`oddCoeff (2m+1) p (2l+1) = p.coeff (m+1+l)` (`if_pos (odd_two_mul_add_one l)`,
-`(2m+1+(2l+1))/2 = m+1+l` by `omega`); `push_cast` turns `↑(2l+1)` into `2↑l+1`;
+`oddCoeff (2m+1) p (2l+1) = p.coeff (m+1+l)` (`rw [oddCoeff, ite_eq_left (odd_two_mul_add_one
+l)]`, then `congr 1; omega` for `(2m+1+(2l+1))/2 = m+1+l`; tested; `if_pos` is deprecated in
+this Lean, use `ite_eq_left`/`ite_eq_right`); `push_cast` turns `↑(2l+1)` into `2↑l+1`;
 `conj (p.coeff (m+1+l)) = p.coeff (m-l)` from `coeff_reflect_of_conjRecip_eq hpc` with
 `j = m+1+l` and `2m+1-(m+1+l) = m-l` (`omega`, using `l ≤ m`).
 
