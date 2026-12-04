@@ -90,6 +90,14 @@ theorem opNorm_le_of_norm_le {A B : Matrix ι ι ℂ} (h : ∀ i j, (‖B i j‖
 theorem norm_sq_add_conj_mul_sub_norm_sq (u v a : ℂ) :
     ‖u + conj a * v‖ ^ 2 - ‖v + a * u‖ ^ 2 = (1 - ‖a‖ ^ 2) * (‖u‖ ^ 2 - ‖v‖ ^ 2) := by sorry
 
+/-- `1 + ā w ≠ 0` for `|a| < 1`, `|w| ≤ 1`. -/
+theorem one_add_conj_mul_ne_zero {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
+    1 + conj a * w ≠ 0 := by sorry
+
+/-- `1 - ā w ≠ 0` for `|a| < 1`, `|w| ≤ 1`. -/
+theorem one_sub_conj_mul_ne_zero {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
+    1 - conj a * w ≠ 0 := by sorry
+
 /-- **Möbius lemma for matrices**: if `X` is a contraction, `|a| ≤ 1`, `1 + ā X` has a right
 inverse `W` and `Y (1 + ā X) = X + a`, then `Y` is a contraction. -/
 theorem opNorm_le_one_of_mul_eq {X Y W : Matrix ι ι ℂ} {a : ℂ} (ha : ‖a‖ ≤ 1)

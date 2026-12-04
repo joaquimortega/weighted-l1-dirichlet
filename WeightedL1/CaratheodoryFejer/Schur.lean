@@ -32,19 +32,13 @@ open scoped ComplexConjugate ComplexOrder
 
 namespace WL1
 
-/-! ### Möbius maps of the closed disc -/
+/-! ### Möbius maps of the closed disc
 
-/-- `1 + ā w ≠ 0` for `|a| < 1`, `|w| ≤ 1`. -/
-theorem one_add_conj_mul_ne_zero {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
-    1 + conj a * w ≠ 0 := by sorry
+(`one_add_conj_mul_ne_zero`, `one_sub_conj_mul_ne_zero` are in `WeightedL1.Toeplitz.OpNorm`.) -/
 
 /-- `|(w + a)/(1 + ā w)| ≤ 1` for `|a| < 1`, `|w| ≤ 1`. -/
 theorem norm_add_div_one_add_conj_mul_le_one {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
     ‖(w + a) / (1 + conj a * w)‖ ≤ 1 := by sorry
-
-/-- `1 - ā w ≠ 0` for `|a| < 1`, `|w| ≤ 1`. -/
-theorem one_sub_conj_mul_ne_zero {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
-    1 - conj a * w ≠ 0 := by sorry
 
 /-- `|(w - a)/(1 - ā w)| ≤ 1` for `|a| < 1`, `|w| ≤ 1`. -/
 theorem norm_sub_div_one_sub_conj_mul_le_one {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
