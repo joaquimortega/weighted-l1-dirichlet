@@ -182,7 +182,7 @@ Let `T := Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) A`, `E := EuclideanSpace
    `Complex.norm_real`, `norm_inv`, `inv_mul_cancel₀ (norm_ne_zero_iff.2 hw)`), and
    `T w = (‖w‖ : ℂ) • T u` (`map_smul`, `smul_smul`, `Complex.ofReal_inv`,
    `mul_inv_cancel₀`), so `‖T w‖ = ‖w‖ * ‖T u‖ ≤ ‖T v‖ * ‖w‖`.
-5. `‖T v‖ ≤ ‖T‖ * ‖v‖ = ‖T‖` (`le_opNorm`), so `‖T v‖ = ‖T‖ = opNorm A`.
+5. `‖T v‖ ≤ ‖T‖ * ‖v‖ = ‖T‖` (`ContinuousLinearMap.le_opNorm`), so `‖T v‖ = ‖T‖ = opNorm A`.
 6. `x := v.ofLp`.  `∑ ‖x i‖² = ‖v‖² = 1` (`EuclideanSpace.norm_sq_eq`); `T v = toLp (A *ᵥ x)`
    (`← WithLp.toLp_ofLp 2 v`, `Matrix.toEuclideanCLM_toLp`), hence
    `∑ ‖(A *ᵥ x) i‖² = ‖T v‖² = opNorm A ^ 2` (`norm_toLp_sq`).
@@ -854,3 +854,143 @@ theorem lemma7_6 {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
 ## 12. Implementation notes
 
 (to be filled by implementers)
+
+## 13. Appendix: tested assembly proofs
+
+The following proofs were compiled (no errors, no warnings besides `sorry`) in a scratch file
+importing the scaffold (`WeightedL1.Toeplitz`).  They only use the helpers of this module, so
+they can be pasted as the proofs of the corresponding declarations (replace `example` by the
+declaration; the statements are identical).  `↓reduceIte` with a `show (j : ℕ) ≤ i from _`
+simp argument replaces the deprecated `if_pos`/`if_neg`.
+
+```lean
+-- proof of `opNorm_toeplitz_mobius_le_one`
+example {d : ℕ} {P Q : PowerSeries ℂ} {a : ℂ} (ha : ‖a‖ < 1)
+    (hQ : opNorm (toeplitz d fun k => PowerSeries.coeff k Q) ≤ 1)
+    (hPQ : ∀ k ≤ d, PowerSeries.coeff k (P * (1 + PowerSeries.C (conj a) * Q)) =
+      PowerSeries.coeff k (Q + PowerSeries.C a)) :
+    opNorm (toeplitz d fun k => PowerSeries.coeff k P) ≤ 1 := by
+  set X := toeplitz d fun k => PowerSeries.coeff k Q
+  have hQ0 : ‖PowerSeries.constantCoeff Q‖ ≤ 1 := by
+    have := norm_le_opNorm_toeplitz (d := d) (fun k => PowerSeries.coeff k Q) (Nat.zero_le d)
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply] at this
+    exact this.trans hQ
+  have hS0 : PowerSeries.constantCoeff (1 + PowerSeries.C (conj a) * Q) ≠ 0 := by
+    simpa using one_add_conj_mul_ne_zero ha hQ0
+  have hTS : toeplitz d (fun k => PowerSeries.coeff k (1 + PowerSeries.C (conj a) * Q)) =
+      1 + conj a • X := by
+    rw [toeplitz_coeff_add, toeplitz_coeff_one, toeplitz_coeff_C_mul]
+  have hTQa : toeplitz d (fun k => PowerSeries.coeff k (Q + PowerSeries.C a)) = X + a • 1 := by
+    rw [toeplitz_coeff_add, toeplitz_coeff_C]
+  have hY : (toeplitz d fun k => PowerSeries.coeff k P) * (1 + conj a • X) = X + a • 1 := by
+    rw [← hTS, ← toeplitz_mul, toeplitz_congr hPQ, hTQa]
+  have hW : (1 + conj a • X) * toeplitz d (fun k => PowerSeries.coeff k
+      (1 + PowerSeries.C (conj a) * Q)⁻¹) = 1 := by
+    rw [← hTS, toeplitz_mul_inv d hS0]
+  exact opNorm_le_one_of_mul_eq ha.le hQ hW hY
+
+-- proof of `coeff_eq_of_coeff_mul_eq`
+example {n : ℕ} {P P' S : PowerSeries ℂ}
+    (hS : PowerSeries.constantCoeff S ≠ 0)
+    (h : ∀ k ≤ n, PowerSeries.coeff k (P * S) = PowerSeries.coeff k (P' * S)) :
+    ∀ k ≤ n, PowerSeries.coeff k P = PowerSeries.coeff k P' := by
+  have h1 := toeplitz_congr h
+  rw [toeplitz_mul, toeplitz_mul] at h1
+  have h2 : toeplitz n (fun k => PowerSeries.coeff k P) =
+      toeplitz n (fun k => PowerSeries.coeff k P') := by
+    calc _ = toeplitz n (fun k => PowerSeries.coeff k P) * toeplitz n (fun k => PowerSeries.coeff k S) *
+          toeplitz n (fun k => PowerSeries.coeff k S⁻¹) := by
+            rw [Matrix.mul_assoc, toeplitz_mul_inv n hS, Matrix.mul_one]
+      _ = _ := by rw [h1, Matrix.mul_assoc, toeplitz_mul_inv n hS, Matrix.mul_one]
+  exact toeplitz_eq_toeplitz_iff.1 h2
+
+-- proof of `lemmaB_3`
+example {d : ℕ} {A B : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
+    (hA : ∀ i j, j ≤ i → 0 < A i j) (hAu : ∀ i j, i < j → A i j = 0)
+    (hBu : ∀ i j, i < j → B i j = 0) (hBA : ∀ i j, j ≤ i → (‖B i j‖ : ℂ) ≤ A i j)
+    (hnorm : opNorm A = opNorm B) :
+    ∀ i j, j ≤ i → (‖B i j‖ : ℂ) = A i j := by
+  obtain ⟨x, hx1, hxB⟩ := exists_sum_norm_sq_eq_one_and_eq_opNorm B
+  have hdom : ∀ i j, (‖B i j‖ : ℂ) ≤ A i j := by
+    intro i j
+    by_cases h : j ≤ i
+    · exact hBA i j h
+    · rw [hBu i j (not_le.1 h), hAu i j (not_le.1 h)]; simp
+  obtain ⟨heq, hAy⟩ := norm_mulVec_eq_sum_of_opNorm_eq hdom hnorm hx1 hxB
+  have heig := conjTranspose_mulVec_mulVec_eq A hAy
+  have hyn : ∀ j, (0 : ℂ) ≤ (‖x j‖ : ℂ) := fun j => Complex.zero_le_real.2 (norm_nonneg _)
+  have hy0 : (fun j => (‖x j‖ : ℂ)) ≠ 0 := by
+    intro h0
+    have : ∑ i, ‖x i‖ ^ 2 = 0 := Finset.sum_eq_zero fun i _ => by
+      have := congrFun h0 i; simp at this; simp [this]
+    rw [hx1] at this; exact one_ne_zero this
+  have hpos : ∀ j, 0 < ‖x j‖ := by
+    intro j
+    have h := conjTranspose_mulVec_mulVec_pos hA hAu hyn hy0 j
+    rw [heig] at h
+    refine lt_of_le_of_ne (norm_nonneg _) fun h0 => ?_
+    simp [← h0] at h
+  intro i j hji
+  have hb : ∀ j, ‖B i j‖ ≤ (A i j).re := fun j => by
+    have := (Complex.le_def.1 (hdom i j)).1; simpa using this
+  have := norm_eq_of_norm_sum_mul_eq (b := fun j => B i j) (a := fun j => (A i j).re) hb hpos
+    (heq i) j
+  have him : (A i j).im = 0 := by have := (Complex.le_def.1 (hdom i j)).2; simpa using this.symm
+  apply Complex.ext <;> simp [this, him]
+
+-- proof of `norm_eq_of_opNorm_toeplitz_eq`
+example {d : ℕ} {a c : ℕ → ℂ} (ha : ∀ k ≤ d, 0 < a k)
+    (hca : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ a k) (h : opNorm (toeplitz d a) = opNorm (toeplitz d c)) :
+    ∀ k ≤ d, (‖c k‖ : ℂ) = a k := by
+  have hB := lemmaB_3 (A := toeplitz d a) (B := toeplitz d c)
+    (fun i j hji => by
+      simp only [toeplitz_apply, show (j : ℕ) ≤ i from hji, ↓reduceIte]
+      exact ha _ ((Nat.sub_le _ _).trans (Fin.is_le i)))
+    (fun i j h => toeplitz_apply_of_lt a h) (fun i j h => toeplitz_apply_of_lt c h)
+    (fun i j hji => by
+      simp only [toeplitz_apply, show (j : ℕ) ≤ i from hji, ↓reduceIte]
+      exact hca _ ((Nat.sub_le _ _).trans (Fin.is_le i))) h
+  intro k hk
+  have := hB ⟨k, by omega⟩ 0 (Fin.zero_le _)
+  simpa [toeplitz_apply] using this
+
+-- proof of `lemma7_6`
+example {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
+    opNorm (toeplitz (2 * m + 1) c) = opNorm (toeplitz m fun k => c (2 * k + 1)) :=
+  le_antisymm (opNorm_toeplitz_two_mul_add_one_le hc) (opNorm_toeplitz_odd_le m c)
+
+-- proof of `opNorm_toeplitz_succ_of_eq_zero`
+example {d : ℕ} {e : ℕ → ℂ} (he : e 0 = 0) :
+    opNorm (toeplitz (d + 1) e) = opNorm (toeplitz d fun k => e (k + 1)) := by
+  apply le_antisymm
+  · refine opNorm_toeplitz_le_of_tconv (opNorm_nonneg _) fun x => ?_
+    rw [Finset.sum_range_succ', tconv_zero_of_eq_zero he x]
+    simp only [tconv_succ_of_eq_zero he, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, add_zero]
+    refine (sum_norm_sq_tconv_le d (fun k => e (k + 1)) x).trans ?_
+    have hs : ∑ j ∈ Finset.range (d + 1), ‖x j‖ ^ 2 ≤ ∑ j ∈ Finset.range (d + 1 + 1), ‖x j‖ ^ 2 := by
+      rw [Finset.sum_range_succ (fun j => ‖x j‖ ^ 2) (d + 1)]
+      exact le_add_of_nonneg_right (sq_nonneg ‖x (d + 1)‖)
+    exact mul_le_mul_of_nonneg_left hs (sq_nonneg _)
+  · refine opNorm_toeplitz_le_of_tconv (opNorm_nonneg _) fun x => ?_
+    set x' : ℕ → ℂ := fun j => if j ≤ d then x j else 0
+    have h1 : ∑ i ∈ Finset.range (d + 1), ‖tconv (fun k => e (k + 1)) x i‖ ^ 2 =
+        ∑ i ∈ Finset.range (d + 1 + 1), ‖tconv e x' i‖ ^ 2 := by
+      rw [Finset.sum_range_succ' (fun i => ‖tconv e x' i‖ ^ 2), tconv_zero_of_eq_zero he]
+      simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [tconv_succ_of_eq_zero he]
+      congr 2
+      refine tconv_congr (fun _ _ => rfl) fun k hk => ?_
+      have := Finset.mem_range.1 hi
+      simp only [x', show k ≤ d by omega, ↓reduceIte]
+    have h2 : ∑ j ∈ Finset.range (d + 1 + 1), ‖x' j‖ ^ 2 =
+        ∑ j ∈ Finset.range (d + 1), ‖x j‖ ^ 2 := by
+      rw [Finset.sum_range_succ]
+      simp only [x', show ¬ d + 1 ≤ d by omega, ↓reduceIte, norm_zero, ne_eq,
+        OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      simp only [show j ≤ d by have := Finset.mem_range.1 hj; omega, ↓reduceIte]
+    rw [h1, ← h2]
+    exact sum_norm_sq_tconv_le (d + 1) e x'
+```

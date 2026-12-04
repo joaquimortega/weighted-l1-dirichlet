@@ -1,16 +1,15 @@
 # M07 — The Carathéodory–Fejér theorem (`WeightedL1/CaratheodoryFejer.lean`)
 
 **Paper.** §4.2, p. 5, TeX lines 292–365: Definition 4.1 (Schur class), Theorem 4.2
-(Carathéodory–Fejér, **cited without proof in the paper, proved here**), Proposition 4.3.  Also
-used by Lemma 7.3 (lines 1017–1035: the strict case `‖T_d(η)‖ < 1`).  Main results:
-`theorem4_2`, `proposition4_3`.
+(Carathéodory–Fejér, **cited without proof in the paper, proved here**), Proposition 4.3.  Main
+results: `theorem4_2`, `proposition4_3`.
 
 **Files.**
 
 | file | content |
 |---|---|
 | `WeightedL1/CaratheodoryFejer/Schur.lean` | Möbius maps of the disc, Schur class basics, `taylorCoeff` facts, maximum modulus, Schwarz step, `schurMobius`, `schurInv`, the jet bridge, `schurSeries` (§1–§5) |
-| `WeightedL1/CaratheodoryFejer.lean` | module file: forward and backward induction, `theorem4_2`, `proposition4_3`, `exists_bounded_of_opNorm_toeplitz_lt_one` (§6–§8) |
+| `WeightedL1/CaratheodoryFejer.lean` | module file: forward and backward induction, `theorem4_2`, `proposition4_3` (§6–§8) |
 
 **Depends on.**
 * M00 (`Defs`): `SchurClass`, `taylorCoeff`, `toeplitz`, `opNorm`.
@@ -19,12 +18,14 @@ used by Lemma 7.3 (lines 1017–1035: the strict case `‖T_d(η)‖ < 1`).  Mai
   `eq_zero_of_opNorm_toeplitz_le_one`, `opNorm_toeplitz_of_eq_zero`,
   `opNorm_toeplitz_succ_of_eq_zero`, `opNorm_toeplitz_mobius_le_one`, `coeff_eq_of_coeff_mul_eq`,
   `opNorm_toeplitz_le_of_norm_le`, `opNorm_toeplitz_smul`.
-* M04 (`Jets`, owner C, written in parallel): `HasJet` and — **only in the two bridge lemmas
-  `SchurClass.hasJet` and `coeff_relation_of_eventuallyEq` (§4)** — `AnalyticAt.hasJet_taylorCoeff`,
-  `HasJet.congr_coeff`, `HasJet.congr_eventuallyEq`, `HasJet.unique`, `hasJet_const`,
-  `HasJet.add`, `HasJet.const_mul`, `HasJet.mul` (power-series form), `HasJet.mul_X`.  The exact
-  forms assumed are listed in §11 (Requests).  `HasJet.inv` and `hasJet_iff_taylorCoeff` are
-  **not** needed.
+* M04 (`Jets`, owner C, written in parallel; forms checked against `wt/bp-C` commit `24d5d91`,
+  quoted in §11): `HasJet`; `taylorCoeff_zero` (`taylorCoeff F 0 = F 0`), `taylorCoeff_congr`
+  (`F =ᶠ[𝓝 0] G → taylorCoeff F k = taylorCoeff G k`), `mk_coeff`
+  (`PowerSeries.mk (fun k => coeff k φ) = φ`, simp); and **only in the two bridge lemmas
+  `SchurClass.hasJet` and `coeff_relation_of_eventuallyEq` (§4)**:
+  `AnalyticAt.hasJet_taylorCoeff`, `HasJet.congr_coeff`, `HasJet.congr_eventuallyEq`,
+  `HasJet.unique`, `hasJet_const`, `HasJet.add`, `HasJet.const_mul`, `HasJet.mul`,
+  `HasJet.mul_X`.  `HasJet.inv` and `hasJet_iff_taylorCoeff` are **not** needed.
 
 **Provides.**
 * **`theorem4_2`**, **`proposition4_3`** (pinned).
@@ -32,11 +33,8 @@ used by Lemma 7.3 (lines 1017–1035: the strict case `‖T_d(η)‖ < 1`).  Mai
   `SchurClass.analyticAt`, `SchurClass.norm_apply_zero_le_one`, `taylorCoeff_const_mul` (scaling
   helpers, README §5).
 * `SchurClass.opNorm_toeplitz_taylorCoeff_le_one` (forward direction for `taylorCoeff F` itself),
-  `exists_schurClass_of_opNorm_toeplitz_le_one` (backward direction),
-  `exists_bounded_of_opNorm_toeplitz_lt_one` (for M12, Lemma 7.3: `‖T_d(c)‖ < 1` ⇒ some `B`
-  analytic on `𝔻` with `|B| ≤ ρ < 1` and Taylor coefficients `c_0, …, c_d`).
-* `taylorCoeff_zero_eq_apply`, `taylorCoeff_const_fun`, `taylorCoeff_congr_of_eventuallyEq`
-  (elementary; see Requests about possible overlap with M04).
+  `exists_schurClass_of_opNorm_toeplitz_le_one` (backward direction).
+* `taylorCoeff_const_fun` (Taylor coefficients of a constant; not in M04).
 
 ## 0. Overview: the Schur algorithm
 
@@ -105,16 +103,13 @@ s ∈ 𝓝 z → AnalyticAt ℂ f z`).
 `norm_mul`, then `‖r‖ * ‖F z‖ ≤ 1 * 1 = 1` (`mul_le_mul hr (hF.2 z hz) (norm_nonneg _)
 zero_le_one`, `one_mul`).  `mul_const`: same with `hF.1.mul_const r`.
 
-### 2.4 `taylorCoeff_zero_eq_apply`
-`simp [taylorCoeff]` (`iteratedDeriv_zero`, `Nat.factorial_zero`, `Nat.cast_one`, `div_one`).
+### 2.4 (removed: use M04 `taylorCoeff_zero : taylorCoeff F 0 = F 0`)
 
 ### 2.5 `taylorCoeff_const_fun`
 `unfold taylorCoeff; rw [iteratedDeriv_const]` (`iteratedDeriv n (fun _ => c) x = if n = 0 then c
 else 0`); `split_ifs with h`; `subst h; simp`; `simp`.
 
-### 2.6 `taylorCoeff_congr_of_eventuallyEq`
-`unfold taylorCoeff; rw [h.iteratedDeriv_eq]` (`Filter.EventuallyEq.iteratedDeriv_eq (n) : f =ᶠ[𝓝
-x] g → iteratedDeriv n f x = iteratedDeriv n g x`).
+### 2.6 (removed: use M04 `taylorCoeff_congr (h : F =ᶠ[𝓝 0] G) (k)`)
 
 ### 2.7 `taylorCoeff_const_mul`
 Tested: `unfold taylorCoeff; rw [iteratedDeriv_const_mul_field, mul_div_assoc]`
@@ -144,6 +139,9 @@ unfold taylorCoeff
 rw [he.iteratedDeriv_eq, iteratedDeriv_const]
 simp [show k ≠ 0 by omega]          -- avoid the deprecated `if_neg`
 ```
+(`Filter.EventuallyEq.iteratedDeriv_eq (n) : f =ᶠ[𝓝 x] g → iteratedDeriv n f x = iteratedDeriv n
+g x`; equivalently `rw [taylorCoeff_congr he, taylorCoeff_const_fun]` with M04's
+`taylorCoeff_congr`.)
 
 ### 3.3 `schurMobius_apply_zero`
 `simp [schurMobius]` (`sub_self`, `zero_div`).
@@ -193,20 +191,22 @@ s)`.)
 ## 4. `Schur.lean`: the bridge to jets (the only uses of M04)
 
 ### 4.1 `SchurClass.hasJet`
-`hF.analyticAt.hasJet_taylorCoeff d` (M04 `AnalyticAt.hasJet_taylorCoeff`; assumed form in §11).
+`AnalyticAt.hasJet_taylorCoeff hF.analyticAt d` (M04; **not** with dot notation: the lemma is
+`WL1.AnalyticAt.hasJet_taylorCoeff`, which dot notation on `AnalyticAt` does not reach).
 
 ### 4.2 `coeff_relation_of_eventuallyEq`
 Notation: `P := PowerSeries.mk f`, `Ĝ := PowerSeries.X * PowerSeries.mk g`.
 1. `h1 : HasJet (fun z => z * G z) (d + 1) (fun k => coeff k Ĝ)` — `HasJet.mul_X hG`.
 2. `h2 : HasJet (fun z => 1 + conj a * (z * G z)) (d + 1) (fun k => coeff k (1 + C (conj a) * Ĝ))`
-   — `hasJet_const 1`, `h1.const_mul (conj a)`, `HasJet.add`; then `HasJet.congr_coeff` to
-   reach this coefficient form (`map_add`, `PowerSeries.coeff_one`, `PowerSeries.coeff_C_mul`).
+   — `(hasJet_const 1 (d + 1)).add (h1.const_mul (conj a))` (jet
+   `fun k => (if k = 0 then 1 else 0) + conj a * coeff k Ĝ`); then `HasJet.congr_coeff` to reach
+   this coefficient form (`map_add`, `PowerSeries.coeff_one`, `PowerSeries.coeff_C_mul`).
 3. `h3 : HasJet (fun z => F z * (1 + conj a * (z * G z))) (d + 1)
-   (fun k => coeff k (P * (1 + C (conj a) * Ĝ)))` — `HasJet.mul hF h2`; adjust the coefficient
-   form with `HasJet.congr_coeff` (`PowerSeries.mk (fun k => coeff k S) = S` by
-   `PowerSeries.ext fun k => PowerSeries.coeff_mk _ _`).
+   (fun k => coeff k (P * (1 + C (conj a) * Ĝ)))` — `hF.mul h2` has jet
+   `fun k => coeff k (mk f * mk (fun k => coeff k S))`; `mk_coeff` (M04, simp) rewrites
+   `mk (fun k => coeff k S)` to `S` (via `HasJet.congr_coeff` or `simp only [mk_coeff] at h3`).
 4. `h4 : HasJet (fun z => z * G z + a) (d + 1) (fun k => coeff k (Ĝ + C a))` — `h1.add
-   (hasJet_const a)`, `HasJet.congr_coeff` (`map_add`, `PowerSeries.coeff_C`).
+   (hasJet_const a (d + 1))`, then `HasJet.congr_coeff` (`map_add`, `PowerSeries.coeff_C`).
 5. `h3' : HasJet (fun z => z * G z + a) (d + 1) (…)` — `h3.congr_eventuallyEq h`.
 6. `HasJet.unique h3' h4 k hk`.
 
@@ -244,7 +244,7 @@ rw [constantCoeff_schurSeries, map_zero, add_zero]
 
 ### 6.1 `SchurClass.opNorm_toeplitz_taylorCoeff_of_norm_eq_one`
 `rw [opNorm_toeplitz_of_eq_zero (fun k hk1 _ => hF.taylorCoeff_eq_zero_of_norm_eq_one h hk1),
-taylorCoeff_zero_eq_apply, h]`.
+taylorCoeff_zero, h]` (`taylorCoeff_zero` from M04).
 
 ### 6.2 `cf_forward_step`
 `a := F 0`, `G₁ := dslope (schurMobius a F) 0`, `g := taylorCoeff G₁`,
@@ -265,8 +265,9 @@ taylorCoeff_zero_eq_apply, h]`.
 ### 6.3 `SchurClass.opNorm_toeplitz_taylorCoeff_le_one`
 `induction d generalizing F with`
 * `zero`: `rw [opNorm_toeplitz_of_eq_zero (fun k h1 h2 => absurd h2 (by omega)),
-  taylorCoeff_zero_eq_apply]; exact hF.norm_apply_zero_le_one`.
-* `succ d ih`: `rcases hF.norm_apply_zero_le_one.lt_or_eq with h | h`;
+  taylorCoeff_zero]; exact hF.norm_apply_zero_le_one`.
+* `succ d ih` (`ih : ∀ {F}, SchurClass F → …`, the binder stays implicit — tested):
+  `rcases hF.norm_apply_zero_le_one.lt_or_eq with h | h`;
   `exact cf_forward_step (fun G hG => ih hG) hF h`;
   `exact (hF.opNorm_toeplitz_taylorCoeff_of_norm_eq_one h _).le`.
 
@@ -315,7 +316,7 @@ fun k hk => ?_⟩`; `rw [taylorCoeff_const_fun]`; `split_ifs with hk0`; `subst h
   `exact cf_backward_step (fun c' hc' => ih hc') hlt h`;
   `exact exists_schurClass_const h (fun k h1 h2 => eq_zero_of_opNorm_toeplitz_le_one h heq h1 h2)`.
 
-## 8. `CaratheodoryFejer.lean`: Theorem 4.2, Proposition 4.3, strict contractions
+## 8. `CaratheodoryFejer.lean`: Theorem 4.2 and Proposition 4.3
 
 ### 8.1 `theorem4_2`
 `constructor`.  (⇒) `rintro ⟨F, hF, hFc⟩; rw [← opNorm_toeplitz_congr hFc];
@@ -325,18 +326,6 @@ exact hF.opNorm_toeplitz_taylorCoeff_le_one d` (`opNorm_toeplitz_congr hFc : opN
 ### 8.2 `proposition4_3` (paper lines 341–365)
 `exists_schurClass_of_opNorm_toeplitz_le_one d ((opNorm_toeplitz_le_of_norm_le hc).trans
 (hG.opNorm_toeplitz_taylorCoeff_le_one d))`.
-
-### 8.3 `exists_bounded_of_opNorm_toeplitz_lt_one` (for Lemma 7.3, lines 1021–1035)
-`N := opNorm (toeplitz d c)`, `ρ := (1 + N) / 2`; `0 ≤ N` (`opNorm_nonneg`), so `0 < ρ`, `ρ < 1`,
-`N < ρ` (`linarith`).
-1. `c' k := ((ρ : ℂ))⁻¹ * c k`; `opNorm (toeplitz d c') = ‖(ρ : ℂ)⁻¹‖ * N = N / ρ ≤ 1`
-   (`opNorm_toeplitz_smul`, `norm_inv`, `Complex.norm_real`, `Real.norm_of_nonneg`,
-   `div_le_one`).
-2. `obtain ⟨F, hF, hFc⟩ := (theorem4_2 d c').2 this`.
-3. `refine ⟨ρ, hρ1, fun z => (ρ : ℂ) * F z, hF.1.const_mul _, fun z hz => ?_, fun k hk => ?_⟩`.
-   Bound: `‖(ρ : ℂ) * F z‖ = ρ ‖F z‖ ≤ ρ` (`norm_mul`, `Complex.norm_real`,
-   `Real.norm_of_nonneg`, `mul_le_of_le_one_right hρ0.le (hF.2 z hz)`).  Coefficients:
-   `taylorCoeff_const_mul`, `hFc k hk`, `mul_inv_cancel_left₀ (Complex.ofReal_ne_zero.2 hρ0.ne')`.
 
 ## 9. Lean statements
 
@@ -370,16 +359,9 @@ theorem SchurClass.const_mul {F : ℂ → ℂ} (hF : SchurClass F) {r : ℂ} (hr
 theorem SchurClass.mul_const {F : ℂ → ℂ} (hF : SchurClass F) {r : ℂ} (hr : ‖r‖ ≤ 1) :
     SchurClass fun z => F z * r := by sorry
 
-/-- `taylorCoeff F 0 = F 0`. -/
-theorem taylorCoeff_zero_eq_apply (F : ℂ → ℂ) : taylorCoeff F 0 = F 0 := by sorry
-
 /-- Taylor coefficients of a constant function. -/
 theorem taylorCoeff_const_fun (a : ℂ) (k : ℕ) :
     taylorCoeff (fun _ => a) k = if k = 0 then a else 0 := by sorry
-
-/-- Taylor coefficients only depend on the germ at `0`. -/
-theorem taylorCoeff_congr_of_eventuallyEq {F G : ℂ → ℂ} (h : F =ᶠ[𝓝 0] G) (k : ℕ) :
-    taylorCoeff F k = taylorCoeff G k := by sorry
 
 /-- Taylor coefficients of a scalar multiple (no regularity needed). -/
 theorem taylorCoeff_const_mul (r : ℂ) (F : ℂ → ℂ) (k : ℕ) :
@@ -532,14 +514,6 @@ theorem theorem4_2 (d : ℕ) (c : ℕ → ℂ) :
 theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
     (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
     ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k := by sorry
-
-/-- If `‖T_d(c)‖ < 1`, the coefficients `c_0, …, c_d` are realized by an analytic function on
-`𝔻` bounded by some `ρ < 1` (take `ρ = (1 + ‖T_d(c)‖)/2` and `B = ρ F` with `F ∈ 𝒮` realizing
-`c/ρ`; lines 1021–1035). -/
-theorem exists_bounded_of_opNorm_toeplitz_lt_one {d : ℕ} {c : ℕ → ℂ}
-    (h : opNorm (toeplitz d c) < 1) :
-    ∃ ρ : ℝ, ρ < 1 ∧ ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball 0 1) ∧
-      (∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ ≤ ρ) ∧ ∀ k ≤ d, taylorCoeff B k = c k := by sorry
 ```
 
 ## 10. NOTEBOOK candidates
@@ -551,55 +525,211 @@ theorem exists_bounded_of_opNorm_toeplitz_lt_one {d : ℕ} {c : ℕ → ℂ}
   (1−|a|²)(‖u‖² − ‖Xu‖²)`, the shift lemma, Schwarz's lemma and maximum modulus.
 - **CF-2 (D)**, Definition 4.1, line 297: `𝒮` consists of functions `𝔻 → ℂ`; in the
   formalization `SchurClass F` constrains `F : ℂ → ℂ` only on `ball 0 1` (Defs).  Taylor
-  coefficients only depend on the germ at `0` (`taylorCoeff_congr_of_eventuallyEq`).
+  coefficients only depend on the germ at `0` (M04 `taylorCoeff_congr`).
 - **CF-3 (S)**, Proposition 4.3, line 331: "`φ_j ≥ 0`" follows from `|c_j| ≤ φ_j` (C-7); the
   pinned statement has the single hypothesis `(‖c k‖ : ℂ) ≤ taylorCoeff G k`.
-- **CF-4 (G, minor)**, Lemma 7.3, lines 1021–1031: choosing `ρ` with `‖T_d(η)‖ < ρ < 1` and
-  applying Theorem 4.2 to `η/ρ` is fine; the formalization packages it as
-  `exists_bounded_of_opNorm_toeplitz_lt_one` (`ρ = (1 + ‖T_d(η)‖)/2`).
+- **CF-4 (S, minor)**, Lemma 7.3, lines 1021–1031: choosing `ρ` with `‖T_d(η)‖ < ρ < 1` and
+  applying Theorem 4.2 to `η/ρ` is fine (homogeneity `opNorm_toeplitz_smul`, scaling
+  `SchurClass.const_mul`, `taylorCoeff_const_mul`); M12 packages it as `exists_bounded_of_opNorm_le`.
 - **CF-5 (S)**, Schwarz's lemma: in this Mathlib (`Complex.norm_dslope_le_div_of_mapsTo_ball`)
   the target is a closed ball, so the Schur step only needs `|F| ≤ 1`; the strict maximum
   modulus `|F| < 1` (for `|F(0)| < 1`) is not needed.
 
 ## 11. Requests
 
-- **To M04 (owner C)**: M07 uses exactly the following (in `SchurClass.hasJet` and
-  `coeff_relation_of_eventuallyEq` only).  Forms assumed (please provide these, or tell us the
-  actual forms so that the M07 doc can be adjusted):
-  * `AnalyticAt.hasJet_taylorCoeff {F} (h : AnalyticAt ℂ F 0) (d : ℕ) : HasJet F d (taylorCoeff F)`;
-  * `HasJet.congr_coeff (h : HasJet F d a) (hab : ∀ k ≤ d, a k = b k) : HasJet F d b`;
-  * `HasJet.congr_eventuallyEq (h : HasJet F d a) (hFG : F =ᶠ[𝓝 0] G) : HasJet G d a`;
-  * `HasJet.unique (h₁ : HasJet F d a) (h₂ : HasJet F d b) : ∀ k ≤ d, a k = b k`;
-  * `hasJet_const (a : ℂ) (d : ℕ) : HasJet (fun _ => a) d (fun k => if k = 0 then a else 0)`
-    (or the `PowerSeries.C` form);
+- **M04 (owner C) — forms used, checked against `wt/bp-C` commit `24d5d91`** (please keep them):
+  * `AnalyticAt.hasJet_taylorCoeff {F} (hF : AnalyticAt ℂ F 0) (d : ℕ) : HasJet F d (taylorCoeff F)`
+    (called as `AnalyticAt.hasJet_taylorCoeff hF d`);
+  * `HasJet.congr_coeff (h : HasJet F d c) (hc : ∀ k ≤ d, c k = c' k) : HasJet F d c'`;
+  * `HasJet.congr_eventuallyEq (h : HasJet F d c) (hFG : F =ᶠ[𝓝 0] G) : HasJet G d c`;
+  * `HasJet.unique (h₁ : HasJet F d c) (h₂ : HasJet F d c') : ∀ k ≤ d, c k = c' k`;
+  * `hasJet_const (a : ℂ) (d : ℕ) : HasJet (fun _ => a) d (fun k => if k = 0 then a else 0)`;
   * `HasJet.add (hF : HasJet F d a) (hG : HasJet G d b) : HasJet (fun z => F z + G z) d
     (fun k => a k + b k)`;
-  * `HasJet.const_mul (r : ℂ) (hF : HasJet F d a) : HasJet (fun z => r * F z) d (fun k => r * a k)`;
+  * `HasJet.const_mul (h : HasJet F d c) (a : ℂ) : HasJet (fun z => a * F z) d (fun k => a * c k)`;
   * `HasJet.mul (hF : HasJet F d a) (hG : HasJet G d b) : HasJet (fun z => F z * G z) d
     (fun k => PowerSeries.coeff k (PowerSeries.mk a * PowerSeries.mk b))`;
-  * `HasJet.mul_X (hG : HasJet G d b) : HasJet (fun z => z * G z) (d + 1)
-    (fun k => PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk b))` (or
-    `fun k => if k = 0 then 0 else b (k - 1)`).
+  * `HasJet.mul_X (h : HasJet G d g) : HasJet (fun z => z * G z) (d + 1)
+    (fun k => PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk g))` — **load-bearing**: it raises
+    the order from `d` to `d + 1` (used in both Schur steps);
+  * `taylorCoeff_zero (F) : taylorCoeff F 0 = F 0`, `taylorCoeff_congr (h : F =ᶠ[𝓝 0] G) (k)`,
+    `mk_coeff (φ) : PowerSeries.mk (fun k => PowerSeries.coeff k φ) = φ`.
   `HasJet.inv` and `hasJet_iff_taylorCoeff` are not needed by M07.
-- **Name coordination with M04**: M07 declares `taylorCoeff_zero_eq_apply`,
-  `taylorCoeff_const_fun`, `taylorCoeff_congr_of_eventuallyEq`, `taylorCoeff_const_mul` (all with
-  Mathlib-only proofs).  If M04 declares a lemma with one of these names, one copy must go (the
-  coordinator decides); the statements here are the natural ones.
-- **To M12 (owner D)**: Lemma 7.3 can use `exists_bounded_of_opNorm_toeplitz_lt_one` directly
-  (gives `ρ < 1` and `B` with `|B| ≤ ρ` on `𝔻` and Taylor coefficients `η_0, …, η_d`), and the
-  forward direction `SchurClass.opNorm_toeplitz_taylorCoeff_le_one` /
-  `(theorem4_2 d η).1` for `‖T_d(η)‖ ≤ 1`.
-- **To M13 (owner F)**: Lemmas 7.5/7.7 can use `norm_eq_of_opNorm_toeplitz_eq` (M03, Lemma B.3
-  for Toeplitz matrices) and `opNorm_toeplitz_le_of_norm_le` (M03).
-- **Tau Ceti** (coordinator message): not needed for M07.  The scalar Möbius facts
-  (`TauCeti.Analysis.Complex.Conformal.Moebius.mapsTo_ball_unitDiscMoebiusFormula_of_norm_lt_one`,
+- **Name coordination**: M07 declares `taylorCoeff_const_fun` and `taylorCoeff_const_mul`
+  (`taylorCoeff (fun z => r * F z) k = r * taylorCoeff F k`, Mathlib-only proofs), which M04 does
+  not have.  (Earlier drafts of M07 also had copies of M04's `taylorCoeff_zero`,
+  `taylorCoeff_congr`; they were removed.)
+- **To M12 (owner D)**: `exists_bounded_of_opNorm_le` (in `Rigidity.lean`) is a corollary of M07:
+  with `F ∈ 𝒮` realizing `fun k => (ρ : ℂ)⁻¹ * c k` (`theorem4_2`, after
+  `opNorm_toeplitz_smul d (ρ : ℂ)⁻¹ c = ρ⁻¹ * opNorm (toeplitz d c) ≤ 1`), take
+  `B = fun z => (ρ : ℂ) * F z`; `hF.1.const_mul`, `‖B z‖ = ρ ‖F z‖ ≤ ρ`, and
+  `taylorCoeff_const_mul` + `mul_inv_cancel_left₀`.  (It could equally live in M07; coordinator's
+  choice.)  The forward direction for the Taylor coefficients of a Schur function is
+  `SchurClass.opNorm_toeplitz_taylorCoeff_le_one` (or `(theorem4_2 d η).1`).
+- **To M13 (owner F)**: `norm_eq_of_opNorm_toeplitz` (in `Equality/Common.lean`) follows from M03:
+  `opNorm_toeplitz_le_of_norm_le hle` gives `1 = ‖T(η)‖ ≤ ‖T(α)‖ ≤ 1`, then
+  `norm_eq_of_opNorm_toeplitz_eq hpos hle (h : opNorm (toeplitz d α) = opNorm (toeplitz d η))`
+  (Lemma B.3 for Toeplitz matrices).  The odd version: `lemma7_6` for `α` and `η` reduces to
+  `toeplitz m (fun k => _ (2 * k + 1))`, then the same.
+- **Tau Ceti** (coordinator message): examined, nothing vendored, not needed for M07.  The
+  scalar Möbius facts (`TauCeti/Analysis/Complex/Conformal/Moebius.lean`:
+  `mapsTo_ball_unitDiscMoebiusFormula_of_norm_lt_one`,
   `differentiableOn_unitDiscMoebiusFormula_of_norm_lt_one`) and the Schwarz–Pick conjugate
-  (`TauCeti.Analysis.Complex.Conformal.SchwarzPick.Basic.schwarzPickConjugate`) are a few lines
-  from M03's identity `norm_sq_add_conj_mul_sub_norm_sq`; they are stated for the open ball,
-  whereas we need the closed-ball version (`|F| ≤ 1`).  Maximum modulus and Schwarz come from
-  Mathlib (`Complex.eqOn_of_isPreconnected_of_isMaxOn_norm`,
+  (`TauCeti/Analysis/Complex/Conformal/SchwarzPick/Basic.lean`: `schwarzPickConjugate`) are a
+  few lines from M03's identity `norm_sq_add_conj_mul_sub_norm_sq` and are stated for the open
+  ball, whereas we need the closed-ball version (`|F| ≤ 1`).  Maximum modulus and Schwarz come
+  from Mathlib (`Complex.eqOn_of_isPreconnected_of_isMaxOn_norm`,
   `Complex.norm_dslope_le_div_of_mapsTo_ball`).
 
 ## 12. Implementation notes
 
 (to be filled by implementers)
+
+## 13. Appendix: tested assembly proofs
+
+The following proofs were compiled (no errors, no warnings besides `sorry`) in a scratch file
+importing the scaffold (`WeightedL1.CaratheodoryFejer`), with the M04 lemmas stubbed by their
+exact statements from `wt/bp-C` commit `24d5d91` (§11).  They only use the helpers of this
+module and of M03/M04, so they can be pasted as the proofs of the corresponding declarations
+(replace `example` by the declaration; the statements are identical).
+
+```lean
+-- proof of `SchurClass.hasJet`
+example {F : ℂ → ℂ} (hF : SchurClass F) (d : ℕ) : HasJet F d (taylorCoeff F) :=
+  AnalyticAt.hasJet_taylorCoeff hF.analyticAt d
+
+-- proof of `coeff_relation_of_eventuallyEq`
+example {F G : ℂ → ℂ} {a : ℂ} {d : ℕ} {f g : ℕ → ℂ}
+    (hF : HasJet F (d + 1) f) (hG : HasJet G d g)
+    (h : ∀ᶠ z in 𝓝 0, F z * (1 + conj a * (z * G z)) = z * G z + a) :
+    ∀ k ≤ d + 1,
+      PowerSeries.coeff k (PowerSeries.mk f *
+          (1 + PowerSeries.C (conj a) * (PowerSeries.X * PowerSeries.mk g))) =
+        PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk g + PowerSeries.C a) := by
+  have h1 := hG.mul_X
+  have h2 : HasJet (fun z => 1 + conj a * (z * G z)) (d + 1) (fun k => PowerSeries.coeff k
+      (1 + PowerSeries.C (conj a) * (PowerSeries.X * PowerSeries.mk g))) :=
+    ((hasJet_const 1 (d + 1)).add (h1.const_mul (conj a))).congr_coeff fun k _ => by
+      simp [PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
+  have h3 := hF.mul h2
+  simp only [mk_coeff] at h3
+  have h4 : HasJet (fun z => z * G z + a) (d + 1)
+      (fun k => PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk g + PowerSeries.C a)) :=
+    (h1.add (hasJet_const a (d + 1))).congr_coeff fun k _ => by simp [PowerSeries.coeff_C]
+  exact HasJet.unique (h3.congr_eventuallyEq h) h4
+
+-- proof of `SchurClass.opNorm_toeplitz_taylorCoeff_of_norm_eq_one`
+example {F : ℂ → ℂ} (hF : SchurClass F) (h : ‖F 0‖ = 1) (d : ℕ) :
+    opNorm (toeplitz d (taylorCoeff F)) = 1 := by
+  rw [opNorm_toeplitz_of_eq_zero (fun k hk1 _ => hF.taylorCoeff_eq_zero_of_norm_eq_one h hk1),
+    taylorCoeff_zero, h]
+
+-- proof of `cf_forward_step`
+example {d : ℕ}
+    (ih : ∀ G : ℂ → ℂ, SchurClass G → opNorm (toeplitz d (taylorCoeff G)) ≤ 1)
+    {F : ℂ → ℂ} (hF : SchurClass F) (hF0 : ‖F 0‖ < 1) :
+    opNorm (toeplitz (d + 1) (taylorCoeff F)) ≤ 1 := by
+  set G₁ := dslope (schurMobius (F 0) F) 0
+  have hG₁ := schurClass_dslope_schurMobius hF hF0
+  have hQ : opNorm (toeplitz (d + 1) fun k =>
+      PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk (taylorCoeff G₁))) ≤ 1 := by
+    rw [opNorm_toeplitz_succ_of_eq_zero (e := fun k =>
+      PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk (taylorCoeff G₁)))
+      (PowerSeries.coeff_zero_X_mul _)]
+    simpa only [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk] using ih G₁ hG₁
+  have hev : ∀ᶠ z in 𝓝 0, F z * (1 + conj (F 0) * (z * G₁ z)) = z * G₁ z + F 0 :=
+    Filter.eventually_of_mem (ball_mem_nhds 0 one_pos) fun z hz => hF.mul_one_add_eq hF0 hz
+  have hPQ := coeff_relation_of_eventuallyEq (hF.hasJet (d + 1)) (hG₁.hasJet d) hev
+  have := opNorm_toeplitz_mobius_le_one (P := PowerSeries.mk (taylorCoeff F)) hF0 hQ hPQ
+  simpa only [PowerSeries.coeff_mk] using this
+
+-- proof of `SchurClass.opNorm_toeplitz_taylorCoeff_le_one`
+example {F : ℂ → ℂ} (hF : SchurClass F) (d : ℕ) : opNorm (toeplitz d (taylorCoeff F)) ≤ 1 := by
+  induction d generalizing F with
+  | zero =>
+    rw [opNorm_toeplitz_of_eq_zero (fun k h1 h2 => absurd h2 (by omega)), taylorCoeff_zero]
+    exact hF.norm_apply_zero_le_one
+  | succ d ih =>
+    rcases hF.norm_apply_zero_le_one.lt_or_eq with h | h
+    · exact cf_forward_step (fun G hG => ih hG) hF h
+    · exact (hF.opNorm_toeplitz_taylorCoeff_of_norm_eq_one h _).le
+
+-- proof of `exists_schurClass_const`
+example {d : ℕ} {c : ℕ → ℂ} (h : opNorm (toeplitz d c) ≤ 1)
+    (hc : ∀ k, 1 ≤ k → k ≤ d → c k = 0) :
+    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := by
+  refine ⟨fun _ => c 0, SchurClass.const ((norm_le_opNorm_toeplitz c (Nat.zero_le d)).trans h),
+    fun k hk => ?_⟩
+  rw [taylorCoeff_const_fun]
+  split_ifs with hk0
+  · subst hk0; rfl
+  · exact (hc k (Nat.one_le_iff_ne_zero.2 hk0) hk).symm
+
+-- proof of `opNorm_toeplitz_schurSeries_le_one`
+example {d : ℕ} {c : ℕ → ℂ} (hc0 : ‖c 0‖ < 1)
+    (h : opNorm (toeplitz (d + 1) c) ≤ 1) :
+    opNorm (toeplitz d fun k => PowerSeries.coeff (k + 1) (schurSeries c)) ≤ 1 := by
+  have hE := opNorm_toeplitz_mobius_le_one (d := d + 1) (P := schurSeries c)
+    (Q := PowerSeries.mk c) (a := -c 0) (by rwa [norm_neg])
+    (by simpa only [PowerSeries.coeff_mk] using h) (fun k _ => by rw [schurSeries_mul hc0])
+  have he : (fun k => PowerSeries.coeff k (schurSeries c)) 0 = 0 := by
+    simp [PowerSeries.coeff_zero_eq_constantCoeff_apply, constantCoeff_schurSeries]
+  rw [opNorm_toeplitz_succ_of_eq_zero he] at hE
+  exact hE
+
+-- proof of `taylorCoeff_schurInv`
+example {d : ℕ} {c : ℕ → ℂ} (hc0 : ‖c 0‖ < 1) {G : ℂ → ℂ}
+    (hG : SchurClass G)
+    (hGc : ∀ k ≤ d, taylorCoeff G k = PowerSeries.coeff (k + 1) (schurSeries c)) :
+    ∀ k ≤ d + 1, taylorCoeff (schurInv (c 0) G) k = c k := by
+  intro k hk
+  have hF := schurClass_schurInv hG hc0
+  have hev : ∀ᶠ z in 𝓝 0, schurInv (c 0) G z * (1 + conj (c 0) * (z * G z)) = z * G z + c 0 :=
+    Filter.eventually_of_mem (ball_mem_nhds 0 one_pos) fun z hz => schurInv_mul_one_add_eq hG hc0 hz
+  have hGj := (hG.hasJet d).congr_coeff hGc
+  have hrel := coeff_relation_of_eventuallyEq (hF.hasJet (d + 1)) hGj hev
+  rw [X_mul_mk_coeff_succ_schurSeries] at hrel
+  have hS : PowerSeries.constantCoeff (1 + PowerSeries.C (conj (c 0)) * schurSeries c) ≠ 0 := by
+    simp [constantCoeff_schurSeries]
+  have := coeff_eq_of_coeff_mul_eq (P := PowerSeries.mk (taylorCoeff (schurInv (c 0) G)))
+    (P' := PowerSeries.mk c) hS (fun k hk => by rw [hrel k hk, mk_mul_schurSeries hc0]) k hk
+  simpa only [PowerSeries.coeff_mk] using this
+
+-- proof of `cf_backward_step`
+example {d : ℕ}
+    (ih : ∀ c' : ℕ → ℂ, opNorm (toeplitz d c') ≤ 1 →
+      ∃ G : ℂ → ℂ, SchurClass G ∧ ∀ k ≤ d, taylorCoeff G k = c' k)
+    {c : ℕ → ℂ} (hc0 : ‖c 0‖ < 1) (h : opNorm (toeplitz (d + 1) c) ≤ 1) :
+    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d + 1, taylorCoeff F k = c k := by
+  obtain ⟨G, hG, hGc⟩ := ih _ (opNorm_toeplitz_schurSeries_le_one hc0 h)
+  exact ⟨schurInv (c 0) G, schurClass_schurInv hG hc0, taylorCoeff_schurInv hc0 hG hGc⟩
+
+-- proof of `exists_schurClass_of_opNorm_toeplitz_le_one`
+example (d : ℕ) {c : ℕ → ℂ} (h : opNorm (toeplitz d c) ≤ 1) :
+    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := by
+  induction d generalizing c with
+  | zero => exact exists_schurClass_const h (fun k h1 h2 => absurd h2 (by omega))
+  | succ d ih =>
+    have h0 := (norm_le_opNorm_toeplitz c (Nat.zero_le _)).trans h
+    rcases h0.lt_or_eq with hlt | heq
+    · exact cf_backward_step (fun c' hc' => ih hc') hlt h
+    · exact exists_schurClass_const h
+        (fun k h1 h2 => eq_zero_of_opNorm_toeplitz_le_one h heq h1 h2)
+
+-- proof of `theorem4_2`
+example (d : ℕ) (c : ℕ → ℂ) :
+    (∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k) ↔
+      opNorm (toeplitz d c) ≤ 1 := by
+  constructor
+  · rintro ⟨F, hF, hFc⟩
+    rw [← opNorm_toeplitz_congr hFc]
+    exact hF.opNorm_toeplitz_taylorCoeff_le_one d
+  · exact exists_schurClass_of_opNorm_toeplitz_le_one d
+
+-- proof of `proposition4_3`
+example {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
+    (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
+    ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k :=
+  exists_schurClass_of_opNorm_toeplitz_le_one d
+    ((opNorm_toeplitz_le_of_norm_le hc).trans (hG.opNorm_toeplitz_taylorCoeff_le_one d))
+```

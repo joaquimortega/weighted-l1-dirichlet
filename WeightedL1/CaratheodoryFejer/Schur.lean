@@ -64,18 +64,13 @@ theorem SchurClass.const_mul {F : ℂ → ℂ} (hF : SchurClass F) {r : ℂ} (hr
 theorem SchurClass.mul_const {F : ℂ → ℂ} (hF : SchurClass F) {r : ℂ} (hr : ‖r‖ ≤ 1) :
     SchurClass fun z => F z * r := by sorry
 
-/-! ### Taylor coefficients: elementary facts -/
+/-! ### Taylor coefficients: elementary facts
 
-/-- `taylorCoeff F 0 = F 0`. -/
-theorem taylorCoeff_zero_eq_apply (F : ℂ → ℂ) : taylorCoeff F 0 = F 0 := by sorry
+(`taylorCoeff_zero` and `taylorCoeff_congr` are in `WeightedL1.Jets`, M04.) -/
 
 /-- Taylor coefficients of a constant function. -/
 theorem taylorCoeff_const_fun (a : ℂ) (k : ℕ) :
     taylorCoeff (fun _ => a) k = if k = 0 then a else 0 := by sorry
-
-/-- Taylor coefficients only depend on the germ at `0`. -/
-theorem taylorCoeff_congr_of_eventuallyEq {F G : ℂ → ℂ} (h : F =ᶠ[𝓝 0] G) (k : ℕ) :
-    taylorCoeff F k = taylorCoeff G k := by sorry
 
 /-- Taylor coefficients of a scalar multiple (no regularity needed). -/
 theorem taylorCoeff_const_mul (r : ℂ) (F : ℂ → ℂ) (k : ℕ) :

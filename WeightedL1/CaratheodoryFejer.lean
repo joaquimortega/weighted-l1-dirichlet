@@ -94,14 +94,4 @@ theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ 
     (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
     ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k := by sorry
 
-/-! ### Strict contractions (for Lemma 7.3) -/
-
-/-- If `‖T_d(c)‖ < 1`, the coefficients `c_0, …, c_d` are realized by an analytic function on
-`𝔻` bounded by some `ρ < 1` (take `ρ = (1 + ‖T_d(c)‖)/2` and `B = ρ F` with `F ∈ 𝒮` realizing
-`c/ρ`; lines 1021–1035). -/
-theorem exists_bounded_of_opNorm_toeplitz_lt_one {d : ℕ} {c : ℕ → ℂ}
-    (h : opNorm (toeplitz d c) < 1) :
-    ∃ ρ : ℝ, ρ < 1 ∧ ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball 0 1) ∧
-      (∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ ≤ ρ) ∧ ∀ k ≤ d, taylorCoeff B k = c k := by sorry
-
 end WL1
