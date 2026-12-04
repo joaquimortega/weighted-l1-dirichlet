@@ -14,18 +14,29 @@ Owner: D.  One file, `WeightedL1/Rigidity.lean` (imports `WeightedL1.Herglotz`).
 * **M08** (this owner, `blueprint/M08_Herglotz.md`): `schurClass_tan_herglotz`, `lemma4_6`,
   `taylorCoeff_arctan_eq_of_taylorCoeff_eq`, `weighted_sum_le_of_abs_re_le`, `phaseChoice_mu_eq`,
   `phaseChoice_abs_mu_le`, `phaseChoice_norm_q_le`.
-* **M01** (owner A, draft e2f4676): `integral_abs_realTrig_pos (h : ∃ t, realTrig d ξ₀ ξ t ≠ 0) :
+Forms of the merged tree (main 7a45335; M01, M03, M05, M07 are proved), re-checked with `#check`.
+
+* **M01** (owner A): `integral_abs_realTrig_pos (h : ∃ t, realTrig d ξ₀ ξ t ≠ 0) :
   0 < ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|`; `intervalIntegrable_of_abs_le (hσm : Measurable
   σ) (hσ : ∀ t, |σ t| ≤ C) (a b)`.
 * **M03** (owner B): `opNorm_nonneg`, `opNorm_toeplitz_smul (d) (r : ℂ) (c) :
-  opNorm (toeplitz d fun k => r * c k) = ‖r‖ * opNorm (toeplitz d c)` (B's current draft; fallback
-  below).
-* **M05** (owner C, draft fbf8017): `exists_abs_re_arctan_le (hρ : ρ < 1) : ∃ M < π / 4, ∀ z,
+  opNorm (toeplitz d fun k => r * c k) = ‖r‖ * opNorm (toeplitz d c)`.
+* **M05** (owner C): `exists_abs_re_arctan_le (hρ : ρ < 1) : ∃ M < π / 4, ∀ z,
   ‖z‖ ≤ ρ → |(Complex.arctan z).re| ≤ M`; `arctan_comp_of_norm_lt (hB : DifferentiableOn ℂ B U)
   (hn : ∀ z ∈ U, ‖B z‖ < 1) : DifferentiableOn ℂ (fun z => 4 / ↑π * arctan (B z)) U ∧ …`;
   `re_four_div_pi_mul (z) : (4 / ↑π * z).re = 4 / π * z.re`.
-* **M07** (owner B): `theorem4_2`, `proposition4_3` (pinned).
+* **M07** (owner B): `theorem4_2`, `proposition4_3` (pinned); `taylorCoeff_const_mul (r F k) :
+  taylorCoeff (fun z => r * F z) k = r * taylorCoeff F k`
+  (`WeightedL1/CaratheodoryFejer/Schur.lean`).
 * Mathlib (all names verified with `#check`).
+
+**Testing.**  Snippets marked *tested* were compiled with `lake env lean` against the merged tree
+(after this fix pass) in a scratch file with the header `module` / `public import WeightedL1` /
+`@[expose] public noncomputable section`, the `open` lines of `Rigidity.lean` and
+`namespace WL1` (statements restated under scratch names).  Plain `import` scratch files can time
+out spuriously (rv5 F13).  Deprecated names to avoid: `if_pos`/`if_neg` (use
+`ite_eq_left`/`ite_eq_right`), `push_neg` (use `not_lt`/`not_le`), `Set.mem_setOf_eq` (use
+`Set.mem_ofPred_eq`).
 
 ## Provides
 
@@ -82,54 +93,83 @@ hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc`; `exact (theorem4_2 d 
 ### 2.3 `exists_bounded_of_opNorm_le`
 
 `0 < ρ`, `opNorm (toeplitz d c) ≤ ρ` ⇒ `∃ B` analytic on `𝔻`, `|B| ≤ ρ`, `taylorCoeff B k = c k`
-(`k ≤ d`).
-1. `c' k := (↑ρ)⁻¹ * c k`.  `opNorm (toeplitz d c') = ‖(↑ρ)⁻¹‖ * opNorm (toeplitz d c)` (M03
-   `opNorm_toeplitz_smul`) `= ρ⁻¹ * opNorm (…) ≤ ρ⁻¹ * ρ = 1` (`norm_inv`, `Complex.norm_real`,
-   `abs_of_pos`, `inv_mul_cancel₀`, `mul_le_mul_of_nonneg_left`).  Fallback if M03's form differs:
-   `toeplitz d (fun k => r * c k) = r • toeplitz d c` (`Matrix.ext`, unfold `toeplitz`, `split_ifs`,
-   `smul_eq_mul`, `mul_zero`) and `opNorm (r • A) = ‖r‖ * opNorm A` (unfold `opNorm`, `map_smul`
-   for `Matrix.toEuclideanCLM`, `norm_smul`).
-2. `obtain ⟨F, hF, hFk⟩ := (theorem4_2 d c').2 this`.
-3. `B := fun z => ↑ρ * F z`: `hF.1.const_mul _`; `‖B z‖ = ρ ‖F z‖ ≤ ρ` (`norm_mul`,
-   `Complex.norm_real`, `abs_of_pos`, `hF.2 z hz`, `mul_le_of_le_one_right`);
-   `taylorCoeff B k = ↑ρ * taylorCoeff F k` (unfold `taylorCoeff`, `iteratedDeriv_const_mul_field`,
-   `mul_div_assoc`) `= ↑ρ * ((↑ρ)⁻¹ * c k) = c k` (`mul_inv_cancel_left₀`,
-   `Complex.ofReal_ne_zero.2 hρ.ne'`).
+(`k ≤ d`): scale `c` by `ρ⁻¹` (M03 `opNorm_toeplitz_smul`), apply `theorem4_2`, multiply the
+Schur function by `ρ` (M07 `taylorCoeff_const_mul`; rv5 G1, rv7 finding 5).  *Tested* proof:
+```lean
+  have hρ' : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hρ.ne'
+  have : opNorm (toeplitz d fun k => (↑ρ)⁻¹ * c k) ≤ 1 := by
+    rw [opNorm_toeplitz_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
+    rw [inv_mul_le_iff₀ hρ, mul_one]; exact hc
+  obtain ⟨F, hF, hFk⟩ := (theorem4_2 d _).2 this
+  refine ⟨fun z => ↑ρ * F z, hF.1.const_mul _, fun z hz => ?_, fun k hk => ?_⟩
+  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
+    exact mul_le_of_le_one_right hρ.le (hF.2 z hz)
+  · rw [taylorCoeff_const_mul, hFk k hk, mul_inv_cancel_left₀ hρ']
+```
 
 ### 2.4 `exists_re_le_of_opNorm_lt_one`
 
 `|μ| < 1`, `‖T_d(η)‖ < 1` ⇒ `∃ H` analytic on `𝔻`, `∃ M < 1`, `|Re H| ≤ M`, jet `μ, 2q_k`.
-1. `N := opNorm (toeplitz d η) ≥ 0` (M03 `opNorm_nonneg`, or `norm_nonneg _` after unfolding
-   `opNorm`); `ρ := (N + 1) / 2`: `0 < ρ`, `N ≤ ρ`, `ρ < 1` (`linarith`).
-2. `obtain ⟨B, hBd, hBρ, hBk⟩ := exists_bounded_of_opNorm_le hρ0 hNρ`;
-   `hB1 : ∀ z ∈ ball 0 1, ‖B z‖ < 1 := fun z hz => (hBρ z hz).trans_lt hρ1`.
-3. `obtain ⟨M, hM, hMb⟩ := exists_abs_re_arctan_le hρ1` (M05).
-4. `refine ⟨fun z => 4 / ↑π * Complex.arctan (B z), (arctan_comp_of_norm_lt hBd hB1).1,
-   ⟨4 / π * M, ?_, fun z hz => ?_⟩, taylorCoeff_arctan_eq_of_taylorCoeff_eq hμ q
-   (hBd.analyticAt (Metric.ball_mem_nhds 0 one_pos)) hBk⟩` (the last term gives both jet
-   conjuncts: use `.1`, `.2`).  `4/π · M < 4/π · π/4 = 1` (`mul_lt_mul_of_pos_left`,
-   `div_mul_cancel₀`); `|Re H z| = 4/π |Re arctan (B z)| ≤ 4/π · M` (M05 `re_four_div_pi_mul`,
-   `abs_mul`, `abs_of_pos`, `hMb _ (hBρ z hz)`).
+`N := ‖T_d(η)‖ ≥ 0` (M03 `opNorm_nonneg`), `ρ := (N + 1)/2 ∈ (0, 1)`, `N ≤ ρ`;
+`exists_bounded_of_opNorm_le` gives `B` with `|B| ≤ ρ` and the coefficients `η`; M05
+`exists_abs_re_arctan_le` gives `M < π/4` with `|Re arctan w| ≤ M` for `‖w‖ ≤ ρ`;
+`H := (4/π) arctan ∘ B` (M05 `arctan_comp_of_norm_lt`, `re_four_div_pi_mul`), bound
+`4/π · M < 1`; jet by `taylorCoeff_arctan_eq_of_taylorCoeff_eq`.  **Do not** put
+`(arctan_comp_of_norm_lt hBd hB1).1` inside one anonymous-constructor `refine`: that hits the
+heartbeat limit (rv7 finding 6); supply it by a separate `exact`.  *Tested* proof:
+```lean
+  set N := opNorm (toeplitz d (taylorCoeff
+      (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))))) with hN
+  have hN0 : 0 ≤ N := opNorm_nonneg _
+  have hNρ : N ≤ (N + 1) / 2 := by linarith
+  obtain ⟨B, hBd, hBρ, hBk⟩ := exists_bounded_of_opNorm_le (by linarith : (0:ℝ) < (N + 1) / 2) hNρ
+  have hρ1 : (N + 1) / 2 < 1 := by linarith
+  have hB1 : ∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ < 1 := fun z hz => (hBρ z hz).trans_lt hρ1
+  obtain ⟨M, hM, hMb⟩ := exists_abs_re_arctan_le hρ1
+  have hj := taylorCoeff_arctan_eq_of_taylorCoeff_eq hμ q
+    (hBd.analyticAt (Metric.ball_mem_nhds 0 one_pos)) hBk
+  refine ⟨fun z => 4 / ↑π * Complex.arctan (B z), ?_, ?_, hj⟩
+  · exact (arctan_comp_of_norm_lt hBd hB1).1
+  · refine ⟨4 / π * M, ?_, fun z hz => ?_⟩
+    · have := Real.pi_pos
+      calc 4 / π * M < 4 / π * (π / 4) := by gcongr
+        _ = 1 := by field_simp
+    · rw [re_four_div_pi_mul, abs_mul, abs_of_pos (by positivity : (0:ℝ) < 4 / π)]
+      gcongr
+      exact hMb _ (hBρ z hz)
+```
 
 ### 2.5 `lemma7_3` (pinned)
 
-1. `hμc : fourierCoeffR σ 0 * ph ↑ξ₀ = ↑μ := phaseChoice_mu_eq h0 ξ₀`; `rw [hμc]` (the term does
-   not involve the bound variable `z`, so `rw` works under the binder; else `simp only [hμc]`).
-   The goal is now `opNorm (toeplitz d (taylorCoeff b)) = 1` with `q k = σ̂ k * ph (ξ k)`
-   (`fourierCoeffR σ ↑k * ph (ξ k) * z ^ k` is `q k * z ^ k` after beta reduction; `show` if
-   needed).
-2. `hμ : ↑|μ| ≤ σ̂ 0 := phaseChoice_abs_mu_le h0 ξ₀`;
-   `hq := fun k hk' => phaseChoice_norm_q_le (hk k hk') (ξ k)`;
-   `hμ1 : |μ| < 1` (`|μ| ≤ a₀` from `hμ` by `Complex.le_def`, `a₀ < 1` from `h1` by
-   `Complex.lt_def`).
-3. `refine le_antisymm (opNorm_toeplitz_tan_le_one hσm hσ h1 hμ hq) (not_lt.1 fun hlt => ?_)`.
-4. `obtain ⟨H, hHd, ⟨M, hM1, hMb⟩, hH0, hHk⟩ := exists_re_le_of_opNorm_lt_one hμ1 q hlt`.
-5. `hw := weighted_sum_le_of_abs_re_le hk ξ₀ ξ hHd hMb hH0 hHk :
-   S ≤ M * ‖T‖` where `S` is the right side of `heq` (`hH0 : taylorCoeff H 0 = ↑μ` matches,
-   `hHk` gives `2 * q k`).  With `heq : ‖T‖ = S`: `‖T‖ ≤ M ‖T‖`.
-6. `0 < ‖T‖`: `mul_pos (by positivity) (integral_abs_realTrig_pos hT)` (M01).
-7. `1 ≤ M` (`le_of_mul_le_mul_right` after `one_mul`), contradicting `hM1`: `linarith`/`nlinarith`.
-(~40 lines.)
+1. `rw [phaseChoice_mu_eq h0 ξ₀]`: the constant term `fourierCoeffR σ 0 * ph ↑ξ₀` becomes
+   `↑μ`, `μ := (σ̂ 0).re * (ξ₀ / |ξ₀|)` (`rw` works under the binder: the term does not involve
+   `z`).  The goal is now `opNorm (toeplitz d (taylorCoeff b)) = 1` with
+   `q k = σ̂ k * ph (ξ k)` (inferred).
+2. `hμ := phaseChoice_abs_mu_le h0 ξ₀`, `hq k := phaseChoice_norm_q_le (hk k hk') (ξ k)`,
+   `hμ1 : |μ| < 1` from `hμ` and `h1` (`Complex.le_def`, `Complex.lt_def`, `Complex.ofReal_re`).
+3. `≤ 1` from `opNorm_toeplitz_tan_le_one`; if `< 1`, `exists_re_le_of_opNorm_lt_one` gives `H`,
+   `M < 1`; `weighted_sum_le_of_abs_re_le ξ₀ ξ hHd hMb hH0 hHk` (no `hk` since the fix pass, rv5
+   F2) gives `S ≤ M ‖T‖`; `heq : ‖T‖ = S`; `‖T‖ > 0` (M01 `integral_abs_realTrig_pos hT`);
+   `nlinarith` closes (rv5 G3).
+*Tested* proof (all `sorry`-free except the sorried M08/M12 dependencies):
+```lean
+  rw [phaseChoice_mu_eq h0 ξ₀]
+  have hμ := phaseChoice_abs_mu_le h0 ξ₀
+  have hq : ∀ k ∈ Finset.Icc 1 d, (‖fourierCoeffR σ k * ph (ξ k)‖ : ℂ) ≤ fourierCoeffR σ k :=
+    fun k hk' => phaseChoice_norm_q_le (hk k hk') (ξ k)
+  have hμ1 : |(fourierCoeffR σ 0).re * (ξ₀ / |ξ₀|)| < 1 := by
+    have a := (Complex.le_def.1 hμ).1
+    have b := (Complex.lt_def.1 h1).1
+    simp only [Complex.ofReal_re, Complex.one_re] at a b
+    linarith
+  refine le_antisymm (opNorm_toeplitz_tan_le_one hσm hσ h1 hμ hq) (not_lt.1 fun hlt => ?_)
+  obtain ⟨H, hHd, ⟨M, hM1, hMb⟩, hH0, hHk⟩ := exists_re_le_of_opNorm_lt_one hμ1 _ hlt
+  have hw := weighted_sum_le_of_abs_re_le ξ₀ ξ hHd hMb hH0 hHk
+  rw [← heq] at hw
+  have hpos : 0 < (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| :=
+    mul_pos (by positivity) (integral_abs_realTrig_pos hT)
+  nlinarith
+```
 
 ### 2.6 `ae_of_ae_restrict_Ioc_of_periodic`
 
@@ -139,7 +179,7 @@ hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc`; `exact (theorem4_2 d 
 (h : IsAddFundamentalDomain G s μ) (t : Set α) (ht : ∀ g : G, g +ᵥ t = t) (hts : μ (t ∩ s) = 0) :
 μ t = 0` (the instances `VAddInvariantMeasure`, `MeasurableConstVAdd`, `Countable` for
 `AddSubgroup.zmultiples c` acting on `ℝ` are found automatically).  **Tested proof** (compiles
-against the pinned Mathlib):
+against the pinned Mathlib, both in a `module` file and in a plain `import Mathlib` file):
 
 ```lean
   have hfd := isAddFundamentalDomain_Ioc hc 0 (volume : Measure ℝ)
@@ -187,7 +227,10 @@ Restrict the global a.e. equality: `ae_restrict_of_ae hTg` on `Ioo (t₀ − δ)
   gives `T t = |T t|` a.e. on `Ioo (t₀ − δ) t₀`; `eqOn_Icc_of_ae_restrict_Ioo hT
   (continuous_abs.comp hT) (by linarith) this t₀ ⟨by linarith, le_rfl⟩ : T t₀ = |T t₀|`;
 * right: likewise `T t * (−1) = |T t|`, i.e. `−T t = |T t|` (`mul_neg_one`), and with
-  `hT.neg` at `t₀ ∈ Icc t₀ (t₀ + δ)`: `−T t₀ = |T t₀|`;
+  `hT.neg` at `t₀ ∈ Icc t₀ (t₀ + δ)`: `(-T) t₀ = |T t₀|`, then `rw [Pi.neg_apply] at this`
+  (needed before `linarith`, rv5 G2; *tested*):
+  `have := eqOn_Icc_of_ae_restrict_Ioo hT.neg (continuous_abs.comp hT) hab h t₀ ht;
+  rwa [Pi.neg_apply] at this`;
 * `linarith`.
 Case 2 is symmetric (left gives `−T t₀ = |T t₀|`, right `T t₀ = |T t₀|`).  (~30 lines.)
 
@@ -324,12 +367,8 @@ theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodi
 
 ## 5. Requests
 
-All dependencies exist in the owners' current drafts with the forms of "Depends on"; please keep
-them:
-* **M01 (owner A)**: `integral_abs_realTrig_pos`, `intervalIntegrable_of_abs_le`.
-* **M03 (owner B)**: `opNorm_nonneg (A : Matrix ι ι ℂ) : 0 ≤ opNorm A` and
-  `opNorm_toeplitz_smul (d : ℕ) (r : ℂ) (c : ℕ → ℂ) : opNorm (toeplitz d fun k => r * c k) =
-  ‖r‖ * opNorm (toeplitz d c)`.
-* **M05 (owner C)**: `exists_abs_re_arctan_le`, `arctan_comp_of_norm_lt`, `re_four_div_pi_mul`
-  (`M = arctan ρ` works in the first, N12-1).
-* **M13 (owner F)**: `lemma7_3`, `lemmaB_5` as pinned; the helpers of "Provides" are available.
+All dependencies are proved on main (7a45335) with the forms of "Depends on"; nothing is requested
+from other owners.  No statement of `Rigidity.lean` changed in the fix pass; the M08 statement
+change of `weighted_sum_le_of_abs_re_le` (hypothesis `hk` removed, rv5 F2) only affects the call
+in §2.5.  **M13 (owner F)**: `lemma7_3`, `lemmaB_5` as pinned; the helpers of "Provides" are
+available.
