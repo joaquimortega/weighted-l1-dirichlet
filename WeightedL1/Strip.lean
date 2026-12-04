@@ -74,6 +74,11 @@ theorem differentiableAt_arctan {z : ℂ} (hz : ‖z‖ < 1) :
 theorem differentiableOn_arctan_ball : DifferentiableOn ℂ Complex.arctan (Metric.ball 0 1) := by
   sorry
 
+/-- `arctan` is analytic at every point of the unit disc (for `HasJet.comp` and `lemmaB_2` with
+`ψ = arctan`). -/
+theorem analyticAt_arctan {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z := by
+  sorry
+
 /-- `tan ∘ arctan` is the identity on the unit disc. -/
 theorem tan_arctan_eq {z : ℂ} (hz : ‖z‖ < 1) : Complex.tan (Complex.arctan z) = z := by
   sorry

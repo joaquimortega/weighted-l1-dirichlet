@@ -81,7 +81,13 @@ names are always qualified (`PowerSeries.coeff`, `PowerSeries.C`, `PowerSeries.X
 
 `rcases h.eq_or_lt with rfl | hlt`.  Equal case: `isBigO_refl _ _`.  Strict case:
 `(isLittleO_pow_pow hlt).isBigO` (Mathlib `Asymptotics.isLittleO_pow_pow {m n : ℕ} (h : m < n) :
-(fun x : 𝕜 => x ^ n) =o[𝓝 0] fun x => x ^ m`).
+(fun x : 𝕜 => x ^ n) =o[𝓝 0] fun x => x ^ m`).  Tested (merged tree, project linters):
+
+```lean
+  rcases h.eq_or_lt with rfl | hlt
+  · exact isBigO_refl _ _
+  · exact (isLittleO_pow_pow hlt).isBigO
+```
 
 ### 3. `isBigO_eval_of_coeff_eq_zero`
 
@@ -114,6 +120,19 @@ By contradiction, assume `a ≠ 0`.
    `∀ᶠ z in 𝓝[≠] 0, z ≠ 0`, hence `∀ᶠ z in 𝓝[≠] 0, z ^ j ≠ 0` (`pow_ne_zero`), hence
    `∃ᶠ` along `𝓝[≠] 0` (`Filter.Eventually.frequently`), hence along `𝓝 0`
    (`Filter.Frequently.filter_mono _ nhdsWithin_le_nhds`).
+
+Tested (merged tree, project linters):
+
+```lean
+  by_contra ha
+  have hz : (fun z : ℂ => z ^ j) =O[𝓝 0] fun z => z ^ (j + 1) :=
+    (h.const_mul_left a⁻¹).congr_left fun z => by rw [inv_mul_cancel_left₀ ha]
+  have hoo := hz.trans_isLittleO (isLittleO_pow_pow (Nat.lt_succ_self j))
+  have hfreq : ∃ᶠ z in 𝓝 (0 : ℂ), z ^ j ≠ 0 :=
+    ((eventually_mem_nhdsWithin (a := (0 : ℂ)) (s := {0}ᶜ)).mono fun z hz =>
+      pow_ne_zero j hz).frequently.filter_mono nhdsWithin_le_nhds
+  exact isLittleO_irrefl hfreq hoo
+```
 
 Fallback (elementary): from `h.bound` get `C` and, by `Metric.eventually_nhds_iff`, `δ > 0` with
 `‖a‖ ‖z‖^j ≤ C ‖z‖^{j+1}` for `‖z‖ < δ`; for real `t ∈ (0, δ)` divide by `t^j > 0` to get
@@ -153,6 +172,13 @@ and `R := A * B - T`.
 3. Conclude with `isBigO_eval_of_coeff_eq_zero`.
 
 (Alternative for step 2: `PowerSeries.coeff_mul_eq_coeff_trunc_mul_trunc`.)
+
+**Antidiagonal spelling.**  In this environment a bare `Finset.antidiagonal k` elaborates to the
+`Set.IsPWO` version (`Finset.antidiagonal hs ht a`), which gives confusing errors.  When writing
+`calc` steps or `have`s after `Polynomial.coeff_mul` / `PowerSeries.coeff_mul`, spell it
+`Finset.HasAntidiagonal.antidiagonal k`, with membership
+`Finset.HasAntidiagonal.mem_antidiagonal : x ∈ antidiagonal n ↔ x.1 + x.2 = n` (rv3 6.6; see the
+tested `JetMajorized.mul` in M06 §14).
 
 ### 8. `HasJet.congr_coeff`
 
@@ -286,6 +312,11 @@ Let `g k := PowerSeries.coeff k (mk a)⁻¹` and `Q := S_d(g)`.
    So `(hb.mul (step 2).neg_left)` gives `O(1 · z^{d+1})`; transport with `IsBigO.congr'`
    using `hne` (eventual equality) and `one_mul`.
 
+Notes (rv3 4.2, tested): in step 2, after `rw [mk_coeff, PowerSeries.mul_inv_cancel _ h] at hFQ`,
+the jet polynomial `∑ k ∈ range (d+1), coeff k 1 * z ^ k` collapses to `1` with
+`Finset.sum_range_succ'` and `simp [PowerSeries.coeff_one]`; transport the resulting statement
+with `IsBigO.congr_left` (a `convert … using 2` leaves a disjunctive side goal).
+
 ### 25. `HasJet.div`
 
 `F z / G z = F z * (G z)⁻¹` (`div_eq_mul_inv`); `hF.mul (hG.inv hb)` has the jet
@@ -321,6 +352,21 @@ Let `Q := S_d(fun k => g (k+1))` and `E z := G z - Q z`.
    `0 ^ (d+1) = 0`; case `z ≠ 0`: step 3, `norm_pow`), i.e. `IsBigO.of_bound C`.  This is
    `HasJet G d (fun k => g (k+1))` by definition.
 
+Tested snippet for step 4 (rv3 A.4), with
+`hbd : ∀ᶠ z in 𝓝 0, z ≠ 0 → ‖G z - Q z‖ ≤ C * ‖z‖ ^ (d + 1)`:
+
+```lean
+  have t2 : Tendsto (fun z => G z - Q z) (𝓝[≠] 0) (𝓝 0) := by
+    refine squeeze_zero_norm' ?_ (?_ : Tendsto (fun z : ℂ => C * ‖z‖ ^ (d + 1)) _ _)
+    · filter_upwards [nhdsWithin_le_nhds hbd, self_mem_nhdsWithin] with z hz hz0
+      exact hz hz0
+    · have : Tendsto (fun z : ℂ => C * ‖z‖ ^ (d + 1)) (𝓝 0) (𝓝 (C * ‖(0:ℂ)‖ ^ (d + 1))) :=
+        (continuous_const.mul (continuous_norm.pow _)).tendsto 0
+      simpa using this.mono_left nhdsWithin_le_nhds
+```
+
+then `tendsto_nhds_unique ((hE.tendsto).mono_left nhdsWithin_le_nhds) t2 : E 0 = 0`.
+
 ### 28. `HasJet.compJet_sub`
 
 For each `r`, `(h.sub_const a).pow r` has the jet `coeff k (mk (fun k => coeff k (mk f - C a)) ^ r)
@@ -343,6 +389,20 @@ Use `congr_coeff` for these rewrites.
    iteratedDeriv n f (s + t)`) and `add_zero`.
 4. `smul_eq_mul`; `(w ^ i / i!) * D = D / i! * w ^ i` (`ring`).  `ContinuousAt Φ 0` from
    `AnalyticAt.continuousAt`.
+
+Tested (rv3 A.4; recompiled against the merged tree with the project linters):
+
+```lean
+  have hφ : AnalyticAt ℂ (fun w => ψ (a + w)) 0 :=
+    hψ.comp_of_eq (analyticAt_const.add analyticAt_id) (by simp)
+  obtain ⟨Φ, hΦ, hEq⟩ := hφ.exists_eq_sum_add_pow_mul n
+  refine ⟨Φ, hΦ.continuousAt, fun w => ?_⟩
+  rw [hEq w, smul_eq_mul]
+  congr 1
+  refine Finset.sum_congr rfl fun r _ => ?_
+  simp only [iteratedDeriv_comp_const_add, add_zero, smul_eq_mul]
+  ring
+```
 
 ### 30. `HasJet.isBigO_comp_sub_taylor`
 
@@ -375,7 +435,25 @@ and `hrem := hF.isBigO_comp_sub_taylor hψ` (which is exactly
 `F z - S_d(taylorCoeff F)(z) = z ^ (d+1) * G z`: rewrite `hFG z`, `smul_eq_mul`, unfold
 `taylorCoeff` (`iteratedDeriv k F 0 / k.factorial`), `Finset.sum_congr` with
 `(z^k / k!) * D = D / k! * z^k` (`ring`), `add_sub_cancel_left`.  Then
-`(isBigO_refl _ _).mul hG.continuousAt.isBigO` and `mul_one`.
+`(isBigO_refl _ _).mul hG.continuousAt.isBigO` and `mul_one`.  Tested (merged tree, project
+linters):
+
+```lean
+  obtain ⟨G, hG, hFG⟩ := hF.exists_eq_sum_add_pow_mul (d + 1)
+  have key : ∀ z, F z - ∑ k ∈ Finset.range (d + 1), taylorCoeff F k * z ^ k =
+      z ^ (d + 1) * G z := by
+    intro z
+    rw [hFG z, smul_eq_mul]
+    have : ∑ i ∈ Finset.range (d + 1), (z ^ i / (i.factorial : ℂ)) • iteratedDeriv i F 0 =
+        ∑ k ∈ Finset.range (d + 1), taylorCoeff F k * z ^ k := by
+      refine Finset.sum_congr rfl fun k _ => ?_
+      simp only [taylorCoeff, smul_eq_mul]; ring
+    rw [this]; ring
+  unfold HasJet
+  simp only [key]
+  simpa using (isBigO_refl (fun z : ℂ => z ^ (d + 1)) (𝓝 0)).mul
+    (hG.continuousAt.isBigO (F := ℂ))
+```
 
 ### 34. `hasJet_iff_taylorCoeff`
 
@@ -698,21 +776,21 @@ end WL1
 * **N04-1 (G), Lemma B.2, TeX 1788–1817 (p. 26).** *Printed:* "We claim `A(z)` is analytic near
   0" (TeX 1801), followed only by the bound `|A(z)| ≤ ∑ n|c_n|ρ^{n−1} < ∞`; and later "where
   `C(z)` is analytic near 0 … Since `C(z) A(z)` is analytic near 0" (TeX 1811, 1815).
-  *Correct:* the argument only shows that `A` is bounded near `0`.  Boundedness suffices:
+  *Correct:* the claim is true, but its justification is left implicit.  The printed estimate
+  (TeX 1804) is termwise: `|c_n ∑_{j<n} (F₁ − α₀)^{n−1−j}(F₂ − α₀)^j| ≤ n|c_n|ρ^{n−1}` with
+  `∑ n|c_n|ρ^{n−1} < ∞`.  By the Weierstrass M-test the series defining `A` converges uniformly
+  near `0`; each term is analytic, so `A` is analytic (Weierstrass's theorem on uniform limits).
+  The unstated step is this M-test/uniform-limit argument (the display reads as if only
+  boundedness of `A` were claimed).  Boundedness alone would also suffice:
   `ψ(F₁) − ψ(F₂) = (F₁ − F₂)A = O(|z|^{d+1})`, and an analytic function that is `O(|z|^{d+1})` at
-  `0` has vanishing Taylor coefficients of order `≤ d` (uniqueness of jets).  (Analyticity of `A`
-  is in fact true: `A(z) = ∫₀¹ ψ'(F₂ + t(F₁ − F₂)) dt`, but it is not needed.)  *Why:* the
-  claimed analyticity is not proved.  *Status:* M04 (formalization proves Lemma B.2 from the jet
-  calculus: both compositions have the computable jet `HasJet.comp`; see also C-9).
+  `0` has vanishing Taylor coefficients of order `≤ d`.  *Why:* implicit step.  *Status:* M04,
+  confirmed G by rv3 (text corrected after rv3; the same correction applies to coordinator item
+  C-9).  The formalization proves Lemma B.2 from the jet calculus instead (both compositions have
+  the computable jet `HasJet.comp`; route D, see N04-2).
 * **N04-2 (S/D), composition of jets, used in TeX 445–499, 517–526, 1221–1225, 1442–1446.**
   The formalization never composes power series: the jet of `ψ ∘ F` of order `d` is the finite
   sum `∑_{r ≤ d} ψ^{(r)}(F(0))/r! · (f − F(0))^r` (`HasJet.comp`), obtained from Taylor's formula
   for `ψ` at `F(0)` with remainder `w^{d+1}Φ(w)`.  *Status:* M04, D (formalization divergence).
-* **N04-3 (T), Lemma B.2 statement, TeX 1772–1776.** The hypothesis "`ψ` analytic near
-  `α₀ = F₁(0) = F₂(0)`" uses `F₁(0) = F₂(0)`, which is the case `j = 0` of the hypothesis
-  (`α_0` common); fine, but the pinned Lean statement only assumes `ψ` analytic at `F₁(0)`
-  and derives `F₂(0) = F₁(0)` from `taylorCoeff F₁ 0 = taylorCoeff F₂ 0`.  *Status:* M04 (no
-  change needed; recorded for completeness).
 
 ## Requests
 
