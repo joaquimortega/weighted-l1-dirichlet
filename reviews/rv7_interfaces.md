@@ -7,7 +7,7 @@ Per-module truth and faithfulness are left to rv1–rv6.
 ## Verdict
 
 The interfaces are in good shape.  **No blockers.  One major** (an import gap in M08, finding 1).
-The other findings are minor: duplicated content, deprecated or misnamed Mathlib lemmas in the
+The other findings are minor: duplicated content (findings 2–5, 13), deprecated or misnamed Mathlib lemmas in the
 proof sketches, one literal assembly that times out, and README drift.
 
 ## Method
@@ -34,8 +34,15 @@ I used Lean as the ground truth and scripts in a private scratch directory (not 
 
 ## Results by check
 
-1. **Cited names exist and the forms match.**  Every `WL1` name cited by any doc exists.  Three
-   checks found no mismatch:
+1. **Cited names exist and the forms match.**  Every `WL1` name that a doc relies on exists.  The
+   only cited `WL1`-style names that do not exist are ones the docs themselves describe as removed
+   or planned:
+   * F's old defect lemmas (`continuous_defect`, `defect_nonneg`, `integral_defect_eq_zero`,
+     `defect_eq_zero`), at `M10_Arbitrary.md:641`;
+   * `conjRecip_C_mul_eq_conj_mul`, at `M13_Equality.md:605`;
+   * the private helper `oddCoeff_eq`, planned at `M13_Equality.md:403`.
+
+   Three checks found no mismatch:
    * the 74 cross-module signature quotes in the docs (binder names, explicitness, explicit-argument
      order, hypothesis types, conclusion), up to notation such as `coeff` for
      `PowerSeries.coeff` or `σ̂ 0`;
@@ -46,17 +53,24 @@ I used Lean as the ground truth and scripts in a private scratch directory (not 
 
    All compiled assemblies elaborate against the merged scaffold, except the one-shot `refine` of
    M12 §2.4 (finding 6).  The M07 appendix was previously checked only against stubs of M04; it now
-   compiles against the real M04.  The "Depends on" module attributions are correct.
+   compiles against the real M04.  The "Depends on" module attributions are correct, with one
+   cosmetic slip.  `M10_Arbitrary.md:25-26` lists M02's `IsRefPoly.beta_symm` and `lemma2_1_symm`
+   under the M01 bullet; the text says "M02 draft".
 2. **Duplicates.**  No name is declared twice, private names included (the merged tree builds).  No
    doc-planned helper (for example M13's `oddCoeff_eq`) collides with an existing public name.
    There is no exact statement duplicate except one, which is visible only after unfolding
-   `tanHerglotz` (finding 2).  There are near-duplicates and re-derivations in findings 3–5.
+   `tanHerglotz` (finding 2).  There are near-duplicates and re-derivations in findings 3–5 and 13.
    `norm_lt_one_of_schurClass` (M08) and `SchurClass.eqOn_of_norm_apply_zero_eq_one` (M07) are
    different facts.
 3. **Import order.**  There are no cycles.  The README §3 "Depends on" column is consistent with the
-   actual `import` lines; some transitive dependencies are not listed (finding 10).  Every
-   cross-module name used in a proof section lies in the import closure of the file declaring the
-   subject lemma, with one exception (finding 1).  Within-file forward references are in finding 9.
+   actual `import` lines; some transitive dependencies are not listed (finding 10).
+   * The module-level check is exhaustive: every cross-module name cited in a doc lies in the
+     import closure of that module's files.  The exceptions are mentions of downstream users
+     ("provides to M12/M13"), which are not dependencies.
+   * The per-file check is keyed on section headings and bold bullets naming the subject lemma.
+     It found one cross-module name outside the closure of the subject's file (finding 1) and the
+     within-file forward references of finding 9.  This matters for the split modules M03, M07,
+     M08 and M13.
 4. **Pinned statements.**  `python3 scripts/make_challenge.py`, run on a scratch copy, passes: all
    30 docstrings and statements occur verbatim exactly once, each in the module listed in README §3.
    The regenerated `WL1Challenge.lean` and `comparator/config.json` are byte-identical to the
@@ -147,8 +161,11 @@ I used Lean as the ground truth and scripts in a private scratch directory (not 
   `refine ⟨fun z => 4 / ↑π * Complex.arctan (B z), (arctan_comp_of_norm_lt hBd hB1).1, ⟨4 / π * M, ?_, fun z hz => ?_⟩, taylorCoeff_arctan_eq_of_taylorCoeff_eq … hBk⟩`
 * **Lean:** with the scaffold statement `WeightedL1/Rigidity.lean:48`, this gives "(deterministic)
   timeout at `whnf`, maximum number of heartbeats (200000)".  The `.1, .2` variant times out as
-  well.  Each cross-module piece typechecks on its own; only the combination times out.
-* **Fix:** split the goals (checked):
+  well.  Each cross-module piece typechecks on its own.  The trigger is that
+  `(arctan_comp_of_norm_lt hBd hB1).1` sits inline in the anonymous constructor:
+  * every variant with that term inline timed out;
+  * every variant that supplies it by a separate `exact` or `have` elaborated.
+* **Fix:** move that conjunct out and split the goals (checked):
   ```lean
   have hj := taylorCoeff_arctan_eq_of_taylorCoeff_eq hμ q
     (hBd.analyticAt (Metric.ball_mem_nhds 0 one_pos)) hBk
@@ -247,6 +264,19 @@ direct routes the docs also give.
 real one today.  Consider a distinguishing name, for example `differentiableAt_arctan_of_norm_lt`.
 This is the only `WL1` name that shadows a Mathlib name under the opened namespaces.
 
+### 13. [minor] `l1Norm_eq_of_eval_eq_rotate` (M13) is a special case of M01's `l1Norm_eq_of_eval_eq`
+
+* **Lean:** `WeightedL1/Equality/Corollary.lean:34` is the case `c = exp(γI)`, `q = dirichlet n`
+  of `WeightedL1/Fourier.lean:289`
+  (`(h : ∀ z, p.eval z = c * q.eval (exp (↑τ * I) * z)) : l1Norm p = ‖c‖ * l1Norm q`).
+* **Doc:** `blueprint/M13_Equality.md:459-463` re-derives it through `Polynomial.funext`,
+  `l1Norm_C_mul` and `l1Norm_comp_rotate`.  M01's Requests (`M01_Fourier.md:866-871`) ask other
+  modules to use the M01 lemma.
+* **Fix:** keep M01's lemma.  The M13 corollary becomes a one-liner (checked):
+  ```lean
+  (l1Norm_eq_of_eval_eq h).trans (by rw [Complex.norm_exp_ofReal_mul_I, one_mul])
+  ```
+
 ## Summary list
 
 * Blockers: none.
@@ -254,4 +284,4 @@ This is the only `WL1` name that shadows a Mathlib name under the opened namespa
   * 1: M08 §3.15 (`Herglotz/Basic.lean:140`) relies on M06 `analyticAt_tan` (`TanSeries.lean:162`),
     which `Herglotz/Basic.lean` does not import.  Fix: add the import or promote the Mathlib
     fallback.
-* Minor: findings 2–11.  Nit: finding 12.
+* Minor: findings 2–11 and 13.  Nit: finding 12.
