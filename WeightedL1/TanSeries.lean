@@ -26,8 +26,7 @@ Lemma 4.6) and Lemma 7.4 (blueprint M06).
 All proofs follow blueprint M06 (appendix recipes for `phase_rigidity_aux`,
 `phase_rigidity_series`, `lemma7_4`).  Minor deviations: `if_pos`/`if_neg` replaced by
 `ite_eq_left`/`ite_eq_right` (deprecated); in `coeff_pow_eq_of_coeff_eq` the divisibility step
-uses `pow_succ'` and `pow_dvd_pow`; `lemma7_4`'s `:= by sorry` line is now `:= by` followed
-by the proof (statement unchanged).
+uses `pow_succ'` and `pow_dvd_pow`.
 -/
 
 @[expose] public noncomputable section
