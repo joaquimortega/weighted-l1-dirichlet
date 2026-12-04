@@ -745,7 +745,9 @@ Let `e t := exp (-(↑k * ↑t * I))` (`k : ℤ`, `k ≠ 0`).
 
 `μ := (σ̂ 0).re * (ξ₀ / |ξ₀|)`, `q k := σ̂ k * ph (ξ k)`;
 `hμ := phaseChoice_abs_mu_le h0 ξ₀`, `hq := fun k hk' => phaseChoice_norm_q_le (hk k hk') (ξ k)`;
-`obtain ⟨H, hHd, hHre, hH0, hHk⟩ := proposition4_4 hσm hσ h1 hμ hq`;
+`obtain ⟨H, hHd, hHre, hH0, hHk⟩ := proposition4_4 (μ := μ) (q := fun k => fourierCoeffR σ k *
+ph (ξ k)) hσm hσ h1 hμ hq` (pass `μ`, `q` explicitly: they are implicit and higher-order
+unification from `hq` alone may fail; the same remark applies to `lemma4_6`);
 `simpa using weighted_sum_le_of_abs_re_le hk ξ₀ ξ hHd (M := 1) (fun z hz => (hHre z hz).le) hH0
 hHk` (`one_mul`).
 
