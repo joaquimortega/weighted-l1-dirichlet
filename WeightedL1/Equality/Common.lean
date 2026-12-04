@@ -110,7 +110,7 @@ theorem alpha_eta_of_equality {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : �
 /-- Positivity of the Taylor coefficients of `G` (`lemma4_6_pos`; TeX lines 1197 and 1430, a gap
 of the paper): `α_k > 0` whenever `σ̂(k) > 0`, `k ≤ d`. -/
 theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1)
+    {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0)
     (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ} (hkd : k ≤ d)
     (hpos : 0 < fourierCoeffR σ k) : 0 < taylorCoeff (tanHerglotz σ) k := by
   sorry
@@ -118,11 +118,6 @@ theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (h
 /-- Taylor coefficients of the polynomial function `x + ∑_{i=1}^N c_i z^i`. -/
 private theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
     taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := by
-  sorry
-
-/-- `tan` is analytic at real points of `(-π/2, π/2)`. -/
-private theorem analyticAt_tan_ofReal {x : ℝ} (hx : |x| < π / 2) :
-    AnalyticAt ℂ Complex.tan (x : ℂ) := by
   sorry
 
 /-- The Taylor coefficients of `π H_* / 4` (Lemma 4.5; **bridge** to M08): `π σ̂(0)/4` and
@@ -199,16 +194,6 @@ theorem exists_eq_const_mul_dirichlet {n : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp
 /-- The coefficients of a conjugate reciprocal `p`: `a_j = conj(a_{n-j})` for `j ≤ n`. -/
 theorem coeff_eq_conj_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
     (hj : j ≤ n) : p.coeff j = conj (p.coeff (n - j)) := by
-  sorry
-
-/-- `|a_{n-j}| = |a_j|` for a conjugate reciprocal `p` and `j ≤ n`. -/
-theorem norm_coeff_sub_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
-    (hj : j ≤ n) : ‖p.coeff (n - j)‖ = ‖p.coeff j‖ := by
-  sorry
-
-/-- `(a p)^* = conj(a) p^*`. -/
-theorem conjRecip_C_mul_eq_conj_mul (n : ℕ) (a : ℂ) (p : ℂ[X]) :
-    conjRecip n (C a * p) = C (conj a) * conjRecip n p := by
   sorry
 
 end WL1

@@ -42,13 +42,6 @@ theorem fourierCoeffR_sigmaEven_dirichlet_lt_one {m : ℕ} (hm : 1 ≤ m) :
 
 /-! ### The centred polynomial `T` -/
 
-/-- A sum over `0 ≤ j ≤ 2m` of a function symmetric about `m`:
-`∑_{j=0}^{2m} f_j = f_m + 2 ∑_{k=1}^m f_{m+k}`. -/
-private theorem sum_range_two_mul_add_one_of_symm {m : ℕ} (f : ℕ → ℝ)
-    (hf : ∀ j ≤ 2 * m, f (2 * m - j) = f j) :
-    ∑ j ∈ Finset.range (2 * m + 1), f j = f m + 2 * ∑ k ∈ Finset.Icc 1 m, f (m + k) := by
-  sorry
-
 /-- The weighted sum of Proposition 5.1 in centred form (TeX lines 1182–1185):
 `∑_j β_j |a_j| = σ̂_*(0)|a_m| + 2 ∑_{k=1}^m σ̂_*(k)|a_{m+k}|`. -/
 theorem sum_beta_dirichlet_even {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m) p = p) :

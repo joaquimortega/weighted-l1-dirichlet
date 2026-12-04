@@ -120,14 +120,6 @@ theorem dirichlet_eval_circle {n : ℕ} {t : ℝ} (ht : Real.sin (t / 2) ≠ 0) 
         ((Real.sin ((n + 1) * t / 2) / Real.sin (t / 2) : ℝ) : ℂ) := by
   sorry
 
-/-- The phase of a real number is its sign. -/
-private theorem ph_ofReal_eq_sign (r : ℝ) : ph (r : ℂ) = ((Real.sign r : ℝ) : ℂ) := by
-  sorry
-
-/-- `ph (u w) = u ph(w)` when `|u| = 1`. -/
-private theorem ph_mul_of_norm_eq_one {u : ℂ} (hu : ‖u‖ = 1) (w : ℂ) : ph (u * w) = u * ph w := by
-  sorry
-
 /-- `sign (a / b) = sign a` for `b > 0`. -/
 private theorem sign_div_of_pos (a : ℝ) {b : ℝ} (hb : 0 < b) :
     Real.sign (a / b) = Real.sign a := by
@@ -287,11 +279,6 @@ theorem ofReal_re_beta_dirichlet (n j : ℕ) :
 
 /-- `Re β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
 theorem re_beta_dirichlet_pos {n j : ℕ} (hj : j ≤ n) : 0 < (beta (dirichlet n) j).re := by
-  sorry
-
-/-- Symmetry of the weights of `D_n`: `β_{n-j}(D_n) = β_j(D_n)` (Lemma 2.1 (2)). -/
-theorem beta_dirichlet_symm {n j : ℕ} (hj : j ≤ n) :
-    beta (dirichlet n) (n - j) = beta (dirichlet n) j := by
   sorry
 
 /-! ### Corollary 7.2 -/

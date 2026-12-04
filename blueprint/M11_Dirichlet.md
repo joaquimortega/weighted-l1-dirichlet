@@ -6,8 +6,11 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
 
 **Depends on.**
 * M00 `Defs.lean`: `dirichlet`, `beta`, `ph`, `l1Norm`, `IsRefPoly`.
-* M02 (owner A, pinned): `lemma2_1_im` (in `ofReal_re_beta_dirichlet`), `lemma2_1_symm` (in
-  `beta_dirichlet_symm`).
+* M01/M02 (owner A): `ph_ofReal`, `ph_mul_of_norm_eq_one` (in `ph_dirichlet_eval_circle`),
+  `IsRefPoly.im_beta` (in `ofReal_re_beta_dirichlet`).  Forms checked against branch `bp/bp-A`
+  (commit `e2f4676`): `ph_ofReal (x : ℝ) : ph x = (Real.sign x : ℂ)`,
+  `ph_mul_of_norm_eq_one {c} (hc : ‖c‖ = 1) (z) : ph (c * z) = c * ph z`,
+  `IsRefPoly.im_beta (hR : IsRefPoly n R) (j) : (beta R j).im = 0`.
 * M09 (owner E): the definitions `sigmaEven`, `sigmaOdd` only (no lemma).
 * M10 (owner E, pinned): `theorem1_1_weighted` (in `sum_beta_dirichlet_mul_le`), `theorem1_1_eq`
   (in `l1Norm_dirichlet_eq_sum`).
@@ -24,17 +27,18 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
   `isRefPoly_dirichlet`, `eval_dirichlet`, `eval_dirichlet_mul_sub_one`, `eval_dirichlet_zero`,
   `eval_dirichlet_one`, `coeff_dirichlet_comp`, `natDegree_dirichlet_comp_le`,
   `dirichlet_eval_exp_two_pi`, `injective_exp_two_pi_mul_div`, `ofReal_re_beta_dirichlet`,
-  `re_beta_dirichlet_pos`, `beta_dirichlet_symm`, `l1Norm_dirichlet_eq_sum`,
-  `sum_beta_dirichlet_mul_le`.
+  `re_beta_dirichlet_pos`, `l1Norm_dirichlet_eq_sum`, `sum_beta_dirichlet_mul_le`.
 * Pieces of the proof of Lemma 7.1: `beta_dirichlet_eq_integral`,
   `integral_exp_mul_sign_sin_piece`, `intervalIntegrable_exp_mul_sign_sin_piece`,
   `integral_exp_mul_sign_sin_eq_sum`, `integral_exp_mul_I_piece`, `sum_neg_one_pow_mul_exp`,
   `neg_exp_pow_eq_neg_one`, `integral_exp_mul_sign_sin_of_ne`, `integral_exp_mul_sign_sin_of_eq`.
 
-Private helpers (generic facts that other owners may also prove; kept `private` to avoid name
-clashes at merge time): `exp_mul_I_sub_one_eq`, `one_add_exp_mul_I_eq`,
-`exp_mul_I_sub_one_div_one_add`, `ph_ofReal_eq_sign`, `ph_mul_of_norm_eq_one`, `sign_div_of_pos`,
-`sign_sin_of_mem_Ioo`, `sum_range_neg_one_pow_of_odd`.
+Private helpers (local generic facts): `exp_mul_I_sub_one_eq`, `one_add_exp_mul_I_eq`,
+`exp_mul_I_sub_one_div_one_add`, `sign_div_of_pos`, `sign_sin_of_mem_Ioo`,
+`sum_range_neg_one_pow_of_odd`.  Note: `private` does **not** prevent a clash with a public name
+of an imported module (Lean reports "a non-private declaration … has already been declared");
+all names of this file were checked against the committed branches `bp/bp-A`…`bp/bp-E` and the
+merged tree builds (see the final report).
 
 ## 1. Overview
 
@@ -153,13 +157,8 @@ Rewrite `z - 1` and `z^{n+1} - 1` with `exp_mul_I_sub_one_eq` (at `t` and at `(n
 From 3.2: `D_n(z) = (D_n(z) sin(t/2)) / sin(t/2)` (`eq_div_iff`, cast `≠ 0` by
 `Complex.ofReal_ne_zero`), then `mul_div_assoc` and `Complex.ofReal_div`.
 
-### 3.4 Private sign helpers
-* `ph_ofReal_eq_sign`: unfold `ph`; `‖(r : ℂ)‖ = |r|` (`Complex.norm_real`, `Real.norm_eq_abs`);
-  `rcases lt_trichotomy r 0`: `r < 0`: `abs_of_neg`, `Real.sign_of_neg`, `div_neg`, `div_self`;
-  `r = 0`: both sides `0` (`Real.sign_zero`, `zero_div`); `r > 0`: `abs_of_pos`,
-  `Real.sign_of_pos`, `div_self`.  Push casts with `push_cast`.
-* `ph_mul_of_norm_eq_one`: `ph (u w) = u w / ‖u w‖ = u w / ‖w‖` (`norm_mul`, `hu`, `one_mul`), then
-  `mul_div_assoc`.
+### 3.4 Private sign helpers (and M01's `ph` API)
+* M01 provides `ph_ofReal` (`ph ↑x = ↑(Real.sign x)`) and `ph_mul_of_norm_eq_one`.
 * `sign_div_of_pos`: `rcases lt_trichotomy a 0`; `div_neg_of_neg_of_pos`, `div_pos`, `zero_div`
   with `Real.sign_of_neg`, `Real.sign_of_pos`, `Real.sign_zero`.
 * `sign_sin_of_mem_Ioo` (`y ∈ (kπ, (k+1)π)`): `y = (y - kπ) + kπ`, `Real.sin_add_nat_mul_pi`
@@ -169,8 +168,8 @@ From 3.2: `D_n(z) = (D_n(z) sin(t/2)) / sin(t/2)` (`eq_div_iff`, cast `≠ 0` by
 
 ### 3.5 `ph_dirichlet_eval_circle` (`0 < t < 2π`)
 `0 < t/2 < π` so `sin(t/2) > 0` (`Real.sin_pos_of_pos_of_lt_pi`).  Rewrite with
-`dirichlet_eval_circle` (`ne_of_gt`), apply `ph_mul_of_norm_eq_one`
-(`Complex.norm_exp_ofReal_mul_I`), `ph_ofReal_eq_sign`, and `sign_div_of_pos _ (sin(t/2) > 0)`.
+`dirichlet_eval_circle` (`ne_of_gt`), apply M01's `ph_mul_of_norm_eq_one`
+(`Complex.norm_exp_ofReal_mul_I`), M01's `ph_ofReal`, and `sign_div_of_pos _ (sin(t/2) > 0)`.
 
 ## 4. The signs `σ_*`, `σ_n` for `R = D_n`
 
@@ -304,12 +303,11 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
 `div_pos_of_neg_of_neg`.
 
 ### 5.10 `ofReal_re_beta_dirichlet`, `re_beta_dirichlet_pos`
-* `lemma2_1_im` (M02, pinned) with `hR : ∀ j, ((dirichlet n).coeff j).im = 0` (`coeff_dirichlet`,
-  `split_ifs`, `simp`) gives `(beta (dirichlet n) j).im = 0`; conclude with `Complex.ext`
-  (`Complex.ofReal_re`, `Complex.ofReal_im`).
+* `(isRefPoly_dirichlet n).im_beta j` (M02's `IsRefPoly.im_beta`; or `lemma2_1_im` with
+  `hR : ∀ j, ((dirichlet n).coeff j).im = 0` from `coeff_dirichlet`) gives
+  `(beta (dirichlet n) j).im = 0`; conclude with `Complex.ext` (`Complex.ofReal_re`,
+  `Complex.ofReal_im`).
 * `(Complex.pos_iff.mp (lemma7_1_pos hj)).1`.
-* `beta_dirichlet_symm`: `lemma2_1_symm (natDegree_dirichlet_le n) hR (isRefPoly_dirichlet n).coeff_symm hj`
-  (M02, pinned) with `hR` as above.
 
 ## 6. Corollary 7.2
 
@@ -351,8 +349,8 @@ Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
 
 ## 8. Requests
 
-* **M02 (A):** `lemma2_1_im`, `lemma2_1_symm` as pinned (used in `ofReal_re_beta_dirichlet`,
-  `beta_dirichlet_symm`).
+* **M01/M02 (A):** `ph_ofReal`, `ph_mul_of_norm_eq_one`, `IsRefPoly.im_beta` — all present on
+  `bp/bp-A` with the forms quoted above.
 * **M10 (E):** `theorem1_1_weighted`, `theorem1_1_eq` as pinned.
 * No other requests.  No change to `Defs.lean`.
 * **Tau Ceti:** searched `TauCeti/Analysis/Polynomial/*`, `…/Trigonometric/*`, `…/Fourier/*`
@@ -484,14 +482,6 @@ theorem dirichlet_eval_circle {n : ℕ} {t : ℝ} (ht : Real.sin (t / 2) ≠ 0) 
     (dirichlet n).eval (exp ((t : ℂ) * I)) =
       exp (((n * t / 2 : ℝ) : ℂ) * I) *
         ((Real.sin ((n + 1) * t / 2) / Real.sin (t / 2) : ℝ) : ℂ) := by
-  sorry
-
-/-- The phase of a real number is its sign. -/
-private theorem ph_ofReal_eq_sign (r : ℝ) : ph (r : ℂ) = ((Real.sign r : ℝ) : ℂ) := by
-  sorry
-
-/-- `ph (u w) = u ph(w)` when `|u| = 1`. -/
-private theorem ph_mul_of_norm_eq_one {u : ℂ} (hu : ‖u‖ = 1) (w : ℂ) : ph (u * w) = u * ph w := by
   sorry
 
 /-- `sign (a / b) = sign a` for `b > 0`. -/
@@ -653,11 +643,6 @@ theorem ofReal_re_beta_dirichlet (n j : ℕ) :
 
 /-- `Re β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
 theorem re_beta_dirichlet_pos {n j : ℕ} (hj : j ≤ n) : 0 < (beta (dirichlet n) j).re := by
-  sorry
-
-/-- Symmetry of the weights of `D_n`: `β_{n-j}(D_n) = β_j(D_n)` (Lemma 2.1 (2)). -/
-theorem beta_dirichlet_symm {n j : ℕ} (hj : j ≤ n) :
-    beta (dirichlet n) (n - j) = beta (dirichlet n) j := by
   sorry
 
 /-! ### Corollary 7.2 -/
