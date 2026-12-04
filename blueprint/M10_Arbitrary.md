@@ -8,10 +8,10 @@ needs from here.
 
 ## 1. Header
 
-**Depends on** (forms as drafted on 2026-12-04):
+**Depends on** (forms re-checked with `#check` against the merged tree, `main` `004af34`):
 
 * **M00 `Defs.lean`**: `l1Norm`, `beta`, `IsRefPoly`, `conjRecip`.
-* **M01 `Fourier.lean` (owner A)**:
+* **M01 `WeightedL1/Fourier.lean` (owner A)**:
   * `coeff_conjRecip (n p j) : (conjRecip n p).coeff j = if j ≤ n then conj (p.coeff (n - j))
     else 0`;
   * `natDegree_conjRecip_le (n p) : (conjRecip n p).natDegree ≤ n`;
@@ -21,12 +21,11 @@ needs from here.
   * `conjRecip_eval_circle {n p} (hp : p.natDegree ≤ n) (t) :
     (conjRecip n p).eval (exp (↑t * I)) = exp (↑n * ↑t * I) * conj (p.eval (exp (↑t * I)))`;
   * `l1Norm_neg (p) : l1Norm (-p) = l1Norm p`;
-  * `IsRefPoly.im_coeff (hR) (j) : (R.coeff j).im = 0`,
-    `IsRefPoly.beta_symm (hR) {j} (hj : j ≤ n) : beta R (n - j) = beta R j` (M02 draft; or
-    `lemma2_1_symm hR.natDegree_le hR.im_coeff hR.coeff_symm hj`).
-* **M02 `Weights.lean` (owner A)**: `lemma2_1_im`, `lemma2_1_symm`, `lemma2_2`, `lemma2_3`
-  (pinned).
-* **M09 `ConjRecip.lean` (owner E)**: `proposition5_1`.
+  * `IsRefPoly.im_coeff (hR) (j) : (R.coeff j).im = 0`.
+* **M02 `WeightedL1/Weights.lean` (owner A)**: `lemma2_1_im`, `lemma2_1_symm`, `lemma2_2`,
+  `lemma2_3` (pinned); `IsRefPoly.beta_symm (hR) {j} (hj : j ≤ n) : beta R (n - j) = beta R j`
+  (or `lemma2_1_symm hR.natDegree_le hR.im_coeff hR.coeff_symm hj`).
+* **M09 `WeightedL1/ConjRecip.lean` (owner E)**: `proposition5_1`.
 
 **Provides** (README §5 names in bold): **`Qθ`** (definition, skeleton), `eval_Qθ`,
 `coeff_Qθ_apply`, **`coeff_Qθ`**, `coeff_Qθ_eq_mul`, `norm_coeff_Qθ`, `continuous_coeff_Qθ`,
@@ -101,7 +100,8 @@ cosmetic adjustments.  Conventions as in M09 §3: never `congr` on sums of expon
   eval x (C a * p) = a * eval x p`).
 * **`coeff_Qθ_apply`**: `rw [Qθ, coeff_add, coeff_C_mul, coeff_C_mul]` (every `j`, no
   hypothesis).
-* **`coeff_Qθ (hj : j ≤ n)`**: `rw [coeff_Qθ_apply, coeff_conjRecip, if_pos hj]`.  (The
+* **`coeff_Qθ (hj : j ≤ n)`**: `rw [coeff_Qθ_apply, coeff_conjRecip, ite_eq_left hj]` (tested;
+  do not use `if_pos`, deprecated in this Lean, use `ite_eq_left`/`ite_eq_right`).  (The
   hypothesis `j ≤ n` is essential: for `j > n` the true coefficient has no `conj a_{n-j}` term,
   while `n - j = 0` in `ℕ`.)
 * **`coeff_Qθ_eq_mul (hj)`**: `rw [coeff_Qθ _ _ _ hj]`, then with `h : e * E = e'`:
@@ -256,10 +256,17 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
   (`4(‖P‖+‖P‖)/2 = 4‖P‖`).
 * **`continuous_norm_eval_Qθ`**: `simp only [eval_Qθ]; fun_prop` (`fun_prop` handles
   `Polynomial.eval` of a continuous argument; tested on the same shape).
-* **`continuous_l1Norm_Qθ`**: `unfold l1Norm`; `continuous_const.mul
-  (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-  (f := fun θ t => ‖(Qθ n p θ).eval (exp (↑t * I))‖) (continuous_norm_eval_Qθ n p) 0 (2 * π))`
-  (`Function.uncurry f` is definitionally `fun x => f x.1 x.2`).
+* **`continuous_l1Norm_Qθ`**: continuity of parametric interval integrals.  Passing
+  `continuous_norm_eval_Qθ n p` directly as the argument of
+  `intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'` times out at
+  `isDefEq` (referee rv4, finding 3); leave it as a goal.  Tested proof (merged tree):
+  ```lean
+    unfold l1Norm
+    refine continuous_const.mul
+      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 (2 * π))
+    exact continuous_norm_eval_Qθ n p
+  ```
+  (alternative: `unfold l1Norm; simp only [eval_Qθ]; fun_prop`).
 * **`integral_integral_norm_eval_Qθ_swap`**: tested pattern:
   ```lean
     apply MeasureTheory.intervalIntegral_intervalIntegral_swap
@@ -268,11 +275,20 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
       (isCompact_uIcc.prod isCompact_uIcc)).mono_set
       (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
   ```
-* **`lemma6_1 (hp)`** (pinned): `change (2 * π)⁻¹ * ∫ θ in (0:ℝ)..2 * π, l1Norm (Qθ n p θ) = _`;
-  `unfold l1Norm`; `intervalIntegral.integral_const_mul` (pull the inner `(2π)⁻¹` out),
-  `integral_integral_norm_eval_Qθ_swap`, `intervalIntegral.integral_congr` with
-  `integral_norm_eval_Qθ_circle hp`, `intervalIntegral.integral_const_mul` (pull `4` out), then
-  `field_simp; ring` (`(2π)⁻¹ · 4 = 2/π`).
+* **`lemma6_1 (hp)`** (pinned): pull the inner `(2π)⁻¹` out, swap (Fubini), evaluate the inner
+  integral by `integral_norm_eval_Qθ_circle`, pull `4` out.  **Abstract the remaining integral
+  before `field_simp`** (otherwise `field_simp` rewrites `↑t * I` to `I * ↑t` under one binder
+  only and leaves an unprovable goal; referee rv4, finding 4).  Tested proof (merged tree):
+  ```lean
+    change (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = _
+    unfold l1Norm
+    rw [intervalIntegral.integral_const_mul, integral_integral_norm_eval_Qθ_swap,
+      intervalIntegral.integral_congr (g := fun t => 4 * ‖p.eval (exp (↑t * I))‖)
+        (fun t _ => integral_norm_eval_Qθ_circle hp t), intervalIntegral.integral_const_mul]
+    generalize ∫ t in (0 : ℝ)..2 * π, ‖p.eval (exp (↑t * I))‖ = A
+    field_simp
+    ring
+  ```
 * **`integral_l1Norm_Qθ (hp)`**: `lemma6_1 hp` (definitional unfolding of `Qθ`).
 
 ### 3.4 Proposition 6.2 and the chain (6.3)
@@ -290,15 +306,31 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
   under the sum (`Finset.sum_congr`, `hws j` with `j ≤ n` from `Finset.mem_range`), then
   `Finset.sum_range_reflect (fun j => w j * ‖p.coeff j‖) (n + 1)`, whose left side has
   `n + 1 - 1 - j`: `simpa only [add_tsub_cancel_right] using this`.
-* **`integral_weightedCoeff_Qθ_ge (hw hws p)`** ((6.2)–(6.3)):
-  `intervalIntegral.integral_finsetSum` (each summand continuous, hence
-  `Continuous.intervalIntegrable`), `intervalIntegral.integral_const_mul` under the sum
-  (`simp_rw`), then
-  `2/π ∑ w_j|a_j| = (2π)⁻¹ ∑ w_j · 2(|a_j| + |a_{n-j}|)` (by `Finset.mul_sum`,
-  `Finset.sum_add_distrib`, `sum_mul_norm_coeff_reflect hws p`, `field_simp`, `ring`)
-  `≤ (2π)⁻¹ ∑ w_j ∫|coeff_j Q_θ|` (`gcongr`/`Finset.sum_le_sum` and
-  `mul_le_mul_of_nonneg_left (integral_norm_coeff_Qθ_ge p hj) (hw j hj)`).
-  No degree hypothesis on `p` is needed.
+* **`integral_weightedCoeff_Qθ_ge (hw hws p)`** ((6.2)–(6.3)): integral of the finite sum is
+  the sum of integrals (`intervalIntegral.integral_finsetSum`; give `f` explicitly, otherwise it
+  elaborates as a product of functions and the `rw` fails), pull `w j` out
+  (`intervalIntegral.integral_const_mul`), rewrite `2/π ∑ w_j|a_j|` as
+  `(2π)⁻¹ ∑ w_j · 2(|a_j| + |a_{n-j}|)` using `sum_mul_norm_coeff_reflect`, and compare termwise
+  with `integral_norm_coeff_Qθ_ge`.  No degree hypothesis on `p` is needed.  Tested proof (merged
+  tree):
+  ```lean
+    rw [intervalIntegral.integral_finsetSum (f := fun j θ => w j * ‖(Qθ n p θ).coeff j‖)
+      fun j _ => (continuous_const.mul (continuous_coeff_Qθ n p j).norm).intervalIntegrable _ _]
+    simp_rw [intervalIntegral.integral_const_mul]
+    have h2 : ∑ j ∈ Finset.range (n + 1), w j * (2 * (‖p.coeff j‖ + ‖p.coeff (n - j)‖)) =
+        2 * (∑ j ∈ Finset.range (n + 1), w j * ‖p.coeff j‖ +
+          ∑ j ∈ Finset.range (n + 1), w j * ‖p.coeff (n - j)‖) := by
+      rw [← Finset.sum_add_distrib, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    calc 2 / π * ∑ j ∈ Finset.range (n + 1), w j * ‖p.coeff j‖
+        = (2 * π)⁻¹ * ∑ j ∈ Finset.range (n + 1),
+            w j * (2 * (‖p.coeff j‖ + ‖p.coeff (n - j)‖)) := by
+          rw [h2, sum_mul_norm_coeff_reflect hws p]; field_simp; ring
+      _ ≤ _ := by
+          gcongr with j hj
+          · exact hw j (by simp at hj; omega)
+          · exact integral_norm_coeff_Qθ_ge p (by simp at hj; omega)
+  ```
 * **`integral_weightedCoeff_Qθ_le (hR hβ hp)`**: `intervalIntegral.integral_mono_on
   two_pi_pos.le` with continuity-integrability of both sides and `weightedCoeff_Qθ_le`.
 * **`theorem1_1_weighted (hR hβ hp)`** (pinned; Proposition 6.2): `w j := (beta R j).re`;
@@ -618,29 +650,24 @@ end WL1
   shifts the integrand.
 * **G (Lemma B.4, TeX 1913).** "equality is not possible because `sin²(θ/2) > 0` for
   `θ ∈ (0, 2π)`": passing from pointwise strict inequality to strict inequality of integrals uses
-  continuity of both sides (`integral_lt_integral_of_continuousOn_of_le_of_exists_lt`); also the
-  polar decomposition needs `a, b ≠ 0` or an arbitrary angle when `a = 0` or `b = 0` (the
-  formalization uses `|u| e^{i arg u} = u`, valid for `u = 0`).
+  continuity of both sides (`integral_lt_integral_of_continuousOn_of_le_of_exists_lt`).
 * **S (Theorem 1.1, "Equality holds when `p = R`", TeX 103).** Only needs `b_j ≥ 0` and
   Lemma 2.2 (not palindromy nor `β_j ≥ 0`): `theorem1_1_eq`.
-* **S (Corollary 1.2, TeX 1527–1552).** `E` is `2π`-periodic (`Q_{θ+2π} = -Q_θ`), so `E ≡ 0` on
-  all of `ℝ`, which lets M13 choose `θ₀` with `e^{iθ₀} = -a_j/\bar a_{n-j}` without reducing it
-  to `[0, 2π)`.
+* **D (Corollary 1.2, TeX 1527–1552).** The paper picks `θ₀ ∈ [0, 2π)` and has `E = 0` on
+  `[0, 2π]`, which is correct.  The formalization instead proves `E ≡ 0` on all of `ℝ`, using
+  that `E` is `2π`-periodic (`Q_{θ+2π} = -Q_θ`) (`l1Norm_Qθ_eq_weightedCoeff_of_eq`), so M13 can
+  take `θ₀ = arg(...)` without reducing it to `[0, 2π)`.
 
 ## 6. Requests
 
-* **Owner A (M01).** Keep `conjRecip_add`, `conjRecip_C_mul`, `conjRecip_conjRecip`,
+* **Owner A (M01/M02).** Keep `conjRecip_add`, `conjRecip_C_mul`, `conjRecip_conjRecip`,
   `coeff_conjRecip`, `natDegree_conjRecip_le`, `conjRecip_eval_circle`, `l1Norm_neg`,
   `IsRefPoly.im_coeff`, `IsRefPoly.beta_symm` with the forms quoted in §1 (the first two are not
   in README §5; the fallback for `conjRecip_Qθ` is in §3.1).
-* **Owner F (M13) — name clash.** F's draft `WeightedL1/Equality/Corollary.lean` (commit
-  `166aba0`) declares `WL1.norm_coeff_Qθ` and `WL1.conjRecip_eq_of_Qθ_eq_zero`, which M10 provides
-  (M13 imports M10, so the duplicates will not compile).  The M10 statements are now literally
-  F's (same binders and argument order: `norm_coeff_Qθ {n} (p) {j} (hj : j ≤ n) (θ)`,
-  `conjRecip_eq_of_Qθ_eq_zero {n} {p} {θ₀} (h : Qθ n p θ₀ = 0)`), so F only has to delete its
-  copies.  F's `continuous_defect`, `defect_nonneg`, `integral_defect_eq_zero`, `defect_eq_zero`
-  can be proved from `continuous_l1Norm_Qθ`, `continuous_weightedCoeff_Qθ`,
-  `weightedCoeff_Qθ_le`, `l1Norm_Qθ_eq_weightedCoeff_of_eq`.
+* **Owner F (M13) — name clash: resolved** in bp-F `4bc8570` (merged in `bcec694`): M13 no
+  longer declares `norm_coeff_Qθ`, `conjRecip_eq_of_Qθ_eq_zero` etc. and uses M10's forms.
+  (Optional for later, together with M13's call sites: unify the binder order of
+  `coeff_Qθ`/`coeff_Qθ_eq_mul` with that of `norm_coeff_Qθ`; not done now.)
 * **Owner F (M13).** The equality chain is packaged as `l1Norm_Qθ_eq_weightedCoeff_of_eq` (for
   every `θ : ℝ`) and `conjRecip_eq_of_Qθ_eq_zero`; `integral_weightedCoeff_Qθ_ge` is stated for
   arbitrary nonnegative symmetric weights `w`.  Ask if you need another form.
