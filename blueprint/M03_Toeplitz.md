@@ -906,7 +906,14 @@ theorem lemma7_6 {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
 
 ## 12. Implementation notes
 
-(to be filled by implementers)
+T03 (OpNorm.lean, Basic.lean): all 48 declarations proved following the blueprint.
+* `norm_toLp_sq`: `rw [EuclideanSpace.norm_sq_eq]` closes the goal (no trailing `rfl`).
+* `adjoint_apply_apply_eq_of_norm_apply_eq`: the real part of the inner product is computed by
+  `simp [pow_two, Complex.mul_re]` (the coercions are `RCLike.ofReal`).
+* `toeplitz_mul_toeplitz_apply`: new private helper `sum_range_reflect_mul`
+  (`∑ a(n-m) b m = ∑ a k b(n-k)`), avoiding a `set n` whose equation the linter flags.
+* `if_pos` replaced by `simp only [show … by omega, ↓reduceIte]` (deprecated).
+* (3.1 and 5.5 recipes pasted verbatim; they compile.)
 
 ## 13. Appendix: tested assembly proofs
 
