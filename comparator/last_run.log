@@ -1,0 +1,42 @@
+Resolving dependencies
+Building WL1Challenge
+⚠ [18250/18252] Replayed WL1Challenge
+warning: WL1Challenge.lean:105:8: declaration uses `sorry`
+warning: WL1Challenge.lean:110:8: declaration uses `sorry`
+warning: WL1Challenge.lean:116:8: declaration uses `sorry`
+warning: WL1Challenge.lean:119:8: declaration uses `sorry`
+warning: WL1Challenge.lean:125:8: declaration uses `sorry`
+warning: WL1Challenge.lean:132:8: declaration uses `sorry`
+warning: WL1Challenge.lean:138:8: declaration uses `sorry`
+warning: WL1Challenge.lean:146:8: declaration uses `sorry`
+warning: WL1Challenge.lean:156:8: declaration uses `sorry`
+warning: WL1Challenge.lean:166:8: declaration uses `sorry`
+warning: WL1Challenge.lean:174:8: declaration uses `sorry`
+warning: WL1Challenge.lean:183:8: declaration uses `sorry`
+warning: WL1Challenge.lean:191:8: declaration uses `sorry`
+warning: WL1Challenge.lean:196:8: declaration uses `sorry`
+warning: WL1Challenge.lean:203:8: declaration uses `sorry`
+warning: WL1Challenge.lean:210:8: declaration uses `sorry`
+warning: WL1Challenge.lean:214:8: declaration uses `sorry`
+warning: WL1Challenge.lean:221:8: declaration uses `sorry`
+warning: WL1Challenge.lean:235:8: declaration uses `sorry`
+warning: WL1Challenge.lean:245:8: declaration uses `sorry`
+warning: WL1Challenge.lean:254:8: declaration uses `sorry`
+warning: WL1Challenge.lean:259:8: declaration uses `sorry`
+warning: WL1Challenge.lean:270:8: declaration uses `sorry`
+warning: WL1Challenge.lean:278:8: declaration uses `sorry`
+warning: WL1Challenge.lean:287:8: declaration uses `sorry`
+warning: WL1Challenge.lean:297:8: declaration uses `sorry`
+warning: WL1Challenge.lean:303:8: declaration uses `sorry`
+warning: WL1Challenge.lean:311:8: declaration uses `sorry`
+warning: WL1Challenge.lean:319:8: declaration uses `sorry`
+warning: WL1Challenge.lean:332:8: declaration uses `sorry`
+Build completed successfully (18252 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, WL1.lemma2_1_im, WL1.lemma2_1_symm, WL1.lemma2_1_norm_le, WL1.lemma2_2, WL1.lemma2_3, WL1.theorem4_2, WL1.proposition4_3, WL1.proposition4_4, WL1.corollary4_7, WL1.proposition5_1, WL1.lemma6_1, WL1.theorem1_1, WL1.theorem1_1_weighted, WL1.theorem1_1_eq, WL1.lemma7_1, WL1.lemma7_1_pos, WL1.corollary7_2, WL1.lemma7_3, WL1.lemma7_4, WL1.lemma7_5, WL1.lemma7_6, WL1.lemma7_7, WL1.corollary1_2_eq_iff, WL1.corollary1_2_unique, WL1.lemmaB_1, WL1.lemmaB_2, WL1.lemmaB_3, WL1.lemmaB_4, WL1.lemmaB_5, WL1.lemmaB_6, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from WL1Challenge
+Building WL1Solution
+Build completed successfully (18304 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, WL1.lemma2_1_im, WL1.lemma2_1_symm, WL1.lemma2_1_norm_le, WL1.lemma2_2, WL1.lemma2_3, WL1.theorem4_2, WL1.proposition4_3, WL1.proposition4_4, WL1.corollary4_7, WL1.proposition5_1, WL1.lemma6_1, WL1.theorem1_1, WL1.theorem1_1_weighted, WL1.theorem1_1_eq, WL1.lemma7_1, WL1.lemma7_1_pos, WL1.corollary7_2, WL1.lemma7_3, WL1.lemma7_4, WL1.lemma7_5, WL1.lemma7_6, WL1.lemma7_7, WL1.corollary1_2_eq_iff, WL1.corollary1_2_unique, WL1.lemmaB_1, WL1.lemmaB_2, WL1.lemmaB_3, WL1.lemmaB_4, WL1.lemmaB_5, WL1.lemmaB_6, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from WL1Solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+exit=0
