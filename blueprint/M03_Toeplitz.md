@@ -40,7 +40,8 @@ For Toeplitz matrices we go one step further and index vectors by `ℕ`: `tconv 
 Lemma 7.6 become manipulations of sums over `Finset.range` (no `Fin` arithmetic).
 
 Route differences with the paper (NOTEBOOK candidates in §10):
-* Lemma B.3: "by the spectral theorem" is replaced by the elementary computation
+* Lemma B.3: the paper's (valid but terse) appeal to the spectral theorem at line 1858 is
+  replaced by the shorter elementary computation
   `‖T*Ty − ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² − ‖Ty‖²) = 0` for a norm-attaining `y`
   (`adjoint_apply_apply_eq_of_norm_apply_eq`); positivity of `y` is proved via
   `(Ay)_d > 0` and `(Aᴴ A y)_i ≥ A_{di}(Ay)_d`, equivalent to the paper's `(A*A)_{ij} > 0`.
@@ -51,7 +52,8 @@ Route differences with the paper (NOTEBOOK candidates in §10):
 **Lean conventions used throughout (all verified in this Mathlib).**
 * `open scoped Matrix` is needed for `*ᵥ` and `ᴴ` (already in the file headers).
 * `(A *ᵥ x) i` unfolds definitionally to `∑ j, A i j * x j` (`Matrix.mulVec`, `dotProduct`);
-  `simp only [Matrix.mulVec, dotProduct]` or `show ‖∑ j, B i j * x j‖ ≤ _` both work.
+  use `simp only [Matrix.mulVec, dotProduct]` or `change ‖∑ j, B i j * x j‖ ≤ _` (not `show`:
+  under `mathlibStandardSet`, `show` used to change the goal triggers a linter warning).
 * ComplexOrder (scoped, opened in the header): `Complex.le_def : z ≤ w ↔ z.re ≤ w.re ∧ z.im =
   w.im`, `Complex.lt_def`, `Complex.nonneg_iff : 0 ≤ z ↔ 0 ≤ z.re ∧ 0 = z.im`, `Complex.pos_iff`,
   `Complex.zero_le_real`, `Complex.real_le_real`.  ℂ is an ordered ring under it: `mul_pos`,
@@ -167,25 +169,43 @@ Hypotheses: `‖a‖ ≤ 1`, `opNorm X ≤ 1`, `hW : (1 + conj a • X) * W = 1`
 ## 3. `Toeplitz/OpNorm.lean`: maximizers and the eigenvector identity
 
 ### 3.1 `exists_sum_norm_sq_eq_one_and_eq_opNorm` (`[Nonempty ι]`)
-Let `T := Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) A`, `E := EuclideanSpace ℂ ι`,
-`S := Metric.sphere (0 : E) 1`.
-1. `S` is compact: `isCompact_sphere 0 1` (E is proper, finite-dimensional).
-2. `S` is nonempty: `v₀ := WithLp.toLp 2 (Pi.single i₀ (1 : ℂ))` with
-   `i₀ := Classical.arbitrary ι`; `‖v₀‖ ^ 2 = 1` by `norm_toLp_sq` and `Pi.single_apply`,
-   `Finset.sum_ite_eq'`; hence `‖v₀‖ = 1` (`sq_eq_one_iff_of_nonneg`/`pow_eq_one_iff_of_nonneg`
-   or `sq_eq_sq₀`), `mem_sphere_zero_iff_norm`.  (`NormedSpace.sphere_nonempty` would also do if
-   the `NontrivialTopology E` instance is found.)
-3. `IsCompact.exists_isMaxOn hS hne (continuous_norm.comp T.continuous).continuousOn` gives
-   `v ∈ S` maximizing `w ↦ ‖T w‖` on `S`.
-4. `‖T‖ ≤ ‖T v‖`: `T.opNorm_le_bound (norm_nonneg _) fun w => ?_`.  If `w = 0`, trivial
-   (`map_zero`, `norm_zero`).  Otherwise `u := ((‖w‖⁻¹ : ℝ) : ℂ) • w ∈ S` (`norm_smul`,
-   `Complex.norm_real`, `norm_inv`, `inv_mul_cancel₀ (norm_ne_zero_iff.2 hw)`), and
-   `T w = (‖w‖ : ℂ) • T u` (`map_smul`, `smul_smul`, `Complex.ofReal_inv`,
-   `mul_inv_cancel₀`), so `‖T w‖ = ‖w‖ * ‖T u‖ ≤ ‖T v‖ * ‖w‖`.
-5. `‖T v‖ ≤ ‖T‖ * ‖v‖ = ‖T‖` (`ContinuousLinearMap.le_opNorm`), so `‖T v‖ = ‖T‖ = opNorm A`.
-6. `x := v.ofLp`.  `∑ ‖x i‖² = ‖v‖² = 1` (`EuclideanSpace.norm_sq_eq`); `T v = toLp (A *ᵥ x)`
-   (`← WithLp.toLp_ofLp 2 v`, `Matrix.toEuclideanCLM_toLp`), hence
-   `∑ ‖(A *ᵥ x) i‖² = ‖T v‖² = opNorm A ^ 2` (`norm_toLp_sq`).
+Mathematics: the unit sphere `S` of `E := EuclideanSpace ℂ ι` is compact and nonempty, so
+`w ↦ ‖T w‖` (`T := Matrix.toEuclideanCLM A`) attains its maximum on `S` at some `v`; scaling
+shows `‖T w‖ ≤ ‖T v‖ ‖w‖` for every `w`, so `‖T‖ ≤ ‖T v‖ ≤ ‖T‖`; then `x := v.ofLp`.
+Tested proof (referee rv2, appendix; compiles in a `module` file with the project linters):
+```lean
+  set T := Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) A
+  set S := Metric.sphere (0 : EuclideanSpace ℂ ι) 1
+  have hS : IsCompact S := isCompact_sphere 0 1
+  have hne : S.Nonempty := NormedSpace.sphere_nonempty.2 zero_le_one
+  obtain ⟨v, hv, hmax⟩ := hS.exists_isMaxOn hne (continuous_norm.comp T.continuous).continuousOn
+  have hv1 : ‖v‖ = 1 := mem_sphere_zero_iff_norm.1 hv
+  have hle : ‖T‖ ≤ ‖T v‖ := by
+    refine T.opNorm_le_bound (norm_nonneg _) fun w => ?_
+    by_cases hw : w = 0
+    · simp [hw]
+    · have hwn : ‖w‖ ≠ 0 := norm_ne_zero_iff.2 hw
+      set u := ((‖w‖⁻¹ : ℝ) : ℂ) • w
+      have hu : u ∈ S := by
+        rw [mem_sphere_zero_iff_norm, norm_smul, Complex.norm_real, norm_inv, norm_norm,
+          inv_mul_cancel₀ hwn]
+      have hTw : T w = (‖w‖ : ℂ) • T u := by
+        rw [map_smul, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hwn, Complex.ofReal_one,
+          one_smul]
+      have := hmax hu
+      simp only [Set.mem_ofPred_eq, Function.comp_apply] at this
+      rw [hTw, norm_smul, Complex.norm_real, norm_norm]
+      nlinarith [norm_nonneg w]
+  have hge : ‖T v‖ ≤ ‖T‖ := by simpa [hv1] using T.le_opNorm v
+  refine ⟨v.ofLp, ?_, ?_⟩
+  · rw [← EuclideanSpace.norm_sq_eq, hv1, one_pow]
+  · have : T v = WithLp.toLp 2 (A *ᵥ v.ofLp) := by
+      rw [← Matrix.toEuclideanCLM_toLp, WithLp.toLp_ofLp]
+    rw [← norm_toLp_sq, ← this, le_antisymm hge hle]
+    rfl
+```
+(`NormedSpace.sphere_nonempty` finds the `NontrivialTopology` instance of `EuclideanSpace ℂ ι`
+under `[Nonempty ι]`.)
 
 Optional shortcut (Tau Ceti, not vendored): `Matrix.exists_unit_eigenvector_conjTranspose_mul_self`
 in `TauCeti/Analysis/Matrix/Eigenvalues/OperatorNorm.lean` gives a unit `v` with
@@ -301,8 +321,20 @@ and `Fin.sum_univ_eq_sum_range (fun j => ‖x j‖ ^ 2)`.
 
 ### 5.5 `opNorm_toeplitz_le_of_tconv`
 `opNorm_le_of_sum_norm_sq_le hM fun y => ?_`.  Put `x : ℕ → ℂ := fun j => if h : j < d + 1 then
-y ⟨j, h⟩ else 0`; then `(fun j : Fin (d+1) => x j) = y` (`funext j; simp [x, j.isLt]`).  Rewrite
-`y` by this, use 5.3 and `Fin.sum_univ_eq_sum_range` as in 5.4, and apply `h x`.
+y ⟨j, h⟩ else 0`; then `(fun j : Fin (d+1) => x j) = y`.  Rewrite `y` by this, use 5.3 and
+`Fin.sum_univ_eq_sum_range` as in 5.4, and apply `h x`.  Tested (note `↓reduceDIte`: a plain
+`simp [x, j.isLt]` does not close the `funext` goal):
+```lean
+  refine opNorm_le_of_sum_norm_sq_le hM fun y => ?_
+  set x : ℕ → ℂ := fun j => if h : j < d + 1 then y ⟨j, h⟩ else 0
+  have hxy : (fun j : Fin (d + 1) => x j) = y := by
+    funext j; simp only [x, j.isLt, ↓reduceDIte]
+  rw [← hxy]
+  simp only [toeplitz_mulVec_apply]
+  rw [Fin.sum_univ_eq_sum_range (fun i => ‖tconv c x i‖ ^ 2) (d + 1),
+    Fin.sum_univ_eq_sum_range (fun j => ‖x j‖ ^ 2) (d + 1)]
+  exact h x
+```
 
 ## 6. `Toeplitz/Basic.lean`: norm estimates
 
@@ -379,7 +411,7 @@ Notation `T(R) := toeplitz d (fun k => coeff k R)`, `X := T(Q)`, `Y := T(P)`,
 `0` (`Finset.sum_eq_zero_iff_of_nonneg`, `Finset.mem_univ`); `mul_eq_zero` and `‖x_j‖ ≠ 0`
 (`hx j`) give `a_j = ‖b_j‖`.
 
-### 7.2 `norm_mulVec_eq_sum_of_opNorm_eq` (paper lines 1838–1856)
+### 7.2 `norm_mulVec_eq_sum_of_opNorm_eq` (paper lines 1840–1856)
 Let `s i := ∑ j, (A i j).re * ‖x j‖`, `y := fun j => (‖x j‖ : ℂ)`, `N := opNorm B = opNorm A`.
 1. From `hdom`: `(A i j).im = 0` and `‖B i j‖ ≤ (A i j).re` (`Complex.le_def`); `s i ≥ 0`.
 2. `‖(A *ᵥ y) i‖ = s i` (`mulVec_ofReal_norm`, `Complex.norm_of_nonneg`).
@@ -393,7 +425,7 @@ Let `s i := ∑ j, (A i j).re * ‖x j‖`, `y := fun j => (‖x j‖ : ℂ)`, `
    (`Finset.sum_eq_zero_iff_of_nonneg`), so `(s i)² = ‖(B x)_i‖²` and `s i = ‖(B x)_i‖`
    (`sq_eq_sq₀`).
 
-### 7.3 `conjTranspose_mulVec_mulVec_pos` (paper lines 1861–1872, rearranged)
+### 7.3 `conjTranspose_mulVec_mulVec_pos` (paper lines 1861–1873, rearranged)
 1. `hA0 : ∀ i j, 0 ≤ A i j` (`j ≤ i`: `(hA i j h).le`; else `hAu i j (not_le.1 h) ▸ le_rfl`).
 2. `z := A *ᵥ y`; `0 ≤ z k` (`Finset.sum_nonneg`, `mul_nonneg`).
 3. `Function.ne_iff.1 hy0` gives `j₀` with `y j₀ ≠ 0`, so `0 < y j₀`
@@ -439,8 +471,10 @@ Induction on `n`.  `zero`: `simp`.  `succ`: `2 * (n + 1) = 2 * n + 1 + 1` (`by r
 `Finset.sum_range_succ` twice on the left, once on the right, `ih`, `add_assoc`.
 
 ### 8.2 `tconv_eq_zero_of_left`, `tconv_eq_zero_of_right`
-`unfold tconv; exact Finset.sum_eq_zero fun j hj => by rw [hc (i - j) (Nat.sub_le i j), zero_mul]`
-(resp. `hx j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))`, `mul_zero`).
+`unfold tconv; exact Finset.sum_eq_zero fun j _ => by rw [hc (i - j) (Nat.sub_le i j), zero_mul]`
+(the membership hypothesis is unused here: write `_`, not `hj`).  `_right`:
+`unfold tconv; exact Finset.sum_eq_zero fun j hj => by rw [hx j (Nat.lt_succ_iff.1
+(Finset.mem_range.1 hj)), mul_zero]` (tested).
 
 ### 8.3 `tconv_two_mul_add_one`
 Unfold `tconv`.  `range (2 * r + 1 + 1) = range (2 * (r + 1))` (`congr 1; ring`); apply
@@ -476,14 +510,34 @@ is `tconv c_even x_e (r + 1)` (`Finset.sum_range_succ` on the right; for `s = r+
 
 ### 8.6 `opNorm_toeplitz_odd_le` (no hypothesis)
 `opNorm_toeplitz_le_of_tconv (opNorm_nonneg _) fun x => ?_`; `N := opNorm (toeplitz (2m+1) c)`;
-`x̃ := fun i => if i % 2 = 0 then x (i / 2) else 0`; `x̃ (2s) = x s`, `x̃ (2s+1) = 0` (`omega`
-for the parities, `Nat.mul_div_cancel_left`).
-1. For every `r`: `tconv c x̃ (2r+1) = tconv c_odd x r` (8.3: `(fun s => x̃ (2s)) = x` by
-   `funext`, and `tconv_eq_zero_of_right` for the second term).
+`x̃ := fun i => if i % 2 = 0 then x (i / 2) else 0`; `x̃ (2s) = x s`, `x̃ (2s+1) = 0`.
+1. For every `r`: `tconv c x̃ (2r+1) = tconv c_odd x r` (8.3: `(fun s => x̃ (2s)) = x`, and
+   `tconv_eq_zero_of_right` for the second term).
 2. `∑_{r<m+1} ‖tconv c_odd x r‖² = ∑_{r<m+1} ‖tconv c x̃ (2r+1)‖² ≤
    ∑_{r<m+1} (‖tconv c x̃ (2r)‖² + ‖tconv c x̃ (2r+1)‖²)` (`le_add_of_nonneg_left`)
    `= ∑_{i<2m+2} ‖tconv c x̃ i‖²` (`sum_range_two_mul`) `≤ N² ∑_{i<2m+2} ‖x̃ i‖²` (5.4)
    `= N² ∑_{s<m+1} ‖x s‖²` (`sum_range_two_mul`, `x̃` facts, `add_zero`).
+
+**Pitfall** (rv2): do not rewrite `2 * m + 1 + 1 = 2 * (m + 1)` in a term that mentions
+`toeplitz (2 * m + 1) c` ("motive is not type correct": the matrix type is
+`Fin (2 * m + 1 + 1)`).  Rewrite the `Finset.range` instead.  Tested proof:
+```lean
+  refine opNorm_toeplitz_le_of_tconv (opNorm_nonneg _) fun x => ?_
+  set x' : ℕ → ℂ := fun i => if i % 2 = 0 then x (i / 2) else 0
+  have he : ∀ s, x' (2 * s) = x s := fun s => by simp [x']
+  have ho : ∀ s, x' (2 * s + 1) = 0 := fun s => by simp [x', Nat.add_mod]
+  have hrow : ∀ r, tconv c x' (2 * r + 1) = tconv (fun k => c (2 * k + 1)) x r := fun r => by
+    rw [tconv_two_mul_add_one, tconv_eq_zero_of_right _ (fun k _ => ho k), add_zero]
+    simp only [he]
+  have h2 := sum_norm_sq_tconv_le (2 * m + 1) c x'
+  have hr : Finset.range (2 * m + 1 + 1) = Finset.range (2 * (m + 1)) := by ring_nf
+  rw [hr, sum_range_two_mul, sum_range_two_mul] at h2
+  simp only [he, ho, hrow, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+    add_zero] at h2
+  refine le_trans ?_ h2
+  exact Finset.sum_le_sum fun r _ => le_add_of_nonneg_left (sq_nonneg _)
+```
+The same `range` rewrite is the way to do step 1 of 8.5.
 
 ### 8.7 `lemma7_6`
 `le_antisymm (opNorm_toeplitz_two_mul_add_one_le hc) (opNorm_toeplitz_odd_le m c)`.
@@ -566,7 +620,7 @@ theorem exists_sum_norm_sq_eq_one_and_eq_opNorm [Nonempty ι] (A : Matrix ι ι 
 
 /-- A vector at which a bounded operator on a Hilbert space attains its norm is an eigenvector
 of `T* T` for the eigenvalue `‖T‖²`:
-`‖T*Ty - ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² - ‖Ty‖²) = 0` (NOTEBOOK candidate C-10). -/
+`‖T*Ty - ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² - ‖Ty‖²) = 0` (a short route to line 1858; NOTEBOOK C-10). -/
 theorem adjoint_apply_apply_eq_of_norm_apply_eq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (T : E →L[ℂ] E) {y : E}
     (hy : ‖T y‖ = ‖T‖ * ‖y‖) :
@@ -741,7 +795,7 @@ theorem norm_eq_of_norm_sum_mul_eq {κ : Type*} [Fintype κ] {b x : κ → ℂ} 
     (hb : ∀ j, ‖b j‖ ≤ a j) (hx : ∀ j, 0 < ‖x j‖)
     (h : ‖∑ j, b j * x j‖ = ∑ j, a j * ‖x j‖) : ∀ j, ‖b j‖ = a j := by sorry
 
-/-- First half of Lemma B.3 (lines 1838–1856): if `|B_ij| ≤ A_ij`, `‖A‖ = ‖B‖` and `x` is a unit
+/-- First half of Lemma B.3 (lines 1840–1856): if `|B_ij| ≤ A_ij`, `‖A‖ = ‖B‖` and `x` is a unit
 vector at which `B` attains its norm, then with `y = |x|` all the inequalities
 `|(Bx)_i| ≤ ∑_j A_ij |x_j| = (Ay)_i` are equalities, and `A` attains its norm at `y`. -/
 theorem norm_mulVec_eq_sum_of_opNorm_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -751,7 +805,7 @@ theorem norm_mulVec_eq_sum_of_opNorm_eq {ι : Type*} [Fintype ι] [DecidableEq �
       ∑ i, ‖(A *ᵥ fun j => (‖x j‖ : ℂ)) i‖ ^ 2 =
         opNorm A ^ 2 * ∑ i, ‖(‖x i‖ : ℂ)‖ ^ 2 := by sorry
 
-/-- Positivity (lines 1861–1872): for a lower triangular `A` with positive entries on and below
+/-- Positivity (lines 1861–1873): for a lower triangular `A` with positive entries on and below
 the diagonal and a nonzero `y ≥ 0`, every coordinate of `Aᴴ A y` is positive. -/
 theorem conjTranspose_mulVec_mulVec_pos {d : ℕ} {A : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
     (hA : ∀ i j, j ≤ i → 0 < A i j) (hAu : ∀ i j, i < j → A i j = 0) {y : Fin (d + 1) → ℂ}
@@ -814,31 +868,30 @@ theorem lemma7_6 {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
 
 ## 10. NOTEBOOK candidates
 
-- **B3-1 (G)**, Lemma B.3, line 1858: "By the spectral theorem, `A*Ay = ‖A‖²y`".  The claim is
-  that a unit vector `y` with `‖Ay‖ = ‖A‖` is an eigenvector of `A*A` for `‖A‖²`; this is not
-  the spectral theorem but the identity `‖A*Ay − ‖A‖²y‖² = ‖A*Ay‖² − 2‖A‖²‖Ay‖² + ‖A‖⁴ ≤
-  ‖A‖²(‖A‖² − ‖Ay‖²) = 0` (uses only `‖A*‖ = ‖A‖`).  Confirms coordinator candidate C-10.
-  Formalized as `adjoint_apply_apply_eq_of_norm_apply_eq`.
-- **B3-2 (G)**, Lemma B.3, line 1838: "Choose a unit vector `x` with `‖Bx‖ = ‖B‖`" — existence
-  needs compactness of the unit sphere (finite dimension); implicit, standard.
-  (`exists_sum_norm_sq_eq_one_and_eq_opNorm`.)
-- **B3-3 (S)**, Lemma B.3, lines 1861–1872: positivity of `y` can be obtained without the entries
-  of `A*A`: `(Ay)_d = ∑_j A_{dj} y_j > 0` and `(A*Ay)_i ≥ A_{di}(Ay)_d > 0`.  (Same idea as
-  `(A*A)_{ij} ≥ A_{di}A_{dj}`; either is fine.)
-- **76-1 (S)**, Lemma 7.6, lines 1335–1349: the lower bound `‖T_n(c)‖ ≥ ‖B‖ =
+(Verdicts of the referee report `reviews/rv2_M03-M07.md` applied.)
+
+- **B3-1 (S)** = coordinator C-10, Lemma B.3, line 1858: "By the spectral theorem,
+  `A*Ay = ‖A‖²y`".  The argument is valid but terse (expand `y` in an orthonormal eigenbasis of
+  `A*A`: `∑ λ_i |y_i|² = ‖Ay‖² = λ_max ∑ |y_i|²` forces `y` into the top eigenspace).  The
+  formalization takes the shorter route `‖A*Ay − ‖A‖²y‖² = ‖A*Ay‖² − 2‖A‖²‖Ay‖² + ‖A‖⁴‖y‖² ≤
+  ‖A‖²(‖A‖²‖y‖² − ‖Ay‖²) = 0` (uses only `‖A*‖ = ‖A‖`): `adjoint_apply_apply_eq_of_norm_apply_eq`.
+  (The norm-attaining unit vector of line 1840 exists by compactness in finite dimension:
+  `exists_sum_norm_sq_eq_one_and_eq_opNorm`.)
+- **B3-3 (S, optional)**, Lemma B.3, lines 1861–1873: positivity of `y` can be obtained without
+  the entries of `A*A`: `(Ay)_d = ∑_j A_{dj} y_j > 0` and `(A*Ay)_i ≥ A_{di}(Ay)_d > 0`
+  (an equivalent rearrangement of `(A*A)_{ij} ≥ A_{di}A_{dj}`).
+- **76-1 (S)**, Lemma 7.6, lines 1341–1349: the lower bound `‖T_n(c)‖ ≥ ‖B‖ =
   ‖T_m(c_1, c_3, …)‖` does not use the hypothesis `c_{2j} = 0` (`B` is the submatrix of odd rows
   and even columns of `T_n(c)`); only the upper bound does.  Formalized as
   `opNorm_toeplitz_odd_le` without hypothesis.
 - **76-2 (D)**, Lemma 7.6: the formalization avoids the row/column permutation and the block
   matrix `M`; it works with `ℕ`-indexed vectors (`tconv`) and splits sums by parity
   (`sum_range_two_mul`, `tconv_two_mul_add_one`, `tconv_two_mul_add_two`).
-- **43-1 (S)**, Proposition 4.3, lines 329–339: "where `φ_j ≥ 0`" is implied by `|c_j| ≤ φ_j`
-  (coordinator C-7); the formalized domination lemma `opNorm_toeplitz_le_of_norm_le` takes the
-  single hypothesis `(‖c k‖ : ℂ) ≤ a k` (ComplexOrder), which contains `a_k ∈ ℝ_{≥0}`.
-- **43-2 (G, minor)**, Proposition 4.3, line 360: `‖T_d(φ)|x|‖ ≤ ‖T_d(φ)‖ ‖|x|‖` and
-  `‖|x|‖ = ‖x‖` are used silently; fine.
-- **73-1 (S)**, Lemma 7.3, line 1027: `‖T_d(η/ρ)‖ = ‖T_d(η)‖/ρ` is homogeneity of the operator
-  norm (`opNorm_toeplitz_smul`).
+- (Proposition 4.3, "`φ_j ≥ 0`" implied by `|c_j| ≤ φ_j`: merged into M07's **CF-3** = C-7; the
+  domination lemma `opNorm_toeplitz_le_of_norm_le` takes the single ComplexOrder hypothesis
+  `(‖c k‖ : ℂ) ≤ a k`.)
+- Rejected by rv2 and dropped: B3-2 (existence of a maximizer; kept as a remark in B3-1), 43-2
+  (`‖|x|‖ = ‖x‖` is standard), 73-1 (homogeneity is exactly what the paper uses).
 
 ## 11. Requests
 
@@ -857,11 +910,13 @@ theorem lemma7_6 {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
 
 ## 13. Appendix: tested assembly proofs
 
-The following proofs were compiled (no errors, no warnings besides `sorry`) in a scratch file
-importing the scaffold (`WeightedL1.Toeplitz`).  They only use the helpers of this module, so
-they can be pasted as the proofs of the corresponding declarations (replace `example` by the
-declaration; the statements are identical).  `↓reduceIte` with a `show (j : ℕ) ≤ i from _`
-simp argument replaces the deprecated `if_pos`/`if_neg`.
+The following proofs were compiled (no errors, no warnings besides `sorry`, project linters
+`weak.linter.mathlibStandardSet` and `unusedVariables.analyzeTactics` on) in a scratch file
+importing the merged tree (`import WeightedL1`, main `914da42`).  They only use the helpers of
+this module, so they can be pasted as the proofs of the corresponding declarations (replace
+`example` by the declaration; the statements are identical).  `↓reduceIte` with a
+`show (j : ℕ) ≤ i from _` simp argument replaces the deprecated `if_pos`/`if_neg`.  (rv2:
+long lines wrapped; `intro i j _` in `lemmaB_3`, the hypothesis `j ≤ i` being unused.)
 
 ```lean
 -- proof of `opNorm_toeplitz_mobius_le_one`
@@ -898,7 +953,8 @@ example {n : ℕ} {P P' S : PowerSeries ℂ}
   rw [toeplitz_mul, toeplitz_mul] at h1
   have h2 : toeplitz n (fun k => PowerSeries.coeff k P) =
       toeplitz n (fun k => PowerSeries.coeff k P') := by
-    calc _ = toeplitz n (fun k => PowerSeries.coeff k P) * toeplitz n (fun k => PowerSeries.coeff k S) *
+    calc _ = toeplitz n (fun k => PowerSeries.coeff k P) *
+          toeplitz n (fun k => PowerSeries.coeff k S) *
           toeplitz n (fun k => PowerSeries.coeff k S⁻¹) := by
             rw [Matrix.mul_assoc, toeplitz_mul_inv n hS, Matrix.mul_one]
       _ = _ := by rw [h1, Matrix.mul_assoc, toeplitz_mul_inv n hS, Matrix.mul_one]
@@ -930,7 +986,7 @@ example {d : ℕ} {A B : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
     rw [heig] at h
     refine lt_of_le_of_ne (norm_nonneg _) fun h0 => ?_
     simp [← h0] at h
-  intro i j hji
+  intro i j _
   have hb : ∀ j, ‖B i j‖ ≤ (A i j).re := fun j => by
     have := (Complex.le_def.1 (hdom i j)).1; simpa using this
   have := norm_eq_of_norm_sum_mul_eq (b := fun j => B i j) (a := fun j => (A i j).re) hb hpos
@@ -968,7 +1024,8 @@ example {d : ℕ} {e : ℕ → ℂ} (he : e 0 = 0) :
     simp only [tconv_succ_of_eq_zero he, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
       not_false_eq_true, zero_pow, add_zero]
     refine (sum_norm_sq_tconv_le d (fun k => e (k + 1)) x).trans ?_
-    have hs : ∑ j ∈ Finset.range (d + 1), ‖x j‖ ^ 2 ≤ ∑ j ∈ Finset.range (d + 1 + 1), ‖x j‖ ^ 2 := by
+    have hs : ∑ j ∈ Finset.range (d + 1), ‖x j‖ ^ 2 ≤
+        ∑ j ∈ Finset.range (d + 1 + 1), ‖x j‖ ^ 2 := by
       rw [Finset.sum_range_succ (fun j => ‖x j‖ ^ 2) (d + 1)]
       exact le_add_of_nonneg_right (sq_nonneg ‖x (d + 1)‖)
     exact mul_le_mul_of_nonneg_left hs (sq_nonneg _)

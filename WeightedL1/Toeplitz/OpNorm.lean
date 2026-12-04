@@ -112,7 +112,7 @@ theorem exists_sum_norm_sq_eq_one_and_eq_opNorm [Nonempty ι] (A : Matrix ι ι 
 
 /-- A vector at which a bounded operator on a Hilbert space attains its norm is an eigenvector
 of `T* T` for the eigenvalue `‖T‖²`:
-`‖T*Ty - ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² - ‖Ty‖²) = 0` (NOTEBOOK candidate C-10). -/
+`‖T*Ty - ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² - ‖Ty‖²) = 0` (a short route to line 1858; NOTEBOOK C-10). -/
 theorem adjoint_apply_apply_eq_of_norm_apply_eq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (T : E →L[ℂ] E) {y : E}
     (hy : ‖T y‖ = ‖T‖ * ‖y‖) :

@@ -18,8 +18,7 @@ results: `theorem4_2`, `proposition4_3`.
   `eq_zero_of_opNorm_toeplitz_le_one`, `opNorm_toeplitz_of_eq_zero`,
   `opNorm_toeplitz_succ_of_eq_zero`, `opNorm_toeplitz_mobius_le_one`, `coeff_eq_of_coeff_mul_eq`,
   `opNorm_toeplitz_le_of_norm_le`, `opNorm_toeplitz_smul`.
-* M04 (`Jets`, owner C, written in parallel; forms checked against `wt/bp-C` commit `24d5d91`,
-  quoted in §11): `HasJet`; `taylorCoeff_zero` (`taylorCoeff F 0 = F 0`), `taylorCoeff_congr`
+* M04 (`WeightedL1/Jets.lean`, owner C, merged in main `914da42`; forms quoted in §11): `HasJet`; `taylorCoeff_zero` (`taylorCoeff F 0 = F 0`), `taylorCoeff_congr`
   (`F =ᶠ[𝓝 0] G → taylorCoeff F k = taylorCoeff G k`), `mk_coeff`
   (`PowerSeries.mk (fun k => coeff k φ) = φ`, simp); and **only in the two bridge lemmas
   `SchurClass.hasJet` and `coeff_relation_of_eventuallyEq` (§4)**:
@@ -74,7 +73,8 @@ in this Mathlib) because `Polynomial` is open in the header.  Useful: `PowerSeri
 `PowerSeries.constantCoeff_X`, `PowerSeries.eq_X_mul_shift_add_const`,
 `PowerSeries.mul_inv_cancel`, `PowerSeries.inv_mul_cancel` (both need `constantCoeff φ ≠ 0`),
 `PowerSeries.ext`.  `PowerSeries ℂ` is a commutative ring: `ring`, `linear_combination` work.
-There is no `PowerSeries.mk_coeff`; use `PowerSeries.ext fun k => PowerSeries.coeff_mk _ _`.
+There is no `PowerSeries.mk_coeff`; use M04's `mk_coeff (φ) : PowerSeries.mk (fun k =>
+PowerSeries.coeff k φ) = φ` (simp; in `WeightedL1/Jets.lean`) — do not re-prove it.
 
 ## 1. `Schur.lean`: Möbius maps of the closed disc
 
@@ -174,8 +174,19 @@ s)`.)
 1. `hzG : z * G₁ z = G z`: `sub_smul_dslope G 0 z : (z − 0) • dslope G 0 z = G z − G 0`,
    `schurMobius_apply_zero`, `sub_zero`, `smul_eq_mul`.
 2. `hD : 1 − conj a * F z ≠ 0` (`one_sub_conj_mul_ne_zero hF0 (hF.2 z hz)`).
-3. `rw [hzG]; unfold schurMobius; field_simp; ring`.  Algebra: with `D = 1 − āF`,
-   `F (D + ā(F − a)) = F − ā a F = (F − a) + a D`.
+3. Algebra: with `D = 1 − āF`, `F (D + ā(F − a)) = F − ā a F = (F − a) + a D`.  The recipe
+   `field_simp; ring` **fails** in this Mathlib (rv2: `field_simp` rewrites the denominator to
+   `1 - F z * conj (F 0)` without clearing it).  Tested proof (rv2 finding 10):
+   ```lean
+   have hzG : z * dslope (schurMobius (F 0) F) 0 z = schurMobius (F 0) F z := by
+     have := sub_smul_dslope (schurMobius (F 0) F) 0 z
+     rw [schurMobius_apply_zero, sub_zero, sub_zero, smul_eq_mul] at this
+     exact this
+   have hD : 1 - conj (F 0) * F z ≠ 0 := one_sub_conj_mul_ne_zero hF0 (hF.2 z hz)
+   rw [hzG]; unfold schurMobius
+   rw [div_eq_mul_inv]
+   linear_combination (-(F z - F 0)) * mul_inv_cancel₀ hD
+   ```
 
 ### 3.7 `schurClass_schurInv`
 `w z := z * G z`; for `z ∈ 𝔻`, `‖w z‖ = ‖z‖ ‖G z‖ ≤ 1 * 1` (`norm_mul`, `mem_ball_zero_iff`,
@@ -227,13 +238,27 @@ rw [constantCoeff_schurSeries, map_zero, add_zero]
 
 ### 5.3 `schurSeries_mul`
 1. `constantCoeff S = 1 − conj a * a = 1 − ‖a‖²` (`map_sub`, `map_one`, `map_mul`,
-   `PowerSeries.constantCoeff_C`, `PowerSeries.constantCoeff_mk`/`coeff_zero_eq_constantCoeff`,
+   `PowerSeries.constantCoeff_C`, `PowerSeries.constantCoeff_mk`,
    `Complex.conj_mul' : conj z * z = ‖z‖ ^ 2`), `≠ 0` because `‖a‖² < 1`
-   (`pow_lt_one₀ (norm_nonneg _) hc two_ne_zero`, then `sub_ne_zero.2`, cast with
-   `Complex.ofReal_*`).
+   (`pow_lt_one₀ (norm_nonneg _) hc two_ne_zero`); take real parts.
 2. `1 + C (conj (−a)) * Ĉ = S` (`map_neg` twice, `neg_mul`, `← sub_eq_add_neg`).
 3. `E * S = (Ĉ − C a) * (S⁻¹ * S) = Ĉ − C a` (`mul_assoc`, `PowerSeries.inv_mul_cancel S hS`,
    `mul_one`) `= Ĉ + C (−a)` (`map_neg`, `sub_eq_add_neg`).
+
+Tested proof (step 1 from rv2 finding 11; compiles with the project linters):
+```lean
+  set S := 1 - PowerSeries.C (conj (c 0)) * PowerSeries.mk c with hSdef
+  have hS : PowerSeries.constantCoeff S ≠ 0 := by
+    simp only [S, map_sub, map_one, map_mul, PowerSeries.constantCoeff_C,
+      PowerSeries.constantCoeff_mk, Complex.conj_mul']
+    have h2 : ‖c 0‖ ^ 2 < 1 := pow_lt_one₀ (norm_nonneg _) hc two_ne_zero
+    rw [sub_ne_zero]; intro h; have := congrArg Complex.re h
+    rw [← Complex.ofReal_pow, Complex.ofReal_re, Complex.one_re] at this; linarith
+  have h2 : 1 + PowerSeries.C (conj (-c 0)) * PowerSeries.mk c = S := by
+    rw [hSdef, map_neg, map_neg, neg_mul, ← sub_eq_add_neg]
+  rw [h2, schurSeries, mul_assoc, PowerSeries.inv_mul_cancel S hS, mul_one, map_neg,
+    sub_eq_add_neg]
+```
 
 ### 5.4 `mk_mul_schurSeries`
 `have h := schurSeries_mul hc; simp only [map_neg] at h` (now `h : E * (1 + -C (conj a) * Ĉ) =
@@ -518,26 +543,27 @@ theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ 
 
 ## 10. NOTEBOOK candidates
 
-- **CF-1 (D/G)**, Theorem 4.2, lines 315–323: cited from [sarason1967, AglerMcCarthy2002]
-  without proof (coordinator C-1).  The formalization proves it by the Schur algorithm (induction
-  on `d`, both directions together, §0 above); ingredients: Toeplitz matrices as a ring
-  homomorphism from power series, the Möbius lemma `‖(1+āX)u‖² − ‖(X+a)u‖² =
+(Verdicts of the referee report `reviews/rv2_M03-M07.md` applied.)
+
+- **CF-1 (G)** = coordinator C-1, Theorem 4.2, lines 314–323: cited from [sarason1967,
+  AglerMcCarthy2002] without proof.  The formalization proves it by the Schur algorithm
+  (induction on `d`, both directions together, §0 above); ingredients: Toeplitz matrices as a
+  ring homomorphism from power series, the Möbius lemma `‖(1+āX)u‖² − ‖(X+a)u‖² =
   (1−|a|²)(‖u‖² − ‖Xu‖²)`, the shift lemma, Schwarz's lemma and maximum modulus.
 - **CF-2 (D)**, Definition 4.1, line 297: `𝒮` consists of functions `𝔻 → ℂ`; in the
   formalization `SchurClass F` constrains `F : ℂ → ℂ` only on `ball 0 1` (Defs).  Taylor
   coefficients only depend on the germ at `0` (M04 `taylorCoeff_congr`).
-- **CF-3 (S)**, Proposition 4.3, line 331: "`φ_j ≥ 0`" follows from `|c_j| ≤ φ_j` (C-7); the
-  pinned statement has the single hypothesis `(‖c k‖ : ℂ) ≤ taylorCoeff G k`.
-- **CF-4 (S, minor)**, Lemma 7.3, lines 1021–1031: choosing `ρ` with `‖T_d(η)‖ < ρ < 1` and
-  applying Theorem 4.2 to `η/ρ` is fine (homogeneity `opNorm_toeplitz_smul`, scaling
-  `SchurClass.const_mul`, `taylorCoeff_const_mul`); M12 packages it as `exists_bounded_of_opNorm_le`.
-- **CF-5 (S)**, Schwarz's lemma: in this Mathlib (`Complex.norm_dslope_le_div_of_mapsTo_ball`)
-  the target is a closed ball, so the Schur step only needs `|F| ≤ 1`; the strict maximum
-  modulus `|F| < 1` (for `|F(0)| < 1`) is not needed.
+- **CF-3 (S)** = coordinator C-7 (merged with M03's former 43-1), Proposition 4.3, line 332:
+  "`φ_j ≥ 0`" follows from `|c_j| ≤ φ_j`; the pinned statement has the single hypothesis
+  `(‖c k‖ : ℂ) ≤ taylorCoeff G k`, and the domination lemma `opNorm_toeplitz_le_of_norm_le` (M03)
+  the single hypothesis `(‖c k‖ : ℂ) ≤ a k`.
+- Rejected by rv2 and dropped: CF-4 (the scaling by `ρ` in Lemma 7.3 is fully justified in the
+  paper), CF-5 (a remark on Mathlib's Schwarz lemma, moved to §12).
 
 ## 11. Requests
 
-- **M04 (owner C) — forms used, checked against `wt/bp-C` commit `24d5d91`** (please keep them):
+- **M04 (owner C) — forms used, as in the merged `WeightedL1/Jets.lean` (main `914da42`)**
+  (please keep them):
   * `AnalyticAt.hasJet_taylorCoeff {F} (hF : AnalyticAt ℂ F 0) (d : ℕ) : HasJet F d (taylorCoeff F)`
     (called as `AnalyticAt.hasJet_taylorCoeff hF d`);
   * `HasJet.congr_coeff (h : HasJet F d c) (hc : ∀ k ≤ d, c k = c' k) : HasJet F d c'`;
@@ -583,15 +609,20 @@ theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ 
 
 ## 12. Implementation notes
 
+- (Blueprint author, from rv2.)  Schwarz's lemma in this Mathlib
+  (`Complex.norm_dslope_le_div_of_mapsTo_ball`) has a *closed*-ball target, so the Schur step
+  only needs `|F| ≤ 1`; the strict maximum modulus `|F| < 1` (for `|F(0)| < 1`) is not needed.
+
 (to be filled by implementers)
 
 ## 13. Appendix: tested assembly proofs
 
-The following proofs were compiled (no errors, no warnings besides `sorry`) in a scratch file
-importing the scaffold (`WeightedL1.CaratheodoryFejer`), with the M04 lemmas stubbed by their
-exact statements from `wt/bp-C` commit `24d5d91` (§11).  They only use the helpers of this
-module and of M03/M04, so they can be pasted as the proofs of the corresponding declarations
-(replace `example` by the declaration; the statements are identical).
+The following proofs were compiled (no errors, no warnings besides `sorry`, project linters
+`weak.linter.mathlibStandardSet` and `unusedVariables.analyzeTactics` on) in a scratch file
+importing the merged tree (`import WeightedL1`, main `914da42`, with the real M04
+`WeightedL1/Jets.lean`).  They only use the helpers of this module and of M03/M04, so they can
+be pasted as the proofs of the corresponding declarations (replace `example` by the
+declaration; the statements are identical).
 
 ```lean
 -- proof of `SchurClass.hasJet`
