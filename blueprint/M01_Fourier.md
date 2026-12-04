@@ -972,3 +972,20 @@ Definition 3.1, TeX 192–198.)
 - Tau Ceti: checked `TauCeti/Analysis/Complex/PowerSeries/FourierCoeff.lean` (v4.36.0); its
   content (circle integrals of analytic functions, `coeff_cauchyPowerSeries`) concerns M08, not
   M01.  **None** needed here.
+
+## Implementation notes
+
+All 77 declarations of `Fourier.lean` are proved; no helpers were needed.  Deviations from the
+recipes above (all minor):
+
+* `Polynomial.ext` / `Polynomial.ext_iff` / `Polynomial.coeff_injective` are deprecated in this
+  Mathlib; coefficient-wise equalities of polynomials use the tactic `ext j`
+  (`conjRecip_conjRecip`, `conjRecip_add`, `conjRecip_C_mul`, `conjRecip_eq_self`).
+* `periodic_exp_int_mul`: the goal is first changed with `change` (not `show`, which the
+  `show` linter flags).
+* `norm_fourierCoeffR_le`: after `norm_integral_le_of_norm_le_const` rewrite with
+  `sub_zero, abs_of_pos` (the bound is `1 * |2π - 0|`).
+* `fourierCoeffR_congr_ae`: the integral equality is stated explicitly (`hint`) before
+  `integral_congr_ae`, otherwise `congr` leaves a stuck `NormedSpace ℝ ?m` instance.
+* `countable_setOf_exp_mul_I_eq`: `simpa using` on the imaginary-part equation avoids the
+  flexible-`simp` linter.
