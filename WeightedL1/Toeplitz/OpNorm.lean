@@ -34,11 +34,6 @@ variable {ι : Type*} [Fintype ι]
 
 /-! ### Coordinates -/
 
-/-- The squared Euclidean norm of `WithLp.toLp 2 x` is `∑ i, ‖x i‖ ^ 2`. -/
-theorem norm_toLp_sq (x : ι → ℂ) :
-    ‖(WithLp.toLp 2 x : EuclideanSpace ℂ ι)‖ ^ 2 = ∑ i, ‖x i‖ ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq]
-
 /-- If `|B_ij| ≤ A_ij` for all `i, j` (so that `A` is real and nonnegative), then
 `|(B x)_i| ≤ ∑_j A_ij |x_j|`. -/
 theorem norm_mulVec_le_sum_of_norm_le {A B : Matrix ι ι ℂ}
@@ -74,7 +69,7 @@ theorem sum_norm_sq_mulVec_le (A : Matrix ι ι ℂ) (x : ι → ℂ) :
   have h := (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) A).le_opNorm (WithLp.toLp 2 x)
   rw [Matrix.toEuclideanCLM_toLp] at h
   have h2 := pow_le_pow_left₀ (norm_nonneg _) h 2
-  rw [mul_pow, norm_toLp_sq, norm_toLp_sq] at h2
+  rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at h2
   exact h2
 
 /-- If `‖A x‖² ≤ M² ‖x‖²` for every `x`, then `‖A‖ ≤ M`. -/
@@ -83,7 +78,8 @@ theorem opNorm_le_of_sum_norm_sq_le {A : Matrix ι ι ℂ} {M : ℝ} (hM : 0 ≤
     opNorm A ≤ M := by
   refine ContinuousLinearMap.opNorm_le_bound _ hM fun v => ?_
   have hv := h v.ofLp
-  rw [← norm_toLp_sq, ← norm_toLp_sq, ← Matrix.toEuclideanCLM_toLp, WithLp.toLp_ofLp,
+  rw [← EuclideanSpace.norm_sq_eq, ← EuclideanSpace.norm_sq_eq (WithLp.toLp 2 _),
+    ← Matrix.toEuclideanCLM_toLp, WithLp.toLp_ofLp,
     ← mul_pow] at hv
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hM (norm_nonneg _)) two_ne_zero).1 hv
 
@@ -154,13 +150,8 @@ theorem one_add_conj_mul_ne_zero {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ �
 /-- `1 - ā w ≠ 0` for `|a| < 1`, `|w| ≤ 1`. -/
 theorem one_sub_conj_mul_ne_zero {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
     1 - conj a * w ≠ 0 := by
-  intro h
-  have h1 : conj a * w = 1 := by linear_combination -h
-  have h2 : (1 : ℝ) = ‖a‖ * ‖w‖ := by
-    have := congrArg norm h1
-    simpa [norm_mul] using this.symm
-  have := mul_le_of_le_one_right (norm_nonneg a) hw
-  linarith
+  have := one_add_conj_mul_ne_zero (a := -a) (by rwa [norm_neg]) hw
+  rwa [map_neg, neg_mul, ← sub_eq_add_neg] at this
 
 /-- **Möbius lemma for matrices**: if `X` is a contraction, `|a| ≤ 1`, `1 + ā X` has a right
 inverse `W` and `Y (1 + ā X) = X + a`, then `Y` is a contraction. -/
@@ -225,7 +216,7 @@ theorem exists_sum_norm_sq_eq_one_and_eq_opNorm [Nonempty ι] (A : Matrix ι ι 
   · rw [← EuclideanSpace.norm_sq_eq, hv1, one_pow]
   · have : T v = WithLp.toLp 2 (A *ᵥ v.ofLp) := by
       rw [← Matrix.toEuclideanCLM_toLp, WithLp.toLp_ofLp]
-    rw [← norm_toLp_sq, ← this, le_antisymm hge hle]
+    rw [← EuclideanSpace.norm_sq_eq (WithLp.toLp 2 _), ← this, le_antisymm hge hle]
     rfl
 
 /-- A vector at which a bounded operator on a Hilbert space attains its norm is an eigenvector
@@ -274,7 +265,7 @@ theorem conjTranspose_mulVec_mulVec_eq (A : Matrix ι ι ℂ) {y : ι → ℂ}
     rw [hT, hy', Matrix.toEuclideanCLM_toLp]
   have hnorm : ‖T y'‖ = ‖T‖ * ‖y'‖ := by
     have h2 : ‖T y'‖ ^ 2 = (‖T‖ * ‖y'‖) ^ 2 := by
-      rw [hTy, mul_pow, hy', norm_toLp_sq, norm_toLp_sq]
+      rw [hTy, mul_pow, hy', EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
       exact hy
     exact (sq_eq_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))).1 h2
   have h3 := adjoint_apply_apply_eq_of_norm_apply_eq T hnorm

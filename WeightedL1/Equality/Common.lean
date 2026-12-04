@@ -21,15 +21,10 @@ Tools shared by the proofs of Lemma 7.5 (even degree) and Lemma 7.7 (odd degree)
 * the odd Toeplitz rigidity step `‖T_{2m+1}(η)‖ = 1 ≥ ‖T_{2m+1}(α)‖ ⇒ |η_{2j+1}| = α_{2j+1}`
   (`norm_eq_of_opNorm_toeplitz_odd`; the even step is M03's `norm_eq_of_opNorm_toeplitz_eq`);
 * bridges to Lemmas 4.5, 4.6, 7.3 and B.2 (`alpha_eta_of_equality`,
-  `taylorCoeff_tanHerglotz_pos`, `taylorCoeff_tanHerglotz_eq`, `tanTrigPhase_eq`);
+  `taylorCoeff_tanHerglotz_eq`, `tanTrigPhase_eq`);
 * from the phases to the zeros of `T` (`integral_realTrig_mul_shift_eq`,
   `realTrig_eq_zero_of_jump`, using Lemma B.5);
 * from `n` zeros to `p = c D_n(e^{iθ} z)` (`exists_eq_const_mul_dirichlet`).
-
-## Implementation notes
-
-All proofs follow the blueprint (§13 recipes).  Added helper: `eta_le_alpha_aux` (the `lemma4_6`
-step of `alpha_eta_of_equality`, items `hμr`, `hμ`, `hq` of blueprint §4.1).
 -/
 
 @[expose] public noncomputable section
@@ -185,33 +180,10 @@ theorem alpha_eta_of_equality {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : �
     opNorm (toeplitz d (taylorCoeff (tanTrigPhase σ d ξ₀ ξ))) = 1 ∧
       opNorm (toeplitz d (taylorCoeff (tanHerglotz σ))) ≤ 1 ∧
       ∀ k ≤ d, (‖taylorCoeff (tanTrigPhase σ d ξ₀ ξ) k‖ : ℂ) ≤ taylorCoeff (tanHerglotz σ) k := by
-  have hG := schurClass_tan_herglotz hσm hσ h0 h1
+  have hG := schurClass_tan_herglotz hσm hσ
   refine ⟨lemma7_3 hσm hσ h0 h1 hk ξ₀ ξ hT heq,
     (theorem4_2 d _).mp ⟨tanHerglotz σ, hG, fun k _ => rfl⟩, ?_⟩
   exact eta_le_alpha_aux hσm hσ h0 hk ξ₀ ξ
-
-/-- Positivity of the Taylor coefficients of `G` (TeX lines 1197 and 1430, a gap of the paper):
-`α_k > 0` whenever `σ̂(k) > 0`, `k ≤ d`.  An alias of M08's `lemma4_6_pos` (same hypotheses;
-`tanHerglotz σ` unfolds to M08's function). -/
-theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0)
-    (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ} (hkd : k ≤ d)
-    (hpos : 0 < fourierCoeffR σ k) : 0 < taylorCoeff (tanHerglotz σ) k := by
-  exact lemma4_6_pos hσm hσ h0 hk hkd hpos
-
-/-- Taylor coefficients of the polynomial function `x + ∑_{i=1}^N c_i z^i`. -/
-private theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
-    taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := by
-  set P : ℂ[X] := C x + ∑ i ∈ Finset.Icc 1 N, C (c i) * X ^ i with hP
-  have hF : (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) = fun z => P.eval z := by
-    funext z; simp [hP, Polynomial.eval_finsetSum]
-  have han : AnalyticAt ℂ (fun z => P.eval z) 0 := (AnalyticOnNhd.eval_polynomial P) 0 trivial
-  rw [hF, (hasJet_iff_taylorCoeff han).mp (hasJet_polynomial P N) k hk]
-  simp only [hP, Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.finsetSum_coeff,
-    Polynomial.coeff_C_mul_X_pow]
-  by_cases h0 : k = 0
-  · subst h0; simp
-  · rw [Finset.sum_ite_eq]; simp [h0, Finset.mem_Icc]; omega
 
 /-- The Taylor coefficients of `π H_* / 4` (Lemma 4.5; **bridge** to M08): `π σ̂(0)/4` and
 `π σ̂(k)/2` for `k ≥ 1`. -/

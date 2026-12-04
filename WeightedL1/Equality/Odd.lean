@@ -88,48 +88,29 @@ theorem sum_beta_dirichlet_odd {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m + 
   simpa using this
 
 /-- `T(t) = e^{-int} p(e^{2it})` (5.2). -/
-theorem odd_realTrig_eq {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_realTrig_eq {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p) (t : ℝ) :
     ((realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t : ℝ) :
         ℂ) =
       exp (-(((2 * m + 1 : ℕ) : ℂ) * t * I)) * p.eval (exp (2 * (t : ℂ) * I)) := by
+  have hp : p.natDegree ≤ 2 * m + 1 := natDegree_le_of_conjRecip_eq hpc
   rw [← oddCoeff_eq]
   exact realTrig_centeredOdd (odd_two_mul_add_one m) hp hpc t
 
 /-- `‖T‖_{L¹} = ‖p‖_{L¹}` (5.3). -/
-theorem odd_integral_abs_realTrig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_integral_abs_realTrig {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
         |realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t| =
       l1Norm p := by
+  have hp : p.natDegree ≤ 2 * m + 1 := natDegree_le_of_conjRecip_eq hpc
   rw [← oddCoeff_eq]
   exact (l1Norm_eq_integral_abs_realTrig_odd (odd_two_mul_add_one m) hp hpc).symm
-
-/-- `T` is not identically zero when `p ≠ 0` (needed for Lemma 7.3; implicit in the paper). -/
-theorem odd_exists_realTrig_ne_zero {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m + 1) (hpc : conjRecip (2 * m + 1) p = p) :
-    ∃ t, realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t ≠ 0 := by
-  by_contra hcon
-  have hcon' : ∀ t, realTrig (2 * m + 1) 0
-      (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t = 0 :=
-    fun t => by_contra fun h => hcon ⟨t, h⟩
-  have h := odd_integral_abs_realTrig hp hpc
-  simp only [hcon', abs_zero, intervalIntegral.integral_zero, mul_zero] at h
-  exact (l1Norm_pos hp0).ne h
 
 /-- Nonnegativity of the Fourier coefficients of `σ_n`, in the form used by Lemma 7.3. -/
 private theorem odd_hkn {m : ℕ} : ∀ k ∈ Finset.Icc 1 (2 * m + 1),
     0 ≤ fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k :=
   fun _ hk => fourierCoeffR_sigmaOdd_dirichlet_nonneg (Finset.mem_Icc.mp hk).2
-
-/-- A nonnegative complex number is its real part. -/
-private theorem ofReal_re_of_nonneg {z : ℂ} (h : 0 ≤ z) : ((z.re : ℝ) : ℂ) = z :=
-  Complex.ext (by simp) (by simpa using (Complex.nonneg_iff.mp h).2)
-
-/-- The norm of a nonnegative complex number is its real part. -/
-private theorem norm_eq_re_of_nonneg {z : ℂ} (h : 0 ≤ z) : ‖z‖ = z.re := by
-  conv_lhs => rw [← ofReal_re_of_nonneg h]
-  rw [Complex.norm_real, Real.norm_of_nonneg (Complex.nonneg_iff.mp h).1]
 
 /-- `σ̂_n(0) = 0`. -/
 private theorem fourierCoeffR_sigma_zero {m : ℕ} :
@@ -138,7 +119,7 @@ private theorem fourierCoeffR_sigma_zero {m : ℕ} :
   simpa using this
 
 /-- The equality in the form used by Lemma 7.3. -/
-private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :
@@ -148,7 +129,7 @@ private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m 
         2 * ∑ k ∈ Finset.Icc 1 (2 * m + 1),
           (fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k).re *
             ‖if Even k then 0 else p.coeff (m + 1 + k / 2)‖ := by
-  rw [odd_integral_abs_realTrig hp hpc, heq, sum_beta_dirichlet_odd hpc, abs_zero, mul_zero,
+  rw [odd_integral_abs_realTrig hpc, heq, sum_beta_dirichlet_odd hpc, abs_zero, mul_zero,
     zero_add]
 
 /-! ### The proof of Lemma 7.7 -/
@@ -156,7 +137,7 @@ private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m 
 /-- The claim `|η_k| = α_k`, `1 ≤ k ≤ n` (7.23) (TeX lines 1418–1434), and also for even `k`
 (both sides vanish), as needed by Lemma 7.4. -/
 theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m + 1) (hpc : conjRecip (2 * m + 1) p = p)
+    (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖)
     {k : ℕ} (hk : k ≤ 2 * m + 1) :
@@ -172,7 +153,8 @@ theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     hσ0 ▸ zero_lt_one
   have hkn := odd_hkn (m := m)
   obtain ⟨hη, hα, hle⟩ := alpha_eta_of_equality hσm hσ h0 h1 hkn 0 _
-    (odd_exists_realTrig_ne_zero hp0 hp hpc) (odd_heq_trig hp hpc heq)
+    (exists_realTrig_ne_zero_of_l1Norm_eq hp0 (odd_integral_abs_realTrig hpc).symm)
+    (odd_heq_trig hpc heq)
   have hα0 : ∀ k, Even k →
       taylorCoeff (tanHerglotz (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1)))) k = 0 :=
     fun k hk => taylorCoeff_eq_zero_of_odd
@@ -192,14 +174,14 @@ theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     have hjm : j ≤ m := by omega
     exact norm_eq_of_opNorm_toeplitz_odd (fun j _ => hα0 _ (even_two_mul j))
       (fun j _ => hη0 _ (even_two_mul j))
-      (fun j hj => taylorCoeff_tanHerglotz_pos hσm hσ h0 hkn
+      (fun j hj => lemma4_6_pos hσm hσ h0 hkn
         (by omega : 2 * j + 1 ≤ 2 * m + 1)
         (fourierCoeffR_sigmaOdd_dirichlet_odd_pos hj))
       (fun j hj => hle _ (by omega)) hη hα hjm
 
 /-- The phases (7.24) (TeX lines 1436–1453): `σ̂_n(k) ph(ξ_k) = σ̂_n(k) e^{ikτ}`, `1 ≤ k ≤ n`,
 for some `τ` (Lemma 7.4 with `x = 0`). -/
-theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :
@@ -228,7 +210,7 @@ theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2
       intro k hk
       have hre0 := (Complex.nonneg_iff.mp (hkn k hk)).1
       have hπn : ‖(π : ℂ) / 2‖ = π / 2 := by simp
-      rw [norm_mul, norm_mul, norm_eq_re_of_nonneg (hkn k hk), hπn]
+      rw [norm_mul, norm_mul, (Complex.re_eq_norm.mpr (hkn k hk)).symm, hπn]
       have := norm_ph_le_one (if Even k then 0 else p.coeff (m + 1 + k / 2))
       nlinarith [mul_nonneg (mul_nonneg Real.pi_pos.le hre0) (sub_nonneg.2 this)]) hv1
     (by
@@ -240,17 +222,17 @@ theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2
       rw [← tanTrigPhase_eq (d := 2 * m + 1) (x := 0)
           (ξ := fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) (by rw [hσ0]; simp),
         ← taylorCoeff_tanHerglotz_eq hσm hσ hkn (by rw [hσ0]; simp) hk2]
-      exact odd_norm_eta_eq_alpha hp0 hp hpc heq hk2)
+      exact odd_norm_eta_eq_alpha hp0 hpc heq hk2)
   refine ⟨τ, fun k hk => ?_⟩
   have h := hτ k hk
   beta_reduce at h
   push_cast at h
-  rw [ofReal_re_of_nonneg (hkn k hk)] at h
+  rw [← Complex.eq_re_of_ofReal_le (hkn k hk)] at h
   exact mul_left_cancel₀ hπ (h.trans (by ring))
 
 /-- The zeros (TeX lines 1455–1482): with the phases of `odd_phase`, `p` vanishes at
 `e^{i(2πj/(n+1) - 2τ)}`, `1 ≤ j ≤ n` (only the sign changes of `σ_n` in `(0, π)` are used). -/
-theorem odd_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_roots {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖)
@@ -265,7 +247,7 @@ theorem odd_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
   have hσm := measurable_sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))
   have hσ := abs_sigmaOdd_le (2 * m + 1) (dirichlet (2 * m + 1))
   have hint := integral_realTrig_mul_shift_eq hσm (sigmaOdd_periodic _ _) hσ (le_refl 0)
-    (fun k hk => ((Complex.nonneg_iff.mp (odd_hkn k hk)).2).symm) hτ (odd_heq_trig hp hpc heq)
+    (fun k hk => ((Complex.nonneg_iff.mp (odd_hkn k hk)).2).symm) hτ (odd_heq_trig hpc heq)
   obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by have := (Finset.mem_Icc.mp hj).1; omega⟩
   have hi : i < 2 * m + 1 := by have := (Finset.mem_Icc.mp hj).2; omega
   obtain ⟨hl, hr⟩ := sigmaOdd_dirichlet_jump hi
@@ -273,7 +255,7 @@ theorem odd_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
   have hz := realTrig_eq_zero_of_jump hσm (sigmaOdd_periodic _ _) hσ hint
     (s := π * (i + 1) / (((2 * m + 1 : ℕ) : ℝ) + 1)) (div_pos Real.pi_pos hn1)
     (neg_one_pow_eq_or ℝ i) hl hr
-  have h2 := odd_realTrig_eq hp hpc (π * (i + 1) / (((2 * m + 1 : ℕ) : ℝ) + 1) - τ)
+  have h2 := odd_realTrig_eq hpc (π * (i + 1) / (((2 * m + 1 : ℕ) : ℝ) + 1) - τ)
   rw [hz, Complex.ofReal_zero] at h2
   have h3 := (mul_eq_zero.mp h2.symm).resolve_left (Complex.exp_ne_zero _)
   convert h3 using 3
@@ -288,9 +270,9 @@ theorem lemma7_7 {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ θ : ℝ,
       ∀ z, p.eval z = c * (dirichlet (2 * m + 1)).eval (exp (↑θ * I) * z) := by
-  obtain ⟨τ, hτ⟩ := odd_phase hp0 hp hpc heq
+  obtain ⟨τ, hτ⟩ := odd_phase hp0 hpc heq
   obtain ⟨c, hc, h⟩ := exists_eq_const_mul_dirichlet hp0 hp (2 * τ)
-    (fun j hj => odd_roots hp hpc heq hτ hj)
+    (fun j hj => odd_roots hpc heq hτ hj)
   exact ⟨c, hc, 2 * τ, h⟩
 
 end WL1

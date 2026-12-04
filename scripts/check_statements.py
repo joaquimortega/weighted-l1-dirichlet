@@ -54,9 +54,37 @@ def files_at_ref():
             yield path, txt
 
 
-# Coordinator-approved removals/changes of non-main helper statements found false during
-# implementation (each recorded in NOTEBOOK.md, implementation log).
+# Approved removals/changes of non-main helper statements: those found false during implementation
+# (recorded in NOTEBOOK.md) and those of the quality pass (duplicates removed, hypotheses dropped;
+# recorded in blueprint/QUALITY_PASS.md).
 APPROVED: dict[str, str] = {
+    # Quality pass (blueprint/QUALITY_PASS.md), Q1: duplicates of Mathlib lemmas removed.
+    "norm_toLp_sq": "Q1: one-line wrapper of Mathlib's EuclideanSpace.norm_sq_eq, used directly",
+    "ofReal_norm_of_nonneg": "Q1: private copy of Mathlib's Complex.norm_of_nonneg'",
+    # Quality pass, Q2: duplicates inside the project removed (one copy kept, in the lower module).
+    "fourierCoeffR_fun_neg": "Q2: private copy of Fourier's fourierCoeffR_neg_fun (same statement)",
+    "hasJet_polynomial_aux": "Q2: same statement as hasJet_polynomial, which now carries the proof",
+    "taylorCoeff_const_add_sum_pow": "Q2: moved to Jets (public) so Herglotz's taylorCoeff_jetPoly follows from it",
+    "taylorCoeff_tanHerglotz_pos": "Q2: alias of lemma4_6_pos (tanHerglotz unfolds), callers use lemma4_6_pos",
+    "integral_l1Norm_Qθ": "Q2: restatement of lemma6_1 through the definition of Qθ (defeq)",
+    "even_realTrig_eq": "Q2: same statement as ConjRecip's realTrig_centeredEven",
+    "even_integral_abs_realTrig": "Q2: symmetric form of ConjRecip's l1Norm_eq_integral_abs_realTrig_even",
+    "even_exists_realTrig_ne_zero": "Q2: copied block, now Fourier's exists_realTrig_ne_zero_of_l1Norm_eq",
+    "odd_exists_realTrig_ne_zero": "Q2: copied block, now Fourier's exists_realTrig_ne_zero_of_l1Norm_eq",
+    # Quality pass, Q3: hypotheses derived from the others dropped.
+    "eq_const_mul_dirichlet_of_conjRecip": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "even_norm_eta_eq_alpha": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "even_coeff_ne_zero": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "even_phase": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "even_roots": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "odd_realTrig_eq": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "odd_integral_abs_realTrig": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "odd_norm_eta_eq_alpha": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "odd_phase": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "odd_roots": "Q3: hp (degree bound) dropped, derived from hpc by natDegree_le_of_conjRecip_eq",
+    "schurClass_tan_herglotz": "Q3: h0, h1 (0 ≤ σ̂(0) < 1) dropped: |Re H_*| ≤ 1 always gives |G| ≤ 1",
+    "opNorm_toeplitz_tan_le_one": "Q3: h1 (σ̂(0) < 1) dropped, only schurClass_tan_herglotz used it",
+    "exists_bounded_of_opNorm_le": "Q3: hρ (0 < ρ) dropped: ρ ≥ 0 follows from hc, ρ = 0 gives B = 0",
 }
 
 # Statements of the whole target tree, to recognise a declaration moved to another file (for

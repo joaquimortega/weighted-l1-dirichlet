@@ -232,38 +232,22 @@ theorem le_of_forall_Ioo_sum_pow_le {A C : ℝ} {b : ℕ → ℝ} {d : ℕ}
 /-- For `a ≥ 0`, `a ph(x) = Re(a) · x/|x|` is real (`x` real; both sides vanish at `x = 0`). -/
 theorem phaseChoice_mu_eq {a : ℂ} (ha : 0 ≤ a) (x : ℝ) :
     a * ph x = ((a.re * (x / |x|) : ℝ) : ℂ) := by
-  have hre : a = ↑a.re := by
-    refine Complex.ext (by simp) ?_
-    simpa using (Complex.nonneg_iff.1 ha).2.symm
-  rw [hre, ph, Complex.norm_real, Real.norm_eq_abs]
+  rw [Complex.eq_re_of_ofReal_le ha, ph, Complex.norm_real, Real.norm_eq_abs]
   simp only [Complex.ofReal_re]
   push_cast; ring
 
 /-- `|Re(a) · x/|x|| ≤ a` for `a ≥ 0`. -/
 theorem phaseChoice_abs_mu_le {a : ℂ} (ha : 0 ≤ a) (x : ℝ) :
     ((|a.re * (x / |x|)| : ℝ) : ℂ) ≤ a := by
-  have hre : a.im = 0 := (Complex.nonneg_iff.1 ha).2.symm
-  rw [Complex.le_def]
-  refine ⟨?_, by simp [hre]⟩
-  simp only [Complex.ofReal_re]
+  refine (Complex.real_le_real.2 ?_).trans_eq (Complex.eq_re_of_ofReal_le ha).symm
   rw [abs_mul, abs_of_nonneg (Complex.nonneg_iff.1 ha).1, abs_div, abs_abs]
-  have : |x| / |x| ≤ 1 := div_self_le_one _
-  calc a.re * (|x| / |x|) ≤ a.re * 1 := mul_le_mul_of_nonneg_left this (Complex.nonneg_iff.1 ha).1
-    _ = a.re := mul_one _
+  exact mul_le_of_le_one_right (Complex.nonneg_iff.1 ha).1 (div_self_le_one _)
 
 /-- `|a ph(w)| ≤ a` for `a ≥ 0`. -/
 theorem phaseChoice_norm_q_le {a : ℂ} (ha : 0 ≤ a) (w : ℂ) : (‖a * ph w‖ : ℂ) ≤ a := by
-  have hre : a.im = 0 := (Complex.nonneg_iff.1 ha).2.symm
-  rw [Complex.le_def]
-  refine ⟨?_, by simp [hre]⟩
-  simp only [Complex.ofReal_re]
-  have h1 : ‖a‖ = a.re := by
-    rw [show a = ↑a.re from Complex.ext (by simp) (by simp [hre]), Complex.norm_real,
-      Real.norm_eq_abs, abs_of_nonneg (Complex.nonneg_iff.1 ha).1]
-    simp
-  rw [norm_mul, ← h1]
-  calc ‖a‖ * ‖ph w‖ ≤ ‖a‖ * 1 := mul_le_mul_of_nonneg_left (norm_ph_le_one w) (norm_nonneg _)
-    _ = ‖a‖ := mul_one _
+  refine (Complex.real_le_real.2 ?_).trans_eq (Complex.eq_re_of_ofReal_le ha).symm
+  rw [norm_mul, ← Complex.re_eq_norm.2 ha]
+  exact mul_le_of_le_one_right (Complex.nonneg_iff.1 ha).1 (norm_ph_le_one w)
 
 /-- `x · (a · x/|x|) = a |x|`. -/
 theorem phaseChoice_mul_mu (a x : ℝ) : x * (a * (x / |x|)) = a * |x| := by

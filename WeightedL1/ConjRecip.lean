@@ -232,6 +232,12 @@ theorem centeredOdd_eq_sum {n m : ℕ} (hnm : n = 2 * m + 1) {p : ℂ[X]} (hp : 
     rw [← Complex.exp_add]; push_cast [Nat.cast_sub hlm]; ring_nf
   rw [mul_left_comm, e1, mul_left_comm, e2]
 
+/-- The odd coefficients of `V` for `n = 2m + 1`: `ξ_{2l+1} = a_{m+1+l}`. -/
+theorem oddCoeff_two_mul_add_one (m l : ℕ) (p : ℂ[X]) :
+    oddCoeff (2 * m + 1) p (2 * l + 1) = p.coeff (m + 1 + l) := by
+  rw [oddCoeff, ite_eq_left_iff.2 (fun h => absurd (odd_two_mul_add_one l) h)]
+  congr 1; omega
+
 /-- (5.2): for odd `n` and a conjugate reciprocal `p` of degree at most `n`,
 `V(t) = e^{-int} p(e^{2it})` is the real trigonometric polynomial
 `2 Re ∑_{k ≤ n odd} a_{(n+k)/2} e^{ikt}`. -/
@@ -244,9 +250,7 @@ theorem realTrig_centeredOdd {n : ℕ} (hn : Odd n) {p : ℂ[X]} (hp : p.natDegr
       conj (oddCoeff (2 * m + 1) p k) * exp (-(↑k * ↑t * I)))]
   · refine Finset.sum_congr rfl fun l hl => ?_
     have hlm : l ≤ m := by have := Finset.mem_range.1 hl; omega
-    have ho : oddCoeff (2 * m + 1) p (2 * l + 1) = p.coeff (m + 1 + l) := by
-      rw [oddCoeff, ite_eq_left_iff.2 (fun h => absurd (odd_two_mul_add_one l) h)]
-      congr 1; omega
+    have ho := oddCoeff_two_mul_add_one m l p
     have hc := coeff_reflect_of_conjRecip_eq hpc (j := m + 1 + l) (by omega)
     rw [show 2 * m + 1 - (m + 1 + l) = m - l by omega] at hc
     simp only [ho, ← hc]
@@ -392,12 +396,6 @@ theorem beta_eq_fourierCoeffR_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]}
   rw [ph_eval_circle_eq_sigmaOdd hn hdeg hR hsymm t, map_mul, Complex.conj_ofReal, hconj, ← e]
   ring
 
-/-- The Fourier coefficients of `-σ` are `-σ̂`. -/
-private theorem fourierCoeffR_fun_neg (σ : ℝ → ℝ) (k : ℤ) :
-    fourierCoeffR (fun t => -σ t) k = -fourierCoeffR σ k := by
-  unfold fourierCoeffR
-  simp only [Complex.ofReal_neg, neg_mul, intervalIntegral.integral_neg, mul_neg]
-
 /-- `σ̂_n(k) = 0` for even `k` and odd `n` (consequence of (5.6)). -/
 theorem fourierCoeffR_sigmaOdd_of_even {n : ℕ} (hn : Odd n) (R : ℂ[X]) {k : ℤ} (hk : Even k) :
     fourierCoeffR (sigmaOdd n R) k = 0 := by
@@ -405,7 +403,7 @@ theorem fourierCoeffR_sigmaOdd_of_even {n : ℕ} (hn : Odd n) (R : ℂ[X]) {k : 
   have h := fourierCoeffR_shift (sigmaOdd_periodic n R) π (l + l)
   have hf : (fun t => sigmaOdd n R (t + π)) = fun t => -sigmaOdd n R t :=
     funext (sigmaOdd_antiperiodic hn R)
-  rw [hf, fourierCoeffR_fun_neg] at h
+  rw [hf, fourierCoeffR_neg_fun] at h
   have he : exp (↑(l + l : ℤ) * ↑π * I) = 1 := by
     rw [show (↑(l + l : ℤ) * ↑π * I : ℂ) = (l : ℤ) * (2 * ↑π * I) by push_cast; ring,
       Complex.exp_int_mul_two_pi_mul_I]
@@ -479,9 +477,7 @@ theorem sum_beta_mul_norm_eq_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.n
     sum_range_two_mul_add_two (fun j => (beta R j).re * ‖p.coeff j‖), Finset.mul_sum]
   · refine Finset.sum_congr rfl fun l hl => ?_
     have hlm : l ≤ m := by have := Finset.mem_range.1 hl; omega
-    have ho : oddCoeff (2 * m + 1) p (2 * l + 1) = p.coeff (m + 1 + l) := by
-      rw [oddCoeff, ite_eq_left_iff.2 (fun h => absurd (odd_two_mul_add_one l) h)]
-      congr 1; omega
+    have ho := oddCoeff_two_mul_add_one m l p
     rw [fourierCoeffR_sigmaOdd_of_odd hn' hdeg hR hsymm (odd_two_mul_add_one l) (by omega), ho,
       show (2 * m + 1 + (2 * l + 1)) / 2 = m + 1 + l by omega]
     have hb := lemma2_1_symm hdeg hR hsymm (j := m + 1 + l) (by omega)

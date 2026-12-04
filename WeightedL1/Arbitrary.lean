@@ -84,7 +84,7 @@ theorem natDegree_Qθ_le {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : �
   exact natDegree_add_le_of_degree_le ((natDegree_C_mul_le _ _).trans hp)
     ((natDegree_C_mul_le _ _).trans (natDegree_conjRecip_le n p))
 
-/-- `Q_θ* = Q_θ` (line 727). -/
+/-- `Q_θ* = Q_θ` (line 728). -/
 theorem conjRecip_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ) :
     conjRecip n (Qθ n p θ) = Qθ n p θ := by
   have h1 : conj (exp (-(↑θ / 2 * I)) / 2) = exp (↑θ / 2 * I) / 2 := by
@@ -173,6 +173,11 @@ theorem integral_abs_cos_half (ψ : ℝ) :
       exact abs_of_nonneg (Real.cos_nonneg_of_mem_Icc hu)
   rw [h1, h2, h3, h4]; norm_num
 
+/-- `∫₀^{2π} K |cos((θ + ψ)/2)| dθ = 4K`. -/
+theorem integral_mul_abs_cos_half (K ψ : ℝ) :
+    ∫ θ in (0 : ℝ)..2 * π, K * |Real.cos ((θ + ψ) / 2)| = 4 * K := by
+  rw [intervalIntegral.integral_const_mul, integral_abs_cos_half]; ring
+
 /-- (B.8): `|a + e^{iθ} c| ≥ (|a| + |c|) |cos φ|`. -/
 theorem norm_add_exp_mul_ge (a c : ℂ) (θ : ℝ) :
     (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| ≤ ‖a + exp (↑θ * I) * c‖ := by
@@ -195,10 +200,7 @@ theorem continuous_norm_add_exp_mul (a c : ℂ) :
 /-- (B.9): `∫₀^{2π} |a + e^{iθ} c| dθ ≥ 4 (|a| + |c|)`. -/
 theorem integral_norm_add_exp_mul_ge (a c : ℂ) :
     4 * (‖a‖ + ‖c‖) ≤ ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ := by
-  have h1 : ∫ θ in (0 : ℝ)..2 * π, (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| =
-      4 * (‖a‖ + ‖c‖) := by
-    rw [intervalIntegral.integral_const_mul, integral_abs_cos_half]; ring
-  rw [← h1]
+  rw [← integral_mul_abs_cos_half (‖a‖ + ‖c‖) (arg (conj a * c))]
   refine intervalIntegral.integral_mono_on two_pi_pos.le ?_ ?_ fun θ _ => norm_add_exp_mul_ge a c θ
   · exact (by fun_prop : Continuous fun θ : ℝ =>
       (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)|).intervalIntegrable _ _
@@ -209,17 +211,12 @@ theorem integral_norm_add_exp_mul_of_norm_eq {a c : ℂ} (h : ‖a‖ = ‖c‖)
     ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ = 4 * (‖a‖ + ‖c‖) := by
   rw [intervalIntegral.integral_congr (g := fun θ =>
     (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)|)
-    fun θ _ => norm_add_exp_mul_eq_of_norm_eq h θ,
-    intervalIntegral.integral_const_mul, integral_abs_cos_half]
-  ring
+    fun θ _ => norm_add_exp_mul_eq_of_norm_eq h θ, integral_mul_abs_cos_half]
 
 /-- Strict inequality in (B.9) when `|a| ≠ |c|`. -/
 theorem integral_norm_add_exp_mul_gt {a c : ℂ} (h : ‖a‖ ≠ ‖c‖) :
     4 * (‖a‖ + ‖c‖) < ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ := by
-  have h1 : ∫ θ in (0 : ℝ)..2 * π, (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| =
-      4 * (‖a‖ + ‖c‖) := by
-    rw [intervalIntegral.integral_const_mul, integral_abs_cos_half]; ring
-  rw [← h1]
+  rw [← integral_mul_abs_cos_half (‖a‖ + ‖c‖) (arg (conj a * c))]
   have hcont : Continuous fun θ : ℝ =>
       (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| := by fun_prop
   refine intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt two_pi_pos
@@ -336,11 +333,6 @@ theorem lemma6_1 {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
   field_simp
   ring
 
-/-- Lemma 6.1 written with `Qθ`. -/
-theorem integral_l1Norm_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
-    (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 2 / π * l1Norm p := by
-  exact lemma6_1 hp
-
 /-! ### Proposition 6.2 -/
 
 /-- Proposition 5.1 applied to `Q_θ`: `‖Q_θ‖_{L¹} ≥ ∑_j β_j(R) |coeff_j Q_θ|` (line 818). -/
@@ -425,7 +417,8 @@ theorem theorem1_1_weighted {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
   have h1 := integral_weightedCoeff_Qθ_ge hw hws p
   have h2 := mul_le_mul_of_nonneg_left (integral_weightedCoeff_Qθ_le hR hβ hp)
     (inv_nonneg.2 two_pi_pos.le)
-  have h3 := integral_l1Norm_Qθ hp
+  have h3 : (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 2 / π * l1Norm p :=
+    lemma6_1 hp
   have hpos : (0 : ℝ) < 2 / π := by positivity
   exact le_of_mul_le_mul_left (by linarith) hpos
 
@@ -459,7 +452,8 @@ theorem l1Norm_Qθ_eq_weightedCoeff_of_eq {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly
   have hLc : Continuous fun θ => l1Norm (Qθ n p θ) := continuous_l1Norm_Qθ n p
   have hint : ∫ θ in (0 : ℝ)..2 * π, (l1Norm (Qθ n p θ) - S θ) ≤ 0 := by
     rw [intervalIntegral.integral_sub (hLc.intervalIntegrable _ _) (hSc.intervalIntegrable _ _)]
-    have h1 := integral_l1Norm_Qθ hp
+    have h1 : (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 2 / π * l1Norm p :=
+      lemma6_1 hp
     have h2 := integral_weightedCoeff_Qθ_ge hw hws p
     rw [← heq] at h2
     by_contra hlt
@@ -475,11 +469,6 @@ theorem l1Norm_Qθ_eq_weightedCoeff_of_eq {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly
 
 /-! ### Theorem 1.1 -/
 
-/-- A complex number `z ≥ 0` equals its norm. -/
-private theorem ofReal_norm_of_nonneg {z : ℂ} (hz : 0 ≤ z) : ((‖z‖ : ℝ) : ℂ) = z := by
-  rw [← Complex.re_eq_norm.2 hz]
-  exact (Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hz)).symm
-
 /-- **Theorem 1.1** (p. 2): equality holds in (1.3) when `p = R`. -/
 theorem theorem1_1_eq {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) (hb : ∀ j, 0 ≤ R.coeff j) :
     l1Norm R = ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖R.coeff j‖ := by
@@ -487,7 +476,7 @@ theorem theorem1_1_eq {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) (hb : �
   rw [Complex.ofReal_re, Complex.re_sum] at h
   rw [h]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have : R.coeff j = ((‖R.coeff j‖ : ℝ) : ℂ) := (ofReal_norm_of_nonneg (hb j)).symm
+  have : R.coeff j = ((‖R.coeff j‖ : ℝ) : ℂ) := (Complex.norm_of_nonneg' (hb j)).symm
   rw [this, Complex.re_ofReal_mul, mul_comm]
   simp
 
@@ -496,13 +485,13 @@ theorem natDegree_add_C_mul_X_pow_le {n j : ℕ} {R : ℂ[X]} (hR : R.natDegree 
     (ε : ℂ) : (R + C ε * X ^ j).natDegree ≤ n := by
   exact natDegree_add_le_of_degree_le hR ((natDegree_C_mul_X_pow_le ε j).trans hj)
 
-/-- `|b_i| ≤ |coeff_i (R + ε z^j)|` for `b_i ≥ 0` and `ε ≥ 0` (proof of Theorem 1.1, line 849). -/
+/-- `|b_i| ≤ |coeff_i (R + ε z^j)|` for `b_i ≥ 0` and `ε ≥ 0` (proof of Theorem 1.1, line 850). -/
 theorem norm_coeff_le_norm_coeff_add_C_mul_X_pow {R : ℂ[X]} (hb : ∀ i, 0 ≤ R.coeff i) {ε : ℝ}
     (hε : 0 ≤ ε) (j i : ℕ) : ‖R.coeff i‖ ≤ ‖(R + C (ε : ℂ) * X ^ j).coeff i‖ := by
   rw [coeff_add, coeff_C_mul_X_pow]
   split_ifs with h
   · subst h
-    have h0 : R.coeff i = ((‖R.coeff i‖ : ℝ) : ℂ) := (ofReal_norm_of_nonneg (hb i)).symm
+    have h0 : R.coeff i = ((‖R.coeff i‖ : ℝ) : ℂ) := (Complex.norm_of_nonneg' (hb i)).symm
     conv_rhs => rw [h0]
     rw [← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (add_nonneg (norm_nonneg _) hε)]

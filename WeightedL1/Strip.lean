@@ -15,9 +15,9 @@ Lemma B.1 (blueprint M05).
 
 Mathlib defines `Complex.arctan z = -I/2 · log((1 + zI)/(1 - zI))` and proves `Complex.tan_arctan`
 and `Complex.arctan_tan`, but not the analyticity of `arctan`.  Here: `|tan w| < 1` for
-`|Re w| < π/4`, `|Re arctan z| < π/4` for `|z| < 1`, analyticity of `arctan` on the unit disc,
-Lemma B.1, and the two composition statements used in §4 and §7 (`tan_comp_of_abs_re_lt`,
-`arctan_comp_of_norm_lt`).
+`|Re w| < π/4` (`≤` on the closed strip), `|Re arctan z| < π/4` for `|z| < 1`, analyticity of
+`arctan` on the unit disc, Lemma B.1, and the composition statements used in §4 and §7
+(`tan_comp_of_abs_re_le`, `tan_comp_of_abs_re_lt`, `arctan_comp_of_norm_lt`).
 -/
 
 @[expose] public noncomputable section
@@ -71,6 +71,16 @@ theorem norm_tan_lt_one {w : ℂ} (hw : |w.re| < π / 4) : ‖Complex.tan w‖ <
     lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hlt
   rw [Complex.tan_eq_sin_div_cos, norm_div]
   exact (div_lt_one ((norm_nonneg _).trans_lt hlt')).mpr hlt'
+
+/-- `|tan w| ≤ 1` on the closed strip `|Re w| ≤ π/4`. -/
+theorem norm_tan_le_one {w : ℂ} (hw : |w.re| ≤ π / 4) : ‖Complex.tan w‖ ≤ 1 := by
+  have hab := abs_le.mp hw
+  have hnn : 0 ≤ Real.cos (2 * w.re) := Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
+  have h := norm_cos_sq_sub_norm_sin_sq w
+  have hle : ‖Complex.sin w‖ ≤ ‖Complex.cos w‖ :=
+    (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 (by linarith)
+  rw [Complex.tan_eq_sin_div_cos, norm_div]
+  exact div_le_one_of_le₀ hle (norm_nonneg _)
 
 /-! ### The arctangent on the unit disc -/
 
@@ -225,23 +235,32 @@ theorem lemmaB_1 :
 
 /-! ### Compositions -/
 
+/-- If `H` is analytic on `U` with `|Re H| ≤ 1` there, then `tan(π/4 · H)` is analytic on `U` with
+modulus `≤ 1` there (used for `G = Φ ∘ H_*` in Lemma 4.5). -/
+theorem tan_comp_of_abs_re_le {U : Set ℂ} {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H U)
+    (hre : ∀ z ∈ U, |(H z).re| ≤ 1) :
+    DifferentiableOn ℂ (fun z => Complex.tan (↑π / 4 * H z)) U ∧
+      ∀ z ∈ U, ‖Complex.tan (↑π / 4 * H z)‖ ≤ 1 := by
+  have hb : ∀ z ∈ U, |(↑π / 4 * H z).re| ≤ π / 4 := by
+    intro z hz
+    rw [re_pi_div_four_mul, abs_mul, abs_of_pos (by positivity)]
+    exact mul_le_of_le_one_right (by positivity) (hre z hz)
+  refine ⟨fun z hz => ?_, fun z hz => norm_tan_le_one (hb z hz)⟩
+  have hcos := cos_ne_zero_of_abs_re_lt ((hb z hz).trans_lt (by linarith [Real.pi_pos]))
+  exact (Complex.differentiableAt_tan.mpr hcos).comp_differentiableWithinAt z
+    ((hH z hz).const_mul _)
+
 /-- If `H` is analytic on `U` with `|Re H| < 1` there, then `tan(π/4 · H)` is analytic on `U`
-with modulus `< 1` there (used for `G = Φ ∘ H_*` in Lemma 4.5 and in Lemma 7.3). -/
+with modulus `< 1` there. -/
 theorem tan_comp_of_abs_re_lt {U : Set ℂ} {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H U)
     (hre : ∀ z ∈ U, |(H z).re| < 1) :
     DifferentiableOn ℂ (fun z => Complex.tan (↑π / 4 * H z)) U ∧
       ∀ z ∈ U, ‖Complex.tan (↑π / 4 * H z)‖ < 1 := by
-  have hlt : π / 4 < π / 2 := by linarith [Real.pi_pos]
-  have hb : ∀ z ∈ U, |(↑π / 4 * H z).re| < π / 4 := by
-    intro z hz
-    rw [re_pi_div_four_mul, abs_mul, abs_of_pos (by positivity)]
-    have := hre z hz
-    have := Real.pi_pos
-    nlinarith
-  refine ⟨fun z hz => ?_, fun z hz => norm_tan_lt_one (hb z hz)⟩
-  have hcos := cos_ne_zero_of_abs_re_lt ((hb z hz).trans hlt)
-  exact (Complex.differentiableAt_tan.mpr hcos).comp_differentiableWithinAt z
-    ((hH z hz).const_mul _)
+  refine ⟨(tan_comp_of_abs_re_le hH fun z hz => (hre z hz).le).1, fun z hz => norm_tan_lt_one ?_⟩
+  rw [re_pi_div_four_mul, abs_mul, abs_of_pos (by positivity)]
+  have := hre z hz
+  have := Real.pi_pos
+  nlinarith
 
 /-- If `B` is analytic on `U` with `|B| < 1` there, then `(4/π) arctan B` is analytic on `U` with
 `|Re| < 1` there, and `tan(π/4 · (4/π) arctan B) = B` (used for `H = Φ⁻¹ ∘ B` in

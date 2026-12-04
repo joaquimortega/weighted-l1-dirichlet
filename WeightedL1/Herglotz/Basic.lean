@@ -17,12 +17,6 @@ The Herglotz integral `herglotz σ` of a bounded measurable real function `σ` (
 is written as the power series `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k`): its finite expansion with an
 explicit remainder, its jet at `0`, its analyticity on `𝔻`, the bound `|Re H_*| < 1`, the Schur
 class property of `tan(π/4 · H_*)` and Lemma 4.5 (blueprint `M08_Herglotz.md`, §3).
-
-## Implementation notes
-
-Followed the blueprint. Private helpers: `geom_aux` (geometric identity), `jet_sum_eq` and
-`sum_range_succ_eq_add_sum_Icc` (re-indexing of the jet sum), `avg_sigma_mul_sub`, `avg_P_sub`
-(shared computation of the two Poisson-average bounds).
 -/
 
 @[expose] public noncomputable section
@@ -49,6 +43,7 @@ theorem exp_mul_I_sub_ne_zero (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) : exp (↑t
   have h := one_sub_norm_le_norm_exp_sub t z
   exact norm_pos_iff.mp (by linarith)
 
+/-- The finite geometric identity `u/(1 - u) = ∑_{k=1}^d u^k + u^{d+1}/(1 - u)`. -/
 private theorem geom_aux {u : ℂ} (hu : 1 - u ≠ 0) (d : ℕ) :
     u / (1 - u) = ∑ k ∈ Finset.Icc 1 d, u ^ k + u ^ (d + 1) / (1 - u) := by
   induction d with
@@ -97,6 +92,12 @@ theorem le_re_herglotzKernel (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
   have := le_re_herglotzRieszKernel (R := 1) (c := 0) (w := z) (z := exp (↑t * I))
     (mem_sphere_zero_iff_norm.2 (Complex.norm_exp_ofReal_mul_I t)) (mem_ball_zero_iff.2 hz)
   simpa only [sub_zero] using this
+
+/-- The real part of the Herglotz kernel is continuous in `t` (for `‖z‖ < 1`). -/
+theorem continuous_re_herglotzKernel {z : ℂ} (hz : ‖z‖ < 1) :
+    Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re :=
+  Complex.continuous_re.comp
+    (Continuous.div₀ (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz))
 
 /-- The real part of the Herglotz kernel (the Poisson kernel) has mean `1` on the circle. -/
 theorem integral_re_herglotzKernel {z : ℂ} (hz : ‖z‖ < 1) :
@@ -206,11 +207,13 @@ theorem norm_herglotz_sub_le {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : �
       rw [sub_zero, abs_of_pos Real.two_pi_pos]
       field_simp
 
+/-- Splitting off the term `k = 0`: `∑_{k ≤ d} f k = f 0 + ∑_{k=1}^d f k`. -/
 private theorem sum_range_succ_eq_add_sum_Icc (f : ℕ → ℂ) (d : ℕ) :
     ∑ k ∈ Finset.range (d + 1), f k = f 0 + ∑ k ∈ Finset.Icc 1 d, f k := by
   rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < d + 1) f, zero_add,
     Finset.Ico_add_one_right_eq_Icc]
 
+/-- The jet sum of `a, 2q_1, …, 2q_d` is `a + 2 ∑_{k=1}^d q_k z^k`. -/
 private theorem jet_sum_eq (a : ℂ) (q : ℕ → ℂ) (d : ℕ) (z : ℂ) :
     ∑ k ∈ Finset.range (d + 1), (if k = 0 then a else 2 * q k) * z ^ k =
       a + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k := by
@@ -257,10 +260,9 @@ theorem hasJet_jetPoly (a : ℂ) (q : ℕ → ℂ) (d : ℕ) :
 theorem taylorCoeff_jetPoly (a : ℂ) (q : ℕ → ℂ) (d : ℕ) {k : ℕ} (hk : k ≤ d) :
     taylorCoeff (fun z => a + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j) k =
       if k = 0 then a else 2 * q k := by
-  have hA : AnalyticAt ℂ (fun z => a + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j) 0 :=
-    (by fun_prop : Differentiable ℂ
-      (fun z : ℂ => a + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j)).analyticAt 0
-  exact (hasJet_iff_taylorCoeff hA).1 (hasJet_jetPoly a q d) k hk
+  have h := taylorCoeff_const_add_sum_pow a (fun j => 2 * q j) hk
+  simp only [mul_assoc, ← Finset.mul_sum] at h
+  exact h
 
 /-- **Lemma 4.5 (1)**: `H_*` is analytic on `𝔻`. -/
 theorem differentiableOn_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
@@ -346,9 +348,7 @@ private theorem avg_sigma_mul_sub {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ
         σ t * (((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p) =
       (herglotz σ z).re - p * (fourierCoeffR σ 0).re := by
   have hσi := intervalIntegrable_of_abs_le hσm hσ 0 (2 * π)
-  have hP : Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re :=
-    Complex.continuous_re.comp
-      (Continuous.div₀ (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz))
+  have hP := continuous_re_herglotzKernel hz
   have h1 : IntervalIntegrable (fun t : ℝ => σ t * ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re)
       volume 0 (2 * π) := hσi.mul_continuousOn hP.continuousOn
   have h2 : IntervalIntegrable (fun t : ℝ => σ t * p) volume 0 (2 * π) :=
@@ -361,12 +361,11 @@ private theorem avg_sigma_mul_sub {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ
   have : (2 * π : ℝ) ≠ 0 := by positivity
   field_simp
 
+/-- The Poisson kernel minus a constant `p` has mean `1 - p` on the circle. -/
 private theorem avg_P_sub {z : ℂ} (hz : ‖z‖ < 1) (p : ℝ) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p) =
       1 - p := by
-  have hP : Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re :=
-    Complex.continuous_re.comp
-      (Continuous.div₀ (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz))
+  have hP := continuous_re_herglotzKernel hz
   rw [intervalIntegral.integral_sub (hP.intervalIntegrable _ _) intervalIntegrable_const,
     mul_sub, integral_re_herglotzKernel hz]
   simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
@@ -378,9 +377,7 @@ theorem le_one_sub_re_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
     {z : ℂ} (hz : ‖z‖ < 1) :
     (1 - ‖z‖) / (1 + ‖z‖) * (1 - (fourierCoeffR σ 0).re) ≤ 1 - (herglotz σ z).re := by
   have hσi := intervalIntegrable_of_abs_le hσm hσ 0 (2 * π)
-  have hP : Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re :=
-    Complex.continuous_re.comp
-      (Continuous.div₀ (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz))
+  have hP := continuous_re_herglotzKernel hz
   set p : ℝ := (1 - ‖z‖) / (1 + ‖z‖)
   have hPc : Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p :=
     hP.sub continuous_const
@@ -395,28 +392,17 @@ theorem le_one_sub_re_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
   rw [avg_sigma_mul_sub hσm hσ hz p, avg_P_sub hz p] at hm
   linarith
 
+/-- The Herglotz integral is odd in `σ`: `H_*` of `-σ` is `-H_*`. -/
+theorem herglotz_neg_fun (σ : ℝ → ℝ) (z : ℂ) : herglotz (fun t => -σ t) z = -herglotz σ z := by
+  simp only [herglotz, Complex.ofReal_neg, neg_mul, intervalIntegral.integral_neg, mul_neg]
+
 /-- Quantitative lower bound: `(1-‖z‖)/(1+‖z‖) · (1 + Re σ̂(0)) ≤ 1 + Re H_*(z)`. -/
 theorem le_one_add_re_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {z : ℂ} (hz : ‖z‖ < 1) :
     (1 - ‖z‖) / (1 + ‖z‖) * (1 + (fourierCoeffR σ 0).re) ≤ 1 + (herglotz σ z).re := by
-  have hσi := intervalIntegrable_of_abs_le hσm hσ 0 (2 * π)
-  have hP : Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re :=
-    Complex.continuous_re.comp
-      (Continuous.div₀ (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz))
-  set p : ℝ := (1 - ‖z‖) / (1 + ‖z‖)
-  have hPc : Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p :=
-    hP.sub continuous_const
-  have hmono : ∫ t in (0 : ℝ)..2 * π, -(σ t * (((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p))
-      ≤ ∫ t in (0 : ℝ)..2 * π, (((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p) := by
-    refine intervalIntegral.integral_mono_on (by positivity)
-      (hσi.mul_continuousOn hPc.continuousOn).neg (hPc.intervalIntegrable _ _) (fun t _ => ?_)
-    have h1 := sub_nonneg.2 (le_re_herglotzKernel t hz)
-    have h2 : -1 ≤ σ t := (abs_le.1 (hσ t)).1
-    nlinarith
-  have hm := mul_le_mul_of_nonneg_left hmono (by positivity : (0 : ℝ) ≤ (2 * π)⁻¹)
-  rw [intervalIntegral.integral_neg, mul_neg, avg_sigma_mul_sub hσm hσ hz p,
-    avg_P_sub hz p] at hm
-  linarith
+  have h := le_one_sub_re_herglotz (σ := fun t => -σ t) hσm.neg (fun t => by simpa using hσ t) hz
+  rw [fourierCoeffR_neg_fun, herglotz_neg_fun] at h
+  simpa using h
 
 /-- **Lemma 4.5 (2)**: `|Re H_*| < 1` on `𝔻` when `0 ≤ σ̂(0) < 1`. -/
 theorem abs_re_herglotz_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
@@ -433,6 +419,19 @@ theorem abs_re_herglotz_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
   have h5 := mul_pos hp (by linarith : 0 < 1 + (fourierCoeffR σ 0).re)
   exact abs_lt.2 ⟨by linarith, by linarith⟩
 
+/-- `|Re H_*| ≤ 1` on `𝔻` (no hypothesis on `σ̂(0)`). -/
+theorem abs_re_herglotz_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
+    ∀ z ∈ ball (0 : ℂ) 1, |(herglotz σ z).re| ≤ 1 := by
+  intro z hz
+  have hz' : ‖z‖ < 1 := mem_ball_zero_iff.1 hz
+  have hp : 0 ≤ (1 - ‖z‖) / (1 + ‖z‖) := div_nonneg (by linarith) (by positivity)
+  have ha := abs_le.1 ((Complex.abs_re_le_norm _).trans (norm_fourierCoeffR_le hσ 0))
+  have h2 := le_one_sub_re_herglotz hσm hσ hz'
+  have h3 := le_one_add_re_herglotz hσm hσ hz'
+  have h4 := mul_nonneg hp (by linarith : 0 ≤ 1 - (fourierCoeffR σ 0).re)
+  have h5 := mul_nonneg hp (by linarith : 0 ≤ 1 + (fourierCoeffR σ 0).re)
+  exact abs_le.2 ⟨by linarith, by linarith⟩
+
 /-! ### Composition with `tan` -/
 
 /-- `tan ∘ f` is analytic at `z₀` if `f` is and `cos (f z₀) ≠ 0`. -/
@@ -440,13 +439,11 @@ theorem analyticAt_tan_comp_of_cos_ne_zero {f : ℂ → ℂ} {z₀ : ℂ} (hf : 
     (hc : Complex.cos (f z₀) ≠ 0) : AnalyticAt ℂ (fun z => Complex.tan (f z)) z₀ := by
   exact (analyticAt_tan hc).comp hf
 
-/-- **Lemma 4.5 (4)**: `G = tan(π/4 · H_*)` belongs to the Schur class. -/
-theorem schurClass_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1) :
-    SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) := by
-  have h := tan_comp_of_abs_re_lt (differentiableOn_herglotz hσm hσ)
-    (abs_re_herglotz_lt_one hσm hσ h0 h1)
-  exact ⟨h.1, fun z hz => (h.2 z hz).le⟩
+/-- **Lemma 4.5 (4)**: `G = tan(π/4 · H_*)` belongs to the Schur class (the hypothesis
+`0 ≤ σ̂(0) < 1` of the paper is not needed: `|Re H_*| ≤ 1` gives `|G| ≤ 1`). -/
+theorem schurClass_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
+    SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) :=
+  tan_comp_of_abs_re_le (differentiableOn_herglotz hσm hσ) (abs_re_herglotz_le_one hσm hσ)
 
 /-- **Lemma 4.5 (3)**: `b = tan(π/4 · h)`, `h = μ + 2 ∑_{k=1}^d q_k z^k`, is analytic at `0` (it
 suffices that `|μ| < 2`). -/
@@ -485,6 +482,6 @@ theorem lemma4_5 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
   have hμ' : |μ| ≤ (fourierCoeffR σ 0).re := (Complex.le_def.1 hμ).1
   have h1' : (fourierCoeffR σ 0).re < 1 := by simpa using (Complex.lt_def.1 h1).1
   exact ⟨differentiableOn_herglotz hσm hσ, abs_re_herglotz_lt_one hσm hσ h0 h1,
-    analyticAt_tan_jetPoly (by linarith) q d, schurClass_tan_herglotz hσm hσ h0 h1⟩
+    analyticAt_tan_jetPoly (by linarith) q d, schurClass_tan_herglotz hσm hσ⟩
 
 end WL1

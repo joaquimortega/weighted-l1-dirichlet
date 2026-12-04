@@ -27,13 +27,6 @@ with a power series is `compJet c d w`.
 * `AnalyticAt.hasJet_taylorCoeff`, `hasJet_iff_taylorCoeff`: jets of analytic functions are given
   by their Taylor coefficients.
 * `lemmaB_2`: Lemma B.2 of the paper.
-
-## Implementation notes
-
-* `hasJet_polynomial_aux` (new helper) holds the proof of `hasJet_polynomial`, because
-  `hasJet_id` and `hasJet_sum_monomial` need it and `hasJet_id` precedes `hasJet_polynomial`.
-* All other proofs follow the blueprint M04 (`HasJet.unique`, `HasJet.mul`, `HasJet.inv`, ...
-  use `IsBigO` lemmas directly on the unfolded definition).
 -/
 
 @[expose] public noncomputable section
@@ -63,7 +56,6 @@ theorem mk_coeff (φ : PowerSeries ℂ) : PowerSeries.mk (fun k => PowerSeries.c
 /-- `z ^ n = O(z ^ m)` at `0` when `m ≤ n`. -/
 theorem isBigO_pow_pow_of_le {m n : ℕ} (h : m ≤ n) :
     (fun z : ℂ => z ^ n) =O[𝓝 0] fun z => z ^ m := by
-  
   rcases h.eq_or_lt with rfl | hlt
   · exact isBigO_refl _ _
   · exact (isLittleO_pow_pow hlt).isBigO
@@ -71,7 +63,6 @@ theorem isBigO_pow_pow_of_le {m n : ℕ} (h : m ≤ n) :
 /-- A polynomial whose coefficients of degree `≤ d` vanish is `O(z^{d+1})` at `0`. -/
 theorem isBigO_eval_of_coeff_eq_zero {p : ℂ[X]} {d : ℕ} (hp : ∀ k ≤ d, p.coeff k = 0) :
     (fun z => p.eval z) =O[𝓝 0] fun z => z ^ (d + 1) := by
-  
   obtain ⟨q, hq⟩ := (Polynomial.X_pow_dvd_iff (f := p) (n := d + 1)).2
     fun k hk => hp k (Nat.lt_succ_iff.mp hk)
   have h3 : (fun z => q.eval z) =O[𝓝 0] fun _ => (1 : ℂ) :=
@@ -85,14 +76,12 @@ theorem isBigO_eval_of_coeff_eq_zero {p : ℂ[X]} {d : ℕ} (hp : ∀ k ≤ d, p
 /-- A sum of monomials of degrees `≥ m` is `O(z^m)` at `0`. -/
 theorem isBigO_sum_monomial_of_le {s : Finset ℕ} {a : ℕ → ℂ} {m : ℕ} (hs : ∀ k ∈ s, m ≤ k) :
     (fun z => ∑ k ∈ s, a k * z ^ k) =O[𝓝 0] fun z => z ^ m := by
-  
   refine IsBigO.fun_sum fun k hk => ?_
   exact (isBigO_pow_pow_of_le (hs k hk)).const_mul_left (a k)
 
 /-- A monomial `a z^j` which is `O(z^{j+1})` at `0` vanishes. -/
 theorem eq_zero_of_isBigO_monomial {a : ℂ} {j : ℕ}
     (h : (fun z : ℂ => a * z ^ j) =O[𝓝 0] fun z => z ^ (j + 1)) : a = 0 := by
-  
   by_contra ha
   have hz : (fun z : ℂ => z ^ j) =O[𝓝 0] fun z => z ^ (j + 1) :=
     (h.const_mul_left a⁻¹).congr_left fun z => by rw [inv_mul_cancel_left₀ ha]
@@ -106,7 +95,6 @@ theorem eq_zero_of_isBigO_monomial {a : ℂ} {j : ℕ}
 theorem eq_zero_of_isBigO_sum {a : ℕ → ℂ} {d : ℕ}
     (h : (fun z => ∑ k ∈ Finset.range (d + 1), a k * z ^ k) =O[𝓝 0] fun z => z ^ (d + 1)) :
     ∀ k ≤ d, a k = 0 := by
-  
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -135,7 +123,6 @@ theorem isBigO_jetSum_mul_sub (a b : ℕ → ℂ) (d : ℕ) :
       ∑ k ∈ Finset.range (d + 1),
         PowerSeries.coeff k (PowerSeries.mk a * PowerSeries.mk b) * z ^ k)
       =O[𝓝 0] fun z => z ^ (d + 1) := by
-  
   set A : ℂ[X] := ∑ k ∈ Finset.range (d + 1), Polynomial.C (a k) * Polynomial.X ^ k with hA
   set B : ℂ[X] := ∑ k ∈ Finset.range (d + 1), Polynomial.C (b k) * Polynomial.X ^ k with hB
   set T : ℂ[X] := ∑ k ∈ Finset.range (d + 1),
@@ -166,7 +153,6 @@ theorem isBigO_jetSum_mul_sub (a b : ℕ → ℂ) (d : ℕ) :
 /-- Only the coefficients of degree `≤ d` of a jet matter. -/
 theorem HasJet.congr_coeff {F : ℂ → ℂ} {d : ℕ} {c c' : ℕ → ℂ} (h : HasJet F d c)
     (hc : ∀ k ≤ d, c k = c' k) : HasJet F d c' := by
-  
   unfold HasJet at h ⊢
   refine h.congr_left fun z => ?_
   rw [Finset.sum_congr rfl fun k hk => by
@@ -175,20 +161,17 @@ theorem HasJet.congr_coeff {F : ℂ → ℂ} {d : ℕ} {c c' : ℕ → ℂ} (h :
 /-- Jets only depend on the germ at `0`. -/
 theorem HasJet.congr_eventuallyEq {F G : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJet F d c)
     (hFG : F =ᶠ[𝓝 0] G) : HasJet G d c := by
-  
   unfold HasJet at h ⊢
   exact h.congr' (hFG.mono fun z hz => by simp [hz]) (EventuallyEq.refl _ _)
 
 /-- Functions differing by `O(z^{d+1})` have the same jet of order `d`. -/
 theorem HasJet.congr_isBigO {F G : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJet F d c)
     (hFG : (fun z => G z - F z) =O[𝓝 0] fun z => z ^ (d + 1)) : HasJet G d c := by
-  
   unfold HasJet at h ⊢
   exact (hFG.add h).congr_left fun z => by ring
 
 /-- The constant term of a jet is the value at `0`. -/
 theorem HasJet.apply_zero {F : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJet F d c) : F 0 = c 0 := by
-  
   have h1 := h.eq_zero_imp
   have h2 := h1.self_of_nhds
   rw [zero_pow (Nat.succ_ne_zero d)] at h2
@@ -200,7 +183,6 @@ theorem HasJet.apply_zero {F : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : Has
 /-- A jet of order `d` is a jet of every order `d' ≤ d`. -/
 theorem HasJet.mono {F : ℂ → ℂ} {d d' : ℕ} {c : ℕ → ℂ} (h : HasJet F d c) (hd : d' ≤ d) :
     HasJet F d' c := by
-  
   unfold HasJet at h ⊢
   have h1 : (fun z : ℂ => ∑ k ∈ Finset.Ico (d' + 1) (d + 1), c k * z ^ k)
       =O[𝓝 0] fun z => z ^ (d' + 1) :=
@@ -213,14 +195,12 @@ theorem HasJet.mono {F : ℂ → ℂ} {d d' : ℕ} {c : ℕ → ℂ} (h : HasJet
 /-- A function with a jet is `F 0 + O(z)` at `0`. -/
 theorem HasJet.isBigO_sub_apply_zero {F : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJet F d c) :
     (fun z => F z - F 0) =O[𝓝 0] fun z => z := by
-  
   have h1 := h.mono (Nat.zero_le d)
   simpa [HasJet, h.apply_zero] using h1
 
 /-- A function with a jet is continuous at `0`. -/
 theorem HasJet.continuousAt {F : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJet F d c) :
     ContinuousAt F 0 := by
-  
   have h1 := h.isBigO_sub_apply_zero.trans_tendsto (tendsto_id (x := (𝓝 (0 : ℂ))))
   rw [ContinuousAt, ← tendsto_sub_nhds_zero_iff]
   exact h1
@@ -239,8 +219,8 @@ theorem HasJet.unique {F : ℂ → ℂ} {d : ℕ} {c c' : ℕ → ℂ} (h₁ : H
 
 /-! ### Jets of elementary functions -/
 
-/-- The jet of a polynomial (helper, proved before the elementary jets). -/
-theorem hasJet_polynomial_aux (p : ℂ[X]) (d : ℕ) :
+/-- The jet of a polynomial is given by its coefficients. -/
+theorem hasJet_polynomial (p : ℂ[X]) (d : ℕ) :
     HasJet (fun z => p.eval z) d (fun k => p.coeff k) := by
   set T : ℂ[X] := ∑ k ∈ Finset.range (d + 1), Polynomial.C (p.coeff k) * Polynomial.X ^ k
     with hT
@@ -254,7 +234,6 @@ theorem hasJet_polynomial_aux (p : ℂ[X]) (d : ℕ) :
 /-- The jet of a constant. -/
 theorem hasJet_const (a : ℂ) (d : ℕ) :
     HasJet (fun _ => a) d (fun k => if k = 0 then a else 0) := by
-  
   unfold HasJet
   refine (isBigO_zero _ _).congr_left fun z => ?_
   rw [Finset.sum_range_succ']
@@ -262,8 +241,7 @@ theorem hasJet_const (a : ℂ) (d : ℕ) :
 
 /-- The jet of the identity. -/
 theorem hasJet_id (d : ℕ) : HasJet (fun z => z) d (fun k => if k = 1 then 1 else 0) := by
-  
-  have h1 := hasJet_polynomial_aux (Polynomial.X : ℂ[X]) d
+  have h1 := hasJet_polynomial (Polynomial.X : ℂ[X]) d
   refine (h1.congr_coeff fun k _ => ?_).congr_eventuallyEq (Eventually.of_forall fun z => ?_)
   · simp [Polynomial.coeff_X, eq_comm]
   · simp
@@ -271,20 +249,13 @@ theorem hasJet_id (d : ℕ) : HasJet (fun z => z) d (fun k => if k = 1 then 1 el
 /-- A jet polynomial is its own jet. -/
 theorem hasJet_sum_range (c : ℕ → ℂ) (d : ℕ) :
     HasJet (fun z => ∑ k ∈ Finset.range (d + 1), c k * z ^ k) d c := by
-  
   unfold HasJet
   exact (isBigO_zero _ _).congr_left fun z => (sub_self _).symm
-
-/-- The jet of a polynomial is given by its coefficients. -/
-theorem hasJet_polynomial (p : ℂ[X]) (d : ℕ) :
-    HasJet (fun z => p.eval z) d (fun k => p.coeff k) := by
-  exact hasJet_polynomial_aux p d
 
 /-- The jet of a finite sum of monomials `∑_{i ∈ s} a_i z^i`. -/
 theorem hasJet_sum_monomial (s : Finset ℕ) (a : ℕ → ℂ) (d : ℕ) :
     HasJet (fun z => ∑ i ∈ s, a i * z ^ i) d (fun k => if k ∈ s then a k else 0) := by
-  
-  have h1 := hasJet_polynomial_aux (∑ i ∈ s, Polynomial.C (a i) * Polynomial.X ^ i) d
+  have h1 := hasJet_polynomial (∑ i ∈ s, Polynomial.C (a i) * Polynomial.X ^ i) d
   refine (h1.congr_coeff fun k _ => ?_).congr_eventuallyEq (Eventually.of_forall fun z => ?_)
   · simp
   · simp [Polynomial.eval_finsetSum]
@@ -294,7 +265,6 @@ theorem hasJet_sum_monomial (s : Finset ℕ) (a : ℕ → ℂ) (d : ℕ) :
 /-- The jet of a sum. -/
 theorem HasJet.add {F G : ℂ → ℂ} {d : ℕ} {a b : ℕ → ℂ} (hF : HasJet F d a) (hG : HasJet G d b) :
     HasJet (fun z => F z + G z) d (fun k => a k + b k) := by
-  
   unfold HasJet at hF hG ⊢
   refine (hF.add hG).congr_left fun z => ?_
   simp only [add_mul, Finset.sum_add_distrib]
@@ -303,7 +273,6 @@ theorem HasJet.add {F G : ℂ → ℂ} {d : ℕ} {a b : ℕ → ℂ} (hF : HasJe
 /-- The jet of a difference. -/
 theorem HasJet.sub {F G : ℂ → ℂ} {d : ℕ} {a b : ℕ → ℂ} (hF : HasJet F d a) (hG : HasJet G d b) :
     HasJet (fun z => F z - G z) d (fun k => a k - b k) := by
-  
   unfold HasJet at hF hG ⊢
   refine (hF.sub hG).congr_left fun z => ?_
   simp only [sub_mul, Finset.sum_sub_distrib]
@@ -312,7 +281,6 @@ theorem HasJet.sub {F G : ℂ → ℂ} {d : ℕ} {a b : ℕ → ℂ} (hF : HasJe
 /-- The jet of a constant multiple. -/
 theorem HasJet.const_mul {F : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJet F d c) (a : ℂ) :
     HasJet (fun z => a * F z) d (fun k => a * c k) := by
-  
   unfold HasJet at h ⊢
   refine (h.const_mul_left a).congr_left fun z => ?_
   rw [mul_sub, Finset.mul_sum]
@@ -322,7 +290,6 @@ theorem HasJet.const_mul {F : ℂ → ℂ} {d : ℕ} {c : ℕ → ℂ} (h : HasJ
 theorem HasJet.sum {ι : Type*} (s : Finset ι) {F : ι → ℂ → ℂ} {d : ℕ} {c : ι → ℕ → ℂ}
     (h : ∀ i ∈ s, HasJet (F i) d (c i)) :
     HasJet (fun z => ∑ i ∈ s, F i z) d (fun k => ∑ i ∈ s, c i k) := by
-  
   unfold HasJet at h ⊢
   refine (IsBigO.fun_sum h).congr_left fun z => ?_
   simp only [Finset.sum_sub_distrib, Finset.sum_mul]
@@ -332,7 +299,6 @@ theorem HasJet.sum {ι : Type*} (s : Finset ι) {F : ι → ℂ → ℂ} {d : �
 theorem HasJet.mul {F G : ℂ → ℂ} {d : ℕ} {a b : ℕ → ℂ} (hF : HasJet F d a) (hG : HasJet G d b) :
     HasJet (fun z => F z * G z) d
       (fun k => PowerSeries.coeff k (PowerSeries.mk a * PowerSeries.mk b)) := by
-  
   have hGc := hG.continuousAt
   have hPc : Continuous fun z : ℂ => ∑ k ∈ Finset.range (d + 1), a k * z ^ k := by fun_prop
   have hJ := isBigO_jetSum_mul_sub a b d
@@ -567,6 +533,20 @@ theorem hasJet_iff_taylorCoeff {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) {d : 
     exact (HasJet.unique h (AnalyticAt.hasJet_taylorCoeff hF d) k hk).symm
   · intro hc
     exact (AnalyticAt.hasJet_taylorCoeff hF d).congr_coeff hc
+
+/-- Taylor coefficients of the polynomial function `x + ∑_{i=1}^N c_i z^i`. -/
+theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
+    taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := by
+  set P : ℂ[X] := C x + ∑ i ∈ Finset.Icc 1 N, C (c i) * X ^ i with hP
+  have hF : (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) = fun z => P.eval z := by
+    funext z; simp [hP, Polynomial.eval_finsetSum]
+  have han : AnalyticAt ℂ (fun z => P.eval z) 0 := (AnalyticOnNhd.eval_polynomial P) 0 trivial
+  rw [hF, (hasJet_iff_taylorCoeff han).mp (hasJet_polynomial P N) k hk]
+  simp only [hP, Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.finsetSum_coeff,
+    Polynomial.coeff_C_mul_X_pow]
+  by_cases h0 : k = 0
+  · subst h0; simp
+  · rw [Finset.sum_ite_eq]; simp [h0, Finset.mem_Icc]; omega
 
 /-- **Lemma B.2** (p. 26): if `F₁, F₂` are analytic at `0` with the same Taylor coefficients up
 to degree `d` and `ψ` is analytic at `F₁(0)`, then `ψ ∘ F₁` and `ψ ∘ F₂` have the same Taylor

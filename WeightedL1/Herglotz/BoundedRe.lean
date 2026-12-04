@@ -128,8 +128,7 @@ theorem proposition4_4 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H (Metric.ball 0 1) ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, |(H z).re| < 1) ∧ taylorCoeff H 0 = μ ∧
       ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := by
-  have h0 : 0 ≤ fourierCoeffR σ 0 := le_trans (Complex.zero_le_real.2 (abs_nonneg μ)) hμ
-  have hG := schurClass_tan_herglotz hσm hσ h0 h1
+  have hG := schurClass_tan_herglotz hσm hσ
   have hc : ∀ k ≤ d, (‖taylorCoeff
       (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j))) k‖ : ℂ) ≤
       taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k :=

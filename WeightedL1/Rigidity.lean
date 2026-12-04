@@ -27,26 +27,31 @@ namespace WL1
 /-- First step of Lemma 7.3 (lines 1018–1019): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
 of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2). -/
 theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    {d : ℕ} (h1 : fourierCoeffR σ 0 < 1) {μ : ℝ} {q : ℕ → ℂ}
+    {d : ℕ} {μ : ℝ} {q : ℕ → ℂ}
     (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
     (hq : ∀ k ∈ Finset.Icc 1 d, (‖q k‖ : ℂ) ≤ fourierCoeffR σ k) :
     opNorm (toeplitz d (taylorCoeff
       (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))))) ≤ 1 := by
-  have h0 := le_trans (Complex.zero_le_real.2 (abs_nonneg μ)) hμ
-  have hG := schurClass_tan_herglotz hσm hσ h0 h1
+  have hG := schurClass_tan_herglotz hσm hσ
   have hc : ∀ k ≤ d, (‖taylorCoeff (fun z => Complex.tan (↑π / 4 * (↑μ + 2 *
       ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))) k‖ : ℂ) ≤ taylorCoeff _ k :=
     fun k hk => (lemma4_6 hσm hσ hμ hq k hk).2
   obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc
   exact (theorem4_2 d _).1 ⟨B, hB, hBk⟩
 
-/-- Scaled Carathéodory–Fejér (lines 1025–1036): if `‖T_d(c)‖ ≤ ρ`, `ρ > 0`, there is `B`
-analytic on `𝔻` with `|B| ≤ ρ` and Taylor coefficients `c_0, …, c_d` (`B = ρ F`, `F ∈ 𝒮` with
-coefficients `c/ρ`). -/
-theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
+/-- Scaled Carathéodory–Fejér (lines 1025–1036): if `‖T_d(c)‖ ≤ ρ`, there is `B` analytic on `𝔻`
+with `|B| ≤ ρ` and Taylor coefficients `c_0, …, c_d` (`B = ρ F`, `F ∈ 𝒮` with coefficients `c/ρ`;
+`B = 0` if `ρ = 0`). -/
+theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ}
     (hc : opNorm (toeplitz d c) ≤ ρ) :
     ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball 0 1) ∧ (∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ ≤ ρ) ∧
       ∀ k ≤ d, taylorCoeff B k = c k := by
+  rcases ((opNorm_nonneg _).trans hc).eq_or_lt with hρ | hρ
+  · refine ⟨fun _ => 0, differentiableOn_const 0, fun z _ => by simpa using hρ.le,
+      fun k hk => ?_⟩
+    rw [norm_le_zero_iff.mp ((norm_le_opNorm_toeplitz c hk).trans (hc.trans hρ.ge)),
+      taylorCoeff_const_fun]
+    simp
   have hρ' : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hρ.ne'
   have : opNorm (toeplitz d fun k => (↑ρ)⁻¹ * c k) ≤ 1 := by
     rw [opNorm_toeplitz_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
@@ -67,9 +72,8 @@ theorem exists_re_le_of_opNorm_lt_one {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → �
       taylorCoeff H 0 = μ ∧ ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := by
   set N := opNorm (toeplitz d (taylorCoeff
       (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k)))))
-  have hN0 : 0 ≤ N := opNorm_nonneg _
   have hNρ : N ≤ (N + 1) / 2 := by linarith
-  obtain ⟨B, hBd, hBρ, hBk⟩ := exists_bounded_of_opNorm_le (by linarith : (0:ℝ) < (N + 1) / 2) hNρ
+  obtain ⟨B, hBd, hBρ, hBk⟩ := exists_bounded_of_opNorm_le hNρ
   have hρ1 : (N + 1) / 2 < 1 := by linarith
   have hB1 : ∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ < 1 := fun z hz => (hBρ z hz).trans_lt hρ1
   obtain ⟨M, hM, hMb⟩ := exists_abs_re_arctan_le hρ1
@@ -107,7 +111,7 @@ theorem lemma7_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
     have b := (Complex.lt_def.1 h1).1
     simp only [Complex.ofReal_re, Complex.one_re] at a b
     linarith
-  refine le_antisymm (opNorm_toeplitz_tan_le_one hσm hσ h1 hμ hq) (not_lt.1 fun hlt => ?_)
+  refine le_antisymm (opNorm_toeplitz_tan_le_one hσm hσ hμ hq) (not_lt.1 fun hlt => ?_)
   obtain ⟨H, hHd, ⟨M, hM1, hMb⟩, hH0, hHk⟩ := exists_re_le_of_opNorm_lt_one hμ1 _ hlt
   have hw := weighted_sum_le_of_abs_re_le ξ₀ ξ hHd hMb hH0 hHk
   rw [← heq] at hw

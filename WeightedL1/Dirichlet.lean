@@ -23,14 +23,8 @@ The Dirichlet kernel on the circle, Lemma 7.1 and Corollary 7.2 (blueprint M11).
 * Polynomial API used by M13: `coeff_dirichlet`, `isRefPoly_dirichlet`,
   `coeff_dirichlet_comp`, `dirichlet_eval_exp_two_pi`, `injective_exp_two_pi_mul_div`.
 
-## Implementation notes
-
-* `integral_exp_mul_sign_sin_tan` (private, new): the common core of
-  `integral_exp_mul_sign_sin_of_ne` (blueprint 5.6), stated for an arbitrary `q ≠ 0` with the two
-  hypotheses `(-e^{ix})^{n+1} = -1` and `cos(x/2) ≠ 0`; the hypothesis `j ≤ n` is used only to
-  get `cos(x/2) > 0` in `integral_exp_mul_sign_sin_of_ne`.
-* Everything else follows the blueprint (§7 tested recipes), with `simp [..]` in place of the
-  deprecated `if_pos`/`if_neg`.
+The integral (7.3) is first computed for an arbitrary real frequency `q ≠ 0` (the private
+`integral_exp_mul_sign_sin_tan`) and then specialized to `q = j - n/2`.
 -/
 
 @[expose] public noncomputable section
@@ -161,10 +155,7 @@ private theorem exp_mul_I_sub_one_eq (x : ℝ) :
   have he : exp ((x : ℂ) * I) = exp (((x / 2 : ℝ) : ℂ) * I) ^ 2 := by
     rw [← Complex.exp_nat_mul]; congr 1; push_cast; ring
   have hne : exp (((x / 2 : ℝ) : ℂ) * I) ≠ 0 := Complex.exp_ne_zero _
-  rw [he, Complex.ofReal_sin, Complex.sin]
-  have hinv : exp (-(((x / 2 : ℝ) : ℂ)) * I) = (exp (((x / 2 : ℝ) : ℂ) * I))⁻¹ := by
-    rw [← Complex.exp_neg]; congr 1; ring
-  rw [hinv]
+  rw [he, Complex.ofReal_sin, Complex.sin, neg_mul, Complex.exp_neg]
   field_simp
   rw [Complex.I_sq]; ring
 
@@ -174,10 +165,7 @@ private theorem one_add_exp_mul_I_eq (x : ℝ) :
   have he : exp ((x : ℂ) * I) = exp (((x / 2 : ℝ) : ℂ) * I) ^ 2 := by
     rw [← Complex.exp_nat_mul]; congr 1; push_cast; ring
   have hne : exp (((x / 2 : ℝ) : ℂ) * I) ≠ 0 := Complex.exp_ne_zero _
-  rw [he, Complex.ofReal_cos, Complex.cos]
-  have hinv : exp (-(((x / 2 : ℝ) : ℂ)) * I) = (exp (((x / 2 : ℝ) : ℂ) * I))⁻¹ := by
-    rw [← Complex.exp_neg]; congr 1; ring
-  rw [hinv]
+  rw [he, Complex.ofReal_cos, Complex.cos, neg_mul, Complex.exp_neg]
   field_simp
   ring
 

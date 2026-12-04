@@ -20,13 +20,6 @@ Lemma 4.6) and Lemma 7.4 (blueprint M06).
 * `JetMajorized d a b`: `|a_k| ≤ b_k` for `k ≤ d` (`b_k` real); closed under sums, products and
   `tanJet` (`tanJet_majorized`).
 * `lemma7_4`: phase rigidity, via the algebraic `phase_rigidity_series`.
-
-## Implementation notes
-
-All proofs follow blueprint M06 (appendix recipes for `phase_rigidity_aux`,
-`phase_rigidity_series`, `lemma7_4`).  Minor deviations: `if_pos`/`if_neg` replaced by
-`ite_eq_left`/`ite_eq_right` (deprecated); in `coeff_pow_eq_of_coeff_eq` the divisibility step
-uses `pow_succ'` and `pow_dvd_pow`.
 -/
 
 @[expose] public noncomputable section
@@ -628,7 +621,63 @@ theorem taylorCoeff_tan_incr {N : ℕ} {x : ℝ} (hx : Real.cos x ≠ 0) (u : �
   rw [hmk] at h
   exact h
 
-/-- Phase rigidity after rotation (`u_1 = v_1`): induction on `k`. -/
+/-- The scalar step of phase rigidity: if `|u| ≤ v`, `c₁ > 0`, `ρ > 0` and
+`|c₁ u + ρ| = c₁ v + ρ`, then `u = v`. -/
+theorem eq_of_norm_mul_add_ofReal_eq {u : ℂ} {v c₁ ρ : ℝ} (hc₁ : 0 < c₁) (hρ : 0 < ρ)
+    (huv : ‖u‖ ≤ v) (h : ‖(c₁ : ℂ) * u + ρ‖ = c₁ * v + ρ) : u = v := by
+  have hn1 : ‖(c₁ : ℂ) * u‖ = c₁ * ‖u‖ := by rw [norm_mul, Complex.norm_of_nonneg hc₁.le]
+  have htri := norm_add_le ((c₁ : ℂ) * u) (ρ : ℂ)
+  rw [Complex.norm_of_nonneg hρ.le, hn1, h] at htri
+  have hnorm : ‖u‖ = v := le_antisymm huv (le_of_mul_le_mul_left (by linarith) hc₁)
+  have := eq_norm_of_norm_add_ofReal hρ (a := (c₁ : ℂ) * u) (by rw [h, hn1, hnorm])
+  rw [hn1, hnorm] at this
+  apply mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hc₁.ne')
+  rw [this]; push_cast; ring
+
+/-- The coefficient of degree `k` (`1 ≤ k ≤ N`) of a finite composition with `∑_{i=1}^N u_i X^i`
+is `c_1 u_k` plus a remainder that only depends on the coefficients of degree `< k`: it may be
+computed with any `u'` that agrees with `u` below `k`. -/
+theorem coeff_compJet_incrSeries_eq {N k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) (c : ℕ → ℂ)
+    {u u' : ℕ → ℂ} (hlow : ∀ j < k, PowerSeries.coeff j (incrSeries N u) =
+      PowerSeries.coeff j (incrSeries N u')) :
+    PowerSeries.coeff k (compJet c N (incrSeries N u)) =
+      c 1 * u k + ∑ r ∈ Finset.Ico 2 (N + 1), c r * PowerSeries.coeff k (incrSeries N u' ^ r) := by
+  rw [coeff_compJet_eq hk1 (hk1.trans hkN), coeff_incrSeries,
+    ite_eq_left (Finset.mem_Icc.mpr ⟨hk1, hkN⟩)]
+  congr 1
+  refine Finset.sum_congr rfl fun r hr => ?_
+  rw [coeff_pow_eq_of_coeff_eq (coeff_zero_incrSeries N u) (coeff_zero_incrSeries N u') hlow
+    (Finset.mem_Ico.mp hr).1]
+
+/-- The remainder `∑_{r=2}^N c_r [w^r]_k` of a finite composition with nonnegative data
+(`c_r ≥ 0`, `w = ∑_{i=1}^N v_i X^i` with `v_i ≥ 0`) is a positive real number when `c_k > 0` and
+`v_1 > 0`, `2 ≤ k ≤ N` (it contains `c_k v_1^k`). -/
+private theorem exists_pos_sum_coeff_pow_incrSeries {N k : ℕ} {c v : ℕ → ℝ}
+    (hc : ∀ r, 0 ≤ c r) (hv0 : ∀ i ∈ Finset.Icc 1 N, 0 ≤ v i) (hv1 : 0 < v 1) (hk2 : 2 ≤ k)
+    (hkN : k ≤ N) (hck : 0 < c k) :
+    ∃ ρ : ℝ, ∑ r ∈ Finset.Ico 2 (N + 1),
+      (c r : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r) = ρ ∧ 0 < ρ := by
+  have hVnn : ∀ j, 0 ≤ PowerSeries.coeff j (incrSeries N fun i => (v i : ℂ)) := by
+    intro j; rw [coeff_incrSeries]; split_ifs with h
+    · exact Complex.zero_le_real.mpr (hv0 j h)
+    · exact le_rfl
+  have hterm : ∀ r, 0 ≤ (c r : ℂ) *
+      PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r) := fun r =>
+    mul_nonneg (Complex.zero_le_real.mpr (hc r))
+      (((jetMajorized_self_iff.mpr fun j _ => hVnn j).pow r).nonneg le_rfl)
+  have hle := Finset.single_le_sum
+    (f := fun r => (c r : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r))
+    (fun r _ => hterm r) (Finset.mem_Ico.mpr ⟨hk2, (by omega : k < N + 1)⟩)
+  have hV1 : PowerSeries.coeff 1 (incrSeries N fun i => (v i : ℂ)) = v 1 := by
+    rw [coeff_incrSeries, ite_eq_left (Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩)]
+  simp only [coeff_pow_self (coeff_zero_incrSeries N _), hV1] at hle
+  have h0 : (0 : ℂ) < c k * v 1 ^ k := by exact_mod_cast mul_pos hck (pow_pos hv1 k)
+  have hpos := lt_of_lt_of_le h0 hle
+  exact ⟨_, Complex.eq_re_of_ofReal_le hpos.le, (Complex.pos_iff.mp hpos).1⟩
+
+/-- Phase rigidity after rotation (`u_1 = v_1`): by induction on `k`, the coefficient equation of
+degree `k` reads `|c_1 u_k + ρ| = c_1 v_k + ρ` with the same remainder `ρ > 0` on both sides
+(`coeff_compJet_incrSeries_eq`), which forces `u_k = v_k` (`eq_of_norm_mul_add_ofReal_eq`). -/
 theorem phase_rigidity_aux {N : ℕ} {c : ℕ → ℝ} (hc : ∀ r, 0 ≤ c r) (hc1 : 0 < c 1) {u : ℕ → ℂ}
     {v : ℕ → ℝ} (huv : ∀ k ∈ Finset.Icc 1 N, ‖u k‖ ≤ v k) (hv1 : 0 < v 1) (hu1 : u 1 = v 1)
     (hcv : ∀ k ∈ Finset.Icc 2 N, 0 < v k → 0 < c k)
@@ -636,82 +685,30 @@ theorem phase_rigidity_aux {N : ℕ} {c : ℕ → ℝ} (hc : ∀ r, 0 ≤ c r) (
       (‖PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N u))‖ : ℂ) =
         PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => (v i : ℂ)))) :
     ∀ k ∈ Finset.Icc 1 N, u k = v k := by
-    have hU0 : PowerSeries.coeff 0 (incrSeries N u) = 0 := coeff_zero_incrSeries N u
-    have hV0 : PowerSeries.coeff 0 (incrSeries N fun i => (v i : ℂ)) = 0 :=
-      coeff_zero_incrSeries N _
-    have hv0 : ∀ i ∈ Finset.Icc 1 N, 0 ≤ v i := fun i hi => (norm_nonneg _).trans (huv i hi)
-    have hVnn : ∀ j, 0 ≤ PowerSeries.coeff j (incrSeries N fun i => (v i : ℂ)) := by
-      intro j; rw [coeff_incrSeries]; split_ifs with h
-      · exact Complex.zero_le_real.mpr (hv0 j h)
-      · exact le_rfl
-    intro k
-    induction k using Nat.strong_induction_on with
-    | _ k IH =>
-    intro hk
-    obtain ⟨hk1, hkN⟩ := Finset.mem_Icc.mp hk
-    have hN : 1 ≤ N := hk1.trans hkN
-    rcases (show k = 1 ∨ 2 ≤ k by omega) with rfl | hk2
-    · exact hu1
-    have hlow : ∀ j < k, PowerSeries.coeff j (incrSeries N u) =
-        PowerSeries.coeff j (incrSeries N fun i => (v i : ℂ)) := by
-      intro j hj
-      rw [coeff_incrSeries, coeff_incrSeries]
-      split_ifs with h
-      · exact IH j hj h
-      · rfl
-    have hterm : ∀ r, 0 ≤ (c r : ℂ) *
-        PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r) := fun r =>
-      mul_nonneg (Complex.zero_le_real.mpr (hc r))
-        (((jetMajorized_self_iff.mpr fun j _ => hVnn j).pow r).nonneg le_rfl)
-    obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = ∑ r ∈ Finset.Ico 2 (N + 1),
-        (c r : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r) := ⟨_, rfl⟩
-    have e1 : PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N u)) =
-        c 1 * u k + ρ := by
-      have hs : ∑ r ∈ Finset.Ico 2 (N + 1), (c r : ℂ) * PowerSeries.coeff k (incrSeries N u ^ r) =
-          ρ := by
-        rw [hρ]
-        refine Finset.sum_congr rfl fun r hr => ?_
-        rw [coeff_pow_eq_of_coeff_eq hU0 hV0 hlow (Finset.mem_Ico.mp hr).1]
-      rw [coeff_compJet_eq hk1 hN, coeff_incrSeries, ite_eq_left hk, hs]
-    have e2 : PowerSeries.coeff k
-        (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => (v i : ℂ))) = c 1 * v k + ρ := by
-      rw [coeff_compJet_eq hk1 hN, coeff_incrSeries, ite_eq_left hk, hρ]
-    have hρ0 : 0 ≤ ρ := by rw [hρ]; exact Finset.sum_nonneg fun r _ => hterm r
-    rcases (hv0 k hk).eq_or_lt with h0 | hpos
-    · have : ‖u k‖ ≤ 0 := h0 ▸ huv k hk
-      rw [← h0]; simpa using norm_le_zero_iff.mp this
-    · have hck : 0 < c k := hcv k (Finset.mem_Icc.mpr ⟨hk2, hkN⟩) hpos
-      have hρpos : 0 < ρ := by
-        have hle : (c k : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ k) ≤ ρ :=
-          hρ.symm ▸ Finset.single_le_sum
-            (f := fun r => (c r : ℂ) * PowerSeries.coeff k ((incrSeries N fun i => (v i : ℂ)) ^ r))
-            (fun r _ => hterm r) (Finset.mem_Ico.mpr ⟨hk2, by omega⟩)
-        have hV1 : PowerSeries.coeff 1 (incrSeries N fun i => (v i : ℂ)) = v 1 := by
-          rw [coeff_incrSeries, ite_eq_left (Finset.mem_Icc.mpr ⟨le_rfl, hN⟩)]
-        rw [coeff_pow_self hV0, hV1] at hle
-        refine lt_of_lt_of_le ?_ hle
-        have : (0:ℝ) < c k * v 1 ^ k := mul_pos hck (pow_pos hv1 k)
-        exact_mod_cast this
-      obtain ⟨ρr, hρr⟩ : ∃ ρr : ℝ, ρ = ρr := ⟨ρ.re, Complex.eq_re_of_ofReal_le hρ0⟩
-      have hρr0 : 0 < ρr := by rw [hρr] at hρpos; exact_mod_cast hρpos
-      have h := heq k hk
-      rw [e1, e2, hρr] at h
-      have h' : ‖(c 1 : ℂ) * u k + ρr‖ = c 1 * v k + ρr := by exact_mod_cast h
-      have hn1 : ‖(c 1 : ℂ) * u k‖ = c 1 * ‖u k‖ := by
-        rw [norm_mul, Complex.norm_of_nonneg (hc 1)]
-      have htri := norm_add_le ((c 1 : ℂ) * u k) (ρr : ℂ)
-      rw [Complex.norm_of_nonneg hρr0.le, hn1, h'] at htri
-      have hle := huv k hk
-      have hnorm : ‖u k‖ = v k := by
-        refine le_antisymm hle (le_of_mul_le_mul_left ?_ hc1)
-        linarith
-      have heq2 : ‖(c 1 : ℂ) * u k + ρr‖ = ‖(c 1 : ℂ) * u k‖ + ρr := by
-        rw [h', hn1, hnorm]
-      have := eq_norm_of_norm_add_ofReal hρr0 heq2
-      rw [hn1, hnorm] at this
-      have hc1' : (c 1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc1.ne'
-      apply mul_left_cancel₀ hc1'
-      rw [this]; push_cast; ring
+  have hv0 : ∀ i ∈ Finset.Icc 1 N, 0 ≤ v i := fun i hi => (norm_nonneg _).trans (huv i hi)
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k IH =>
+  intro hk
+  obtain ⟨hk1, hkN⟩ := Finset.mem_Icc.mp hk
+  rcases (show k = 1 ∨ 2 ≤ k by omega) with rfl | hk2
+  · exact hu1
+  have hlow : ∀ j < k, PowerSeries.coeff j (incrSeries N u) =
+      PowerSeries.coeff j (incrSeries N fun i => (v i : ℂ)) := by
+    intro j hj
+    rw [coeff_incrSeries, coeff_incrSeries]
+    split_ifs with h
+    · exact IH j hj h
+    · rfl
+  rcases (hv0 k hk).eq_or_lt with h0 | hpos
+  · have : ‖u k‖ ≤ 0 := h0 ▸ huv k hk
+    rw [← h0]; simpa using norm_le_zero_iff.mp this
+  obtain ⟨ρ, hρ, hρ0⟩ := exists_pos_sum_coeff_pow_incrSeries hc hv0 hv1 hk2 hkN
+    (hcv k (Finset.mem_Icc.mpr ⟨hk2, hkN⟩) hpos)
+  have h := heq k hk
+  rw [coeff_compJet_incrSeries_eq hk1 hkN _ hlow,
+    coeff_compJet_incrSeries_eq hk1 hkN _ (fun _ _ => rfl), hρ] at h
+  exact eq_of_norm_mul_add_ofReal_eq hc1 hρ0 (huv k hk) (by exact_mod_cast h)
 
 /-- **Phase rigidity for finite compositions** with nonnegative coefficients `c_r`, `c_1 > 0`. -/
 theorem phase_rigidity_series {N : ℕ} {c : ℕ → ℝ} (hc : ∀ r, 0 ≤ c r) (hc1 : 0 < c 1)

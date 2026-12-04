@@ -708,4 +708,13 @@ theorem integral_abs_realTrig_pos {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ → ℂ}
     ⟨y, Set.Ico_subset_Icc_self hy, abs_pos.mpr ?_⟩
   rw [← hyt]; exact ht₀
 
+/-- A real trigonometric polynomial with the `L¹` norm of a nonzero polynomial is not identically
+zero. -/
+theorem exists_realTrig_ne_zero_of_l1Norm_eq {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ → ℂ} {p : ℂ[X]}
+    (hp0 : p ≠ 0) (h : l1Norm p = (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) :
+    ∃ t, realTrig d ξ₀ ξ t ≠ 0 := by
+  by_contra hcon
+  push Not at hcon
+  exact (l1Norm_pos hp0).ne' (by simp [h, hcon])
+
 end WL1

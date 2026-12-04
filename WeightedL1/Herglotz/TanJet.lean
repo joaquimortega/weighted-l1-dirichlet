@@ -14,11 +14,6 @@ public import WeightedL1.TanSeries
 The coefficientwise majorization of the jets of `b = tan(π/4 · h)` by those of
 `G = tan(π/4 · H_*)` (Lemma 4.6) and the positivity of the coefficients of `G`
 (blueprint `M08_Herglotz.md`, §4).
-
-## Implementation notes
-
-Followed the blueprint. Private helpers: `exists_real_coeff_zero` (`σ̂(0)` is real, `|σ̂(0)| ≤ 1`)
-and `hasJet_pi_herglotz` (jet of `π/4 · H_*`).
 -/
 
 @[expose] public noncomputable section
@@ -136,17 +131,11 @@ theorem lemma4_6 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
       (fun k : ℕ => (↑π / 4 : ℂ) *
         (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) k := by
     intro k hk
-    have hk0 : k ≠ 0 := by have := (Finset.mem_Icc.1 hk).1; omega
-    simp only [hk0, ite_false]
-    have hn : ‖(↑π / 4 : ℂ) * (2 * q k)‖ = π / 2 * ‖q k‖ := by
-      rw [norm_mul, norm_mul, Complex.norm_div, Complex.norm_real, Complex.norm_ofNat,
-        Complex.norm_ofNat, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
-      ring
-    rw [hn]
-    have := mul_le_mul_of_nonneg_left (hq k hk) (Complex.zero_le_real.2 (by positivity : 0 ≤ π / 2))
-    push_cast at this ⊢
-    calc (π / 2 : ℂ) * ‖q k‖ ≤ (π / 2 : ℂ) * fourierCoeffR σ k := this
-      _ = _ := by ring
+    simp only [show k ≠ 0 by have := (Finset.mem_Icc.1 hk).1; omega, ite_false]
+    have hpi' : (0 : ℂ) ≤ ↑π / 4 := by simpa using Complex.zero_le_real.2 hpi.le
+    rw [norm_mul, norm_mul, Complex.ofReal_mul, Complex.ofReal_mul, Complex.norm_of_nonneg' hpi',
+      Complex.norm_of_nonneg' (by norm_num : (0 : ℂ) ≤ 2)]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hq k hk) (by norm_num)) hpi'
   obtain ⟨e₁, e₂, h₁, h₂, hle, -⟩ := exists_hasJet_tan_majorant hF hG hc0 ha0 hxy hy hca
   have hAb : AnalyticAt ℂ (fun z => Complex.tan (↑π / 4 *
       (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j))) 0 :=
@@ -164,6 +153,21 @@ theorem taylorCoeff_tan_herglotz_zero (σ : ℝ → ℝ) :
       Complex.tan (↑π / 4 * fourierCoeffR σ 0) := by
   simp [taylorCoeff, herglotz_zero]
 
+/-- `α_0 = tan(π σ̂(0)/4) > 0` when `σ̂(0) > 0` (and `|σ| ≤ 1`, so that `π σ̂(0)/4 < π/2`). -/
+theorem taylorCoeff_tan_herglotz_zero_pos {σ : ℝ → ℝ} (hσ : ∀ t, |σ t| ≤ 1)
+    (hpos : 0 < fourierCoeffR σ 0) :
+    0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) 0 := by
+  obtain ⟨a₀, h0, ha⟩ := exists_real_coeff_zero hσ
+  have hapos : 0 < a₀ := by
+    have := (Complex.lt_def.1 hpos).1
+    rw [h0, Complex.ofReal_re] at this
+    simpa using this
+  rw [taylorCoeff_tan_herglotz_zero, h0]
+  have : ((↑π / 4 : ℂ) * (a₀ : ℂ)) = ((π / 4 * a₀ : ℝ) : ℂ) := by push_cast; ring
+  rw [this, ← Complex.ofReal_tan]
+  exact Complex.zero_lt_real.2 (Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity)
+    (by nlinarith [Real.pi_pos, (abs_le.1 ha).2]))
+
 /-- Positivity of the coefficients of `G` (used in Lemmas 7.5 and 7.7; TeX lines 1197 and 1430):
 if `σ̂(0) ≥ 0` and `σ̂(j) ≥ 0` for `1 ≤ j ≤ d`, then `α_k > 0` for every `k ≤ d` with `σ̂(k) > 0`
 (for `k = 0`, `α_0 = tan(π σ̂(0)/4)`). -/
@@ -171,68 +175,33 @@ theorem lemma4_6_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ
     (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ}
     (hkd : k ≤ d) (hpos : 0 < fourierCoeffR σ k) :
     0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := by
-  obtain ⟨a₀, h0', ha⟩ := exists_real_coeff_zero hσ
-  have ha0 : 0 ≤ a₀ := by
-    have := (Complex.nonneg_iff.1 h0).1
-    rwa [h0', Complex.ofReal_re] at this
-  have hpi : 0 < π / 4 := by positivity
-  have hy0 : 0 ≤ π / 4 * a₀ := by positivity
-  have hy : π / 4 * a₀ < π / 2 := by
-    have := (abs_le.1 ha).2
-    nlinarith [Real.pi_pos]
   rcases Nat.eq_zero_or_pos k with rfl | hk1
-  · rw [taylorCoeff_tan_herglotz_zero, h0']
-    have hapos : 0 < a₀ := by
-      have hpos0 : 0 < fourierCoeffR σ 0 := by simpa using hpos
-      have := (Complex.lt_def.1 hpos0).1
-      rw [h0', Complex.ofReal_re] at this
-      simpa using this
-    have : ((↑π / 4 : ℂ) * (a₀ : ℂ)) = ((π / 4 * a₀ : ℝ) : ℂ) := by push_cast; ring
-    rw [this, ← Complex.ofReal_tan]
-    exact Complex.zero_lt_real.2 (Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) hy)
-  · have hG := hasJet_pi_herglotz hσm hσ d
-    have hc0 : (fun k : ℕ => (↑π / 4 : ℂ) *
-        (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) 0 =
-        ((π / 4 * a₀ : ℝ) : ℂ) := by simp [h0']
-    have hca : ∀ j ∈ Finset.Icc 1 d,
-        (‖(fun k : ℕ => (↑π / 4 : ℂ) *
-          (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) j‖ : ℂ) ≤
-        (fun k : ℕ => (↑π / 4 : ℂ) *
-          (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) j := by
-      intro j hj
-      have hj0 : j ≠ 0 := by have := (Finset.mem_Icc.1 hj).1; omega
-      simp only [hj0, ite_false]
-      have hpi' : (0 : ℂ) ≤ ↑π / 4 := by
-        have := Complex.zero_le_real.2 hpi.le
-        push_cast at this
-        exact this
-      have hnn : 0 ≤ (↑π / 4 : ℂ) * (2 * fourierCoeffR σ j) :=
-        mul_nonneg hpi' (mul_nonneg (by norm_num) (hk j hj))
-      have hre := Complex.nonneg_iff.1 hnn
-      refine le_of_eq (Complex.ext ?_ ?_)
-      · simp only [Complex.ofReal_re, Complex.norm_def, Complex.normSq_apply]
-        rw [← hre.2]
-        simp only [mul_zero, add_zero]
-        rw [Real.sqrt_mul_self hre.1]
-      · simp [← hre.2]
-    obtain ⟨_, e₂, -, h₂, -, hlow⟩ :=
-      exists_hasJet_tan_majorant
-      (F := fun z => (↑π / 4 : ℂ) * herglotz σ z) hG hG hc0 hc0
-      (le_of_eq (abs_of_nonneg hy0)) hy hca
-    have hAG := analyticAt_tan_herglotz hσm hσ
-    have hkd' : k ∈ Finset.Icc 1 d := Finset.mem_Icc.2 ⟨hk1, hkd⟩
-    have e2 := (hasJet_iff_taylorCoeff hAG).1 h₂ k hkd
-    rw [e2]
-    have hk0 : k ≠ 0 := by omega
-    have hl := hlow k hkd'
-    simp only [hk0, ite_false] at hl
-    refine lt_of_lt_of_le ?_ hl
-    have hpi'' : (0 : ℂ) < ↑π / 4 := by
-      have := Complex.zero_lt_real.2 hpi
-      push_cast at this
-      exact this
-    refine mul_pos (Complex.zero_lt_real.2 (by positivity)) (mul_pos hpi'' ?_)
-    have : 0 < 2 * fourierCoeffR σ k := mul_pos (by norm_num) hpos
-    exact this
+  · exact taylorCoeff_tan_herglotz_zero_pos hσ (by simpa using hpos)
+  obtain ⟨a₀, h0', ha⟩ := exists_real_coeff_zero hσ
+  have hy0 : 0 ≤ π / 4 * a₀ := by
+    have := (Complex.nonneg_iff.1 h0).1
+    rw [h0', Complex.ofReal_re] at this
+    positivity
+  have hpi : (0 : ℂ) < ↑π / 4 := by simpa using Complex.zero_lt_real.2 (by positivity : 0 < π / 4)
+  have hc0 : (fun k : ℕ => (↑π / 4 : ℂ) *
+      (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) 0 =
+      ((π / 4 * a₀ : ℝ) : ℂ) := by simp [h0']
+  have hca : ∀ j ∈ Finset.Icc 1 d,
+      (‖(fun k : ℕ => (↑π / 4 : ℂ) *
+        (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) j‖ : ℂ) ≤
+      (fun k : ℕ => (↑π / 4 : ℂ) *
+        (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) j := by
+    intro j hj
+    simp only [show j ≠ 0 by have := (Finset.mem_Icc.1 hj).1; omega, ite_false]
+    exact (Complex.norm_of_nonneg' (mul_nonneg hpi.le (mul_nonneg (by norm_num) (hk j hj)))).le
+  obtain ⟨_, e₂, -, h₂, -, hlow⟩ := exists_hasJet_tan_majorant
+    (F := fun z => (↑π / 4 : ℂ) * herglotz σ z) (hasJet_pi_herglotz hσm hσ d)
+    (hasJet_pi_herglotz hσm hσ d) hc0 hc0 (le_of_eq (abs_of_nonneg hy0))
+    (by nlinarith [Real.pi_pos, (abs_le.1 ha).2]) hca
+  rw [(hasJet_iff_taylorCoeff (analyticAt_tan_herglotz hσm hσ)).1 h₂ k hkd]
+  have hl := hlow k (Finset.mem_Icc.2 ⟨hk1, hkd⟩)
+  simp only [hk1.ne', ite_false] at hl
+  exact lt_of_lt_of_le (mul_pos (Complex.zero_lt_real.2 (by positivity))
+    (mul_pos hpi (mul_pos (by norm_num) hpos))) hl
 
 end WL1

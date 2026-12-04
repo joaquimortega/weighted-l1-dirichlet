@@ -60,10 +60,11 @@ theorem norm_coeff_eq_one_of_l1Norm_eq {n : ℕ} {p : ℂ[X]} (hp : p.natDegree 
 /-- Lemmas 7.5 and 7.7 together: for `n ≥ 1`, a nonzero conjugate reciprocal `p` attaining
 equality in Proposition 5.1 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
 theorem eq_const_mul_dirichlet_of_conjRecip {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ n) (hpc : conjRecip n p = p)
+    (hpc : conjRecip n p = p)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ θ : ℝ,
       ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := by
+  have hp : p.natDegree ≤ n := natDegree_le_of_conjRecip_eq hpc
   obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
   · exact lemma7_5 (by omega) hp0 hp hpc heq
   · exact lemma7_7 hp0 hp hpc heq
@@ -91,8 +92,7 @@ theorem exists_Qθ_eq_zero {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegr
   by_contra hQ
   have hE := l1Norm_Qθ_eq_weightedCoeff_of_eq (isRefPoly_dirichlet n)
     (fun j hj => (lemma7_1_pos hj).le) hp heq (Complex.arg (-p.coeff 0 / conj (p.coeff n)))
-  obtain ⟨c, hc, τ, hz⟩ := eq_const_mul_dirichlet_of_conjRecip hn hQ (natDegree_Qθ_le hp _)
-    (conjRecip_Qθ hp _) hE
+  obtain ⟨c, hc, τ, hz⟩ := eq_const_mul_dirichlet_of_conjRecip hn hQ (conjRecip_Qθ hp _) hE
   have h0 := hz 0
   rw [mul_zero, eval_dirichlet_zero, mul_one, ← Polynomial.coeff_zero_eq_eval_zero,
     coeff_Qθ_eq_mul n p _ (Nat.zero_le n), hexp, Nat.sub_zero] at h0
@@ -166,13 +166,12 @@ theorem corollary1_2_forward_of_pos {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : 
     rw [h, Polynomial.coeff_zero, norm_zero] at this
     exact zero_ne_one this
   have hq0 : C lam * p ≠ 0 := mul_ne_zero (Polynomial.C_ne_zero.mpr hlam0) hp0
-  have hqdeg : (C lam * p).natDegree ≤ n := (Polynomial.natDegree_C_mul_le _ _).trans hp
   have hqeq : l1Norm (C lam * p) =
       ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖(C lam * p).coeff j‖ := by
     rw [l1Norm_C_mul, hlam1, one_mul, heq]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Polynomial.coeff_C_mul, norm_mul, hlam1, one_mul]
-  obtain ⟨c, _, τ, hτ⟩ := eq_const_mul_dirichlet_of_conjRecip hn hq0 hqdeg
+  obtain ⟨c, _, τ, hτ⟩ := eq_const_mul_dirichlet_of_conjRecip hn hq0
     (conjRecip_rotate_of_Qθ_eq_zero hQ) hqeq
   obtain ⟨γ, hγ⟩ := exists_unimodular_of_eval_eq (h1 0 (Nat.zero_le n)) (c := lam⁻¹ * c)
     (τ := τ) (n := n) fun z => by
