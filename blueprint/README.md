@@ -126,14 +126,18 @@ If you need a different form, write a request.  All in namespace `WL1`.
 * `norm_coeff_le_l1Norm (p : ℂ[X]) (j : ℕ) : ‖p.coeff j‖ ≤ l1Norm p`.
 * `l1Norm_C_mul`, `l1Norm_neg`, `l1Norm_sub_le` (`|‖p‖ − ‖q‖| ≤ ‖p − q‖`), `l1Norm_add_le`,
   `l1Norm_nonneg`, `l1Norm_pos (hp : p ≠ 0)`.
-* `l1Norm_comp_rotate (τ : ℝ) : l1Norm (p.comp (C (exp (↑τ * I)) * X)) = l1Norm p` and
+* `l1Norm_comp_rotate (p : ℂ[X]) (τ : ℝ) : l1Norm (p.comp (C (exp (↑τ * I)) * X)) = l1Norm p` and
   `eval_comp_rotate`.
 * `conjRecip_eval_circle (hp : p.natDegree ≤ n) : (conjRecip n p).eval (exp (↑t * I)) = exp (↑n * ↑t * I) * conj (p.eval (exp (↑t * I)))`,
   `coeff_conjRecip`, `natDegree_conjRecip_le`, `conjRecip_conjRecip`, `l1Norm_conjRecip`.
 * `fourierCoeffR_shift (hσ : Function.Periodic σ (2 * π)) (θ : ℝ) (k : ℤ) : fourierCoeffR (fun t => σ (t + θ)) k = exp (↑k * ↑θ * I) * fourierCoeffR σ k`.
 * `fourierCoeffR_neg`: `fourierCoeffR σ (-k) = conj (fourierCoeffR σ k)`; `norm_fourierCoeffR_le`.
-* `integral_realTrig_mul (σ) (hσ…) : (2π)⁻¹ ∫ realTrig d ξ₀ ξ t * σ t = ξ₀ * (σ̂ 0).re + 2 ∑_{k=1}^d Re(ξ_k conj(σ̂ k))`
-  (Fourier orthogonality against a bounded measurable function), and `abs_…_le_l1`.
+* `integral_realTrig_mul (d) (ξ₀) (ξ) {σ} (hσ : IntervalIntegrable σ volume 0 (2 * π)) :
+  (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * σ t =
+  ξ₀ * (fourierCoeffR σ 0).re + 2 * ∑ k ∈ Finset.Icc 1 d, (ξ k * conj (fourierCoeffR σ k)).re`
+  (Fourier orthogonality; for bounded measurable `σ` use `intervalIntegrable_of_abs_le`), and
+  `abs_integral_mul_le (hab : a ≤ b) (hT : IntervalIntegrable T volume a b) (hσ : ∀ t, |σ t| ≤ M) :
+  |∫ t in a..b, T t * σ t| ≤ M * ∫ t in a..b, |T t|`.
 * `intervalIntegrable_…` helpers as needed.
 
 **M03 (owner B)** — `Toeplitz.lean`
@@ -166,7 +170,8 @@ If you need a different form, write a request.  All in namespace `WL1`.
 **M07 (owner B)** — `theorem4_2`, `proposition4_3`; `SchurClass.mul_const`, scaling helpers.
 
 **M08 (owner D)** — `Herglotz.lean`
-* `herglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ`; `lemma4_5` (analytic on `𝔻`, `|Re| < 1`, `tan(π/4 · H_*)`
+* `herglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ` (in `Herglotz/Basic.lean`); `hasJet_herglotz`, `taylorCoeff_herglotz`
+  (the jet `σ̂(0), 2σ̂(1), …`); `lemma4_5` (analytic on `𝔻`, `|Re| < 1`, `tan(π/4 · H_*)`
   in `𝒮`, jet `σ̂(0), 2σ̂(1), …`); `lemma4_6` (`0 ≤ α_k`, `|η_k| ≤ α_k`, `k ≤ d`);
   `lemma4_6_pos` (`α_k > 0` when `σ̂(k) > 0`, resp. `σ̂(0) > 0` for `k = 0`);
   `circleCoeff_eq_taylorCoeff` (Fourier coefficients of `t ↦ H(re^{it})`);
@@ -195,9 +200,13 @@ If you need a different form, write a request.  All in namespace `WL1`.
 
 ## 6. Dependency graph
 
+(Actual imports: `Dirichlet` imports `Arbitrary`; `Equality` imports `Dirichlet` and `Rigidity`;
+`Herglotz/Basic` imports `TanSeries`.  A `private` declaration still clashes with an imported
+public one of the same name, so every helper name must be unique across the library.)
+
 ```
-M00 ─┬─ M01 ─┬─ M02 ─┬───────────── M09 ── M10 ─┐
-     │       │       └── M11 ──────────────────┤
+M00 ─┬─ M01 ─┬─ M02 ─┬───────────── M09 ── M10 ─┬─ M11 ─┐
+     │       │       └───────────────────────────┘       │
      ├─ M03 ─┴───────── M07 ──┐                │
      ├─ M04 ─┬─ M06 ──────────┼─ M08 ─┬─ M09   ├─ M13
      │       └─────── M07     │       └─ M12 ──┘
