@@ -13,7 +13,7 @@ public import WeightedL1.Fourier
 Fourier coefficients of `t ↦ H(r e^{it})` for `H` analytic on `𝔻` and `0 < r < 1`, the pairing
 of a real trigonometric polynomial `T` with `Re H(r e^{it})` (the computation (4.17) of the
 paper), and the passage `r → 1` with the phase choice `μ = σ̂(0) ph(ξ₀)`, `q_k = σ̂(k) ph(ξ_k)`
-(blueprint `M08_Herglotz.md`, §4).
+(blueprint `M08_Herglotz.md`, §5).
 -/
 
 @[expose] public noncomputable section
@@ -66,7 +66,7 @@ theorem integral_realTrig_mul_re_of_jet {H : ℂ → ℂ} (hH : DifferentiableOn
   sorry
 
 /-- If `|Re H| ≤ M` on `𝔻`, then `(2π)⁻¹ ∫ T(t) Re H(r e^{it}) dt ≤ M ‖T‖_{L¹}`. -/
-theorem integral_realTrig_mul_re_le {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1)) {M : ℝ}
+theorem integral_realTrig_mul_re_le {H : ℂ → ℂ} {M : ℝ}
     (hM : ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M) (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * (H (↑r * exp (↑t * I))).re ≤
@@ -104,16 +104,15 @@ theorem phaseChoice_norm_q_le {a : ℂ} (ha : 0 ≤ a) (w : ℂ) : (‖a * ph w�
 theorem phaseChoice_mul_mu (a x : ℝ) : x * (a * (x / |x|)) = a * |x| := by
   sorry
 
-/-- `Re(w conj(a ph(w))) = Re(a) |w|` for `a ≥ 0`. -/
-theorem phaseChoice_re_mul_conj {a : ℂ} (ha : 0 ≤ a) (w : ℂ) :
+/-- `Re(w conj(a ph(w))) = Re(a) |w|` (for every `a : ℂ`). -/
+theorem phaseChoice_re_mul_conj (a w : ℂ) :
     (w * conj (a * ph w)).re = a.re * ‖w‖ := by
   sorry
 
 /-- The common core of Corollary 4.7 and Lemma 7.3: if `H` is analytic on `𝔻` with
 `|Re H| ≤ M` and Taylor coefficients `μ = σ̂(0) ph(ξ₀)`, `2 q_k = 2 σ̂(k) ph(ξ_k)` (`k ≤ d`), then
 `σ̂(0)|ξ₀| + 2 ∑_{k=1}^d σ̂(k)|ξ_k| ≤ M ‖T‖_{L¹}` (pairing with `Re H(r e^{it})`, then `r → 1`). -/
-theorem weighted_sum_le_of_abs_re_le {σ : ℝ → ℝ} {d : ℕ}
-    (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ) {H : ℂ → ℂ}
+theorem weighted_sum_le_of_abs_re_le {σ : ℝ → ℝ} {d : ℕ} (ξ₀ : ℝ) (ξ : ℕ → ℂ) {H : ℂ → ℂ}
     (hH : DifferentiableOn ℂ H (ball 0 1)) {M : ℝ}
     (hM : ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M)
     (hH0 : taylorCoeff H 0 = (((fourierCoeffR σ 0).re * (ξ₀ / |ξ₀|) : ℝ) : ℂ))

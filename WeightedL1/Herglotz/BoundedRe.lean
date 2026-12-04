@@ -15,7 +15,7 @@ public import WeightedL1.CaratheodoryFejer
 From `B ∈ 𝒮` with the Taylor coefficients of `b = tan(π/4 · h)` to `H = (4/π) arctan B` with
 `|Re H| < 1` and the jet of `h` (Proposition 4.4), and the lower bound for real trigonometric
 polynomials (Corollary 4.7), including the degenerate case `σ̂(0) = 1`
-(blueprint `M08_Herglotz.md`, §5).
+(blueprint `M08_Herglotz.md`, §6).
 -/
 
 @[expose] public noncomputable section

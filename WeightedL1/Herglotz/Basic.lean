@@ -8,6 +8,7 @@ module
 public import WeightedL1.Fourier
 public import WeightedL1.Jets
 public import WeightedL1.Strip
+public import WeightedL1.TanSeries
 
 /-!
 # M08, part 1. The Herglotz integral `H_*` and Lemma 4.5
@@ -15,7 +16,7 @@ public import WeightedL1.Strip
 The Herglotz integral `herglotz σ` of a bounded measurable real function `σ` (paper (4.6), where it
 is written as the power series `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k`): its finite expansion with an
 explicit remainder, its jet at `0`, its analyticity on `𝔻`, the bound `|Re H_*| < 1`, the Schur
-class property of `tan(π/4 · H_*)` and Lemma 4.5 (blueprint `M08_Herglotz.md`, §§1–2).
+class property of `tan(π/4 · H_*)` and Lemma 4.5 (blueprint `M08_Herglotz.md`, §3).
 -/
 
 @[expose] public noncomputable section

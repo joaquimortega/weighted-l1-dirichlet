@@ -20,13 +20,15 @@ and `BoundedRe` only on the *statements* of the earlier parts.
 
 ## Depends on
 
-Forms below are those of the owners' current drafts (A: `bp/bp-A` e2f4676; B: d6ba015;
-C: fbf8017); the proofs only use them inside `sorry`-free implementations, never in statements.
+Forms below are those of the merged tree (main 7a45335), where M01, M03, M04, M05, M06 and M07
+are **proved**; every name was re-checked with `#check` in a `module` file (§2, "Testing").  The
+statements of this module never mention them; only the proofs do.
 
 * Mathlib (names verified with `#check` against the pinned Mathlib; see each proof).
 * **M00** `Defs.lean`: `ph`, `fourierCoeffR`, `realTrig`, `SchurClass`, `taylorCoeff`, `toeplitz`,
   `opNorm`.
-* **M01** `Fourier.lean` (owner A): `integral_exp_int_mul (k : ℤ)`;
+* **M01** `Fourier.lean` (owner A): `integral_exp_int_mul (k : ℤ) : ∫ t in 0..2π, exp (↑k * ↑t * I)
+  = if k = 0 then 2 * ↑π else 0` (complex-valued `ite`);
   `fourierCoeffR_zero (σ) : fourierCoeffR σ 0 = ↑((2π)⁻¹ * ∫₀^{2π} σ)`;
   `norm_fourierCoeffR_le (hσ : ∀ t, |σ t| ≤ 1) (k : ℤ) : ‖fourierCoeffR σ k‖ ≤ 1`;
   `intervalIntegrable_of_abs_le (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ C) (a b)`;
@@ -45,7 +47,8 @@ C: fbf8017); the proofs only use them inside `sorry`-free implementations, never
   (k)`, `lemmaB_2` (pinned).
 * **M05** `Strip.lean` (owner C): `cos_ne_zero_of_abs_re_lt (hw : |w.re| < π / 2)`,
   `norm_tan_lt_one (hw : |w.re| < π / 4)`, `abs_re_arctan_lt (hz : ‖z‖ < 1)`,
-  `differentiableOn_arctan_ball`, `arctan_tan_eq (hw : |w.re| < π / 2)`,
+  `differentiableOn_arctan_ball`, `analyticAt_arctan (hz : ‖z‖ < 1) : AnalyticAt ℂ
+  Complex.arctan z`, `arctan_tan_eq (hw : |w.re| < π / 2)`,
   `tan_comp_of_abs_re_lt (hH : DifferentiableOn ℂ H U) (hre : ∀ z ∈ U, |(H z).re| < 1) :
   DifferentiableOn ℂ (fun z => tan (↑π / 4 * H z)) U ∧ ∀ z ∈ U, ‖tan (↑π / 4 * H z)‖ < 1`,
   `arctan_comp_of_norm_lt (hB : DifferentiableOn ℂ B U) (hn : ∀ z ∈ U, ‖B z‖ < 1) :
@@ -58,7 +61,9 @@ C: fbf8017); the proofs only use them inside `sorry`-free implementations, never
   (hy : y < π / 2) (h : JetMajorized d u w) : JetMajorized d (tanJet n x u) (tanJet n y w)`,
   `le_coeff_tanJet (hy0 : 0 ≤ y) (hy : y ≤ π / 2) (hw : ∀ k ≤ d, 0 ≤ coeff k w) (hk1 : 1 ≤ k)
   (hkd : k ≤ d) : ↑(tanCoeff y 1) * coeff k w ≤ coeff k (tanJet d y w)`,
-  `tanCoeff_one_right (x) : tanCoeff x 1 = 1 + Real.tan x ^ 2`, `analyticAt_tan (hz : cos z ≠ 0)`.
+  `tanCoeff_one_right (x) : tanCoeff x 1 = 1 + Real.tan x ^ 2`, `analyticAt_tan (hz : Complex.cos z
+  ≠ 0) : AnalyticAt ℂ Complex.tan z` (§3.15; `Herglotz/Basic.lean` imports `WeightedL1.TanSeries`
+  since the fix pass, approved import change, rv7 finding 1).
 * **M07** `CaratheodoryFejer.lean` (owner B): `proposition4_3` (pinned).
 
 ## Provides
@@ -158,6 +163,24 @@ For other owners:
   (hz : s ∈ 𝓝 z)`, `Differentiable.analyticAt`; `Metric.ball_mem_nhds 0 one_pos`.
 * Membership `↑r * exp (↑t * I) ∈ ball 0 1` for `0 ≤ r < 1`: `mem_ball_zero_iff`, `norm_mul`,
   `Complex.norm_real`, `Real.norm_eq_abs`, `abs_of_nonneg`, `Complex.norm_exp_ofReal_mul_I`.
+* **Deprecated names** in the pinned toolchain (no warnings allowed, README §2.8): use
+  `ite_eq_left h` / `ite_eq_right h` instead of `if_pos h` / `if_neg h`, `ite_false` instead of
+  `if_false`, `not_lt` / `not_le` instead of `push_neg`, `Set.mem_ofPred_eq` instead of
+  `Set.mem_setOf_eq`.
+* **Testing.**  Snippets marked *tested* below were compiled with `lake env lean` against the
+  merged tree in a scratch file with the header
+  ```lean
+  module
+  public import WeightedL1
+  @[expose] public noncomputable section
+  open Complex Polynomial Metric Real Filter Topology MeasureTheory
+  open scoped ComplexConjugate ComplexOrder
+  namespace WL1
+  ```
+  (statements restated under scratch names).  Do not test in plain `import` files: there, some
+  steps time out spuriously (rv5 F13).  Robust forms that work in both settings:
+  `Continuous.div₀` instead of `Continuous.div`; `exact ⟨_, hd, hre, hH0, hHk⟩` instead of
+  writing the lambda; typed `have`s instead of named arguments containing `↑t`.
 
 ## 3. Part 1: `Herglotz/Basic.lean`
 
@@ -171,7 +194,8 @@ For other owners:
   (`IntervalIntegrable.mul_continuousOn : IntervalIntegrable f μ a b → ContinuousOn g [[a, b]] →
   IntervalIntegrable (fun x => f x * g x) μ a b`) or `hσi.continuousOn_mul hf` (gives
   `fun x => g x * f x`).  Continuity of the kernel `t ↦ K(t, z)` for `‖z‖ < 1`:
-  `Continuous.div (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz)`.
+  `Continuous.div₀ (by fun_prop) (by fun_prop) (fun t => exp_mul_I_sub_ne_zero t hz)`
+  (`Continuous.div` also works in a module file).
 * **`realTrig`** is continuous and `2π`-periodic: M01 `continuous_realTrig`, `periodic_realTrig`.
 
 ### 3.1 (removed)
@@ -267,11 +291,17 @@ and `hσ t`.  Finally `(2π)⁻¹ * (C * |2π - 0|) = C` (`sub_zero`, `abs_of_po
 
 ### 3.9 `hasJet_herglotz`, `hasJet_jetPoly`, `taylorCoeff_jetPoly`
 
-**Re-indexing** (private helper, used twice): for `f : ℕ → ℂ`,
-`∑ k ∈ range (d + 1), f k = f 0 + ∑ k ∈ Icc 1 d, f k`: `Finset.range_eq_Ico`,
-`Finset.sum_eq_sum_Ico_succ_bot (Nat.succ_pos d) f`, `Finset.Ico_add_one_right_eq_Icc`.
+**Re-indexing** (private helper, used twice; *tested*): for `f : ℕ → ℂ`,
+```lean
+private theorem sum_range_succ_eq_add_sum_Icc (f : ℕ → ℂ) (d : ℕ) :
+    ∑ k ∈ Finset.range (d + 1), f k = f 0 + ∑ k ∈ Finset.Icc 1 d, f k := by
+  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < d + 1) f, zero_add,
+    Finset.Ico_add_one_right_eq_Icc]
+```
+(`Finset.sum_eq_sum_Ico_succ_bot (Nat.succ_pos d) f` leaves `Ico (0 + 1) d.succ`, which
+`Finset.Ico_add_one_right_eq_Icc` does not match: rv5 F4.)
 Hence `∑_{k ≤ d} c^σ_k z^k = σ̂(0) + 2 ∑_{k ∈ Icc 1 d} σ̂(k) z^k` (for `k ∈ Icc 1 d`, `k ≠ 0`,
-`if_neg`, `Finset.mul_sum`, `pow_zero, mul_one` for `k = 0`).
+`ite_eq_right`, `Finset.mul_sum`, `pow_zero, mul_one` for `k = 0`).
 
 * `hasJet_herglotz`: unfold `HasJet`; `Asymptotics.IsBigO.of_bound 4`; `filter_upwards
   [Metric.ball_mem_nhds (0 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2)] with z hz`; then `‖z‖ < 1/2`
@@ -300,7 +330,7 @@ for all `t`, `ε ≤ 1 − ‖z‖ ≤ ‖exp (↑t * I) − z‖` (§3.2).  Put
 * `hF_meas`: `Filter.Eventually.of_forall fun z => (by fun_prop : Measurable (F z)).
   aestronglyMeasurable` (with `hσm` in context; `ℂ` has measurable `+`, `*`, `/`);
 * `hF_int`: `intervalIntegrable_ofReal_mul hσi` (§3.0) with continuity of the kernel at
-  `z₀` (`Continuous.div`, denominator `≠ 0` by `exp_mul_I_sub_ne_zero`);
+  `z₀` (`Continuous.div₀`, denominator `≠ 0` by `exp_mul_I_sub_ne_zero`);
 * `hF'_meas`: as `hF_meas`;
 * `h_bound`: `ae_of_all _ fun t _ z hz => ...`: `‖F' z t‖ = |σ t| * 2 * 1 / ‖e − z‖² ≤ 2/ε²`
   (`norm_mul`, `norm_div`, `norm_pow`, `Complex.norm_exp_ofReal_mul_I`, `gcongr` with
@@ -361,10 +391,16 @@ Claim (+): same with `−σ t * (P t − p) ≤ P t − p` (from `−1 ≤ σ t`
 ### 3.15 `analyticAt_tan_comp_of_cos_ne_zero`
 
 `(analyticAt_tan hc).comp hf` (M06 `analyticAt_tan (hz : Complex.cos z ≠ 0) : AnalyticAt ℂ
-Complex.tan z`; `AnalyticAt.comp (hg : AnalyticAt 𝕜 g (f x)) (hf : AnalyticAt 𝕜 f x)`;
-`fun z => tan (f z)` is `tan ∘ f`).  Mathlib-only fallback: `U := {w | Complex.cos w ≠ 0}` is
-open (`isOpen_ne_fun Complex.continuous_cos continuous_const`), `tan` is differentiable on `U`
-(`Complex.differentiableAt_tan.2`), so `DifferentiableOn.analyticAt (hU.mem_nhds hc)`.
+Complex.tan z`, available since `Herglotz/Basic.lean` imports `WeightedL1.TanSeries`;
+`AnalyticAt.comp`; `fun z => tan (f z)` is `tan ∘ f`).  *Tested* (term-mode proof, one line).
+Mathlib-only alternative (*tested*):
+```lean
+  have hU : IsOpen {w : ℂ | Complex.cos w ≠ 0} :=
+    isOpen_ne_fun Complex.continuous_cos continuous_const
+  have hd : DifferentiableOn ℂ Complex.tan {w : ℂ | Complex.cos w ≠ 0} :=
+    fun w hw => (Complex.differentiableAt_tan.2 hw).differentiableWithinAt
+  exact (hd.analyticAt (hU.mem_nhds hc)).comp hf
+```
 Whenever `cos w ≠ 0` is needed below, it comes from M05 `cos_ne_zero_of_abs_re_lt
 (hw : |w.re| < π / 2)`.
 
@@ -434,7 +470,7 @@ Let `a₀ := (σ̂ 0).re`.  From `hμ`: `σ̂ 0 = ↑a₀` and `|μ| ≤ a₀` (
   assumed `HasJet F d c → HasJet (fun z => a * F z) d (fun k => a * c k)`).
 * `G' := fun z => ↑π / 4 * herglotz σ z`, `a k := ↑π / 4 * c^σ k`:
   `(hasJet_herglotz hσm hσ d).const_mul (↑π / 4)`.
-* `x := π / 4 * μ`, `y := π / 4 * a₀`.  `hc0 : c 0 = ↑x` (`if_pos rfl`, `push_cast`);
+* `x := π / 4 * μ`, `y := π / 4 * a₀`.  `hc0 : c 0 = ↑x` (`ite_eq_left rfl`, `push_cast`);
   `ha0 : a 0 = ↑y` (`σ̂ 0 = ↑a₀`, `push_cast`); `hxy`: `|π/4 · μ| = π/4 |μ| ≤ π/4 a₀`
   (`abs_mul`, `abs_of_pos`, `mul_le_mul_of_nonneg_left`); `hy : π/4 · a₀ ≤ π/4 < π/2`;
   `hca`: for `k ∈ Icc 1 d` (`k ≠ 0`): `‖↑π/4 * (2 * q k)‖ = π/2 · ‖q k‖`
@@ -484,9 +520,48 @@ Throughout `H` is differentiable on `ball 0 1` and `h t := H (↑r * exp (↑t *
 
 ### 5.2 `circleCoeff_eq_taylorCoeff`
 
-`(2π)⁻¹ ∫₀^{2π} H(r e^{it}) e^{−ikt} dt = taylorCoeff H k · r^k`, `0 < r < 1`.  Route (Mathlib
-only; the integral formula for the coefficients is Tau Ceti's `TauCeti.coeff_cauchyPowerSeries`
-in `TauCeti/Analysis/Complex/PowerSeries/FourierCoeff.lean`, whose 12-line proof is reproduced in
+`(2π)⁻¹ ∫₀^{2π} H(r e^{it}) e^{−ikt} dt = taylorCoeff H k · r^k`, `0 < r < 1`.
+
+**Primary route** (rv5 F6; *tested*): Mathlib's Cauchy integral formula for derivatives
+`Complex.circleIntegral_one_div_sub_pow_smul_of_differentiable_on_off_countable (n : ℕ)
+(hs : s.Countable) (hw : w ∈ ball c R) (hc : ContinuousOn f (closedBall c R))
+(hd : ∀ z ∈ ball c R \ s, DifferentiableAt ℂ f z) : ∮ z in C(c, R), (1 / (z - w) ^ (n + 1)) • f z
+= (2 * π * I / n!) • iteratedDeriv n f w` with `s = ∅`, `c = w = 0`, `R = r`:
+```lean
+  have hcl : closedBall (0 : ℂ) r ⊆ ball 0 1 := closedBall_subset_ball hr1
+  have h := circleIntegral_one_div_sub_pow_smul_of_differentiable_on_off_countable (s := ∅)
+    (c := 0) (w := 0) (R := r) (f := H) k Set.countable_empty (mem_ball_self hr0)
+    (hH.continuousOn.mono hcl) (fun z hz => (hH.differentiableAt
+      (isOpen_ball.mem_nhds (hcl (ball_subset_closedBall hz.1)))))
+  simp only [circleIntegral, deriv_circleMap, circleMap_zero, sub_zero, smul_eq_mul] at h
+  have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr0.ne'
+  have key : ∀ t : ℝ, ↑r * exp (↑t * I) * I * (1 / (↑r * exp (↑t * I)) ^ (k + 1) *
+      H (↑r * exp (↑t * I))) = (I / ↑r ^ k) * (H (↑r * exp (↑t * I)) * exp (-(↑k * ↑t * I))) := by
+    intro t
+    have he : exp (↑t * I) ≠ 0 := Complex.exp_ne_zero _
+    have : exp (-(↑k * ↑t * I)) = (exp (↑t * I) ^ k)⁻¹ := by
+      rw [← Complex.exp_nat_mul, ← Complex.exp_neg]; ring_nf
+    rw [this]
+    field_simp
+    ring
+  simp_rw [key] at h
+  rw [intervalIntegral.integral_const_mul] at h
+  unfold taylorCoeff
+  have hk : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast k.factorial_ne_zero
+  have hpi : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+  have hrk : (r : ℂ) ^ k ≠ 0 := pow_ne_zero _ hr'
+  set J := ∫ t in (0 : ℝ)..2 * π, H (↑r * exp (↑t * I)) * exp (-(↑k * ↑t * I))
+  have : J = 2 * π * (↑r ^ k) * (iteratedDeriv k H 0 / ↑k.factorial) := by
+    have e : I / ↑r ^ k * J = 2 * ↑π * I / ↑k.factorial * iteratedDeriv k H 0 := h
+    field_simp at e ⊢
+    linear_combination e
+  rw [this]
+  field_simp
+```
+
+**Alternative route** (not machine-tested; Mathlib only; the integral formula for the
+coefficients is Tau Ceti's `TauCeti.coeff_cauchyPowerSeries` in
+`TauCeti/Analysis/Complex/PowerSeries/FourierCoeff.lean`, whose 12-line proof is reproduced in
 step 2 — no vendoring needed).
 
 1. *Identify the Cauchy series with the Taylor series.*  `R : NNReal := ⟨r, hr0.le⟩`.
@@ -564,11 +639,22 @@ The expansion `↑T(t) = ξ₀ + ∑_{k=1}^d (ξ_k e^{ikt} + conj ξ_k e^{−ikt
 
 ### 5.7 `integral_realTrig_mul_re_le`
 
-With `U t := (h t).re`: `∀ t, |U t| ≤ M` (`hM` at `↑r * exp (↑t * I) ∈ ball 0 1`, §2, `0 ≤ r < 1`).
-`(2π)⁻¹ ∫ T U ≤ (2π)⁻¹ |∫ T U| ≤ (2π)⁻¹ (M ∫ |T|)` (`le_abs_self`, M01 `abs_integral_mul_le
-(by positivity : (0:ℝ) ≤ 2 * π) ((continuous_realTrig d ξ₀ ξ).intervalIntegrable _ _) hU`,
-`mul_le_mul_of_nonneg_left _ (by positivity)`), then `ring` (`mul_left_comm`).  Mathlib-only
-alternative: pointwise `T U ≤ M |T|` and `intervalIntegral.integral_mono_on`.
+No differentiability of `H` is needed (statement changed in the fix pass, rv5 F1): only the
+pointwise bound `|Re H(re^{it})| ≤ M` and M01's `abs_integral_mul_le`, which needs no
+measurability of the bounded factor.  *Tested* proof:
+```lean
+  have hU : ∀ t : ℝ, |(H (↑r * exp (↑t * I))).re| ≤ M := fun t => hM _ (by
+    rw [mem_ball_zero_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0,
+      Complex.norm_exp_ofReal_mul_I, mul_one]
+    exact hr1)
+  have h := abs_integral_mul_le (by positivity : (0 : ℝ) ≤ 2 * π)
+    ((continuous_realTrig d ξ₀ ξ).intervalIntegrable 0 (2 * π)) hU
+  have hpi : (0 : ℝ) ≤ (2 * π)⁻¹ := by positivity
+  calc (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * (H (↑r * exp (↑t * I))).re
+      ≤ (2 * π)⁻¹ * (M * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) :=
+        mul_le_mul_of_nonneg_left ((le_abs_self _).trans h) hpi
+    _ = M * ((2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) := by ring
+```
 
 ### 5.8 `abs_le_integral_abs_realTrig`
 
@@ -599,14 +685,10 @@ Always first `a = ↑a.re` from `0 ≤ a` (§2).
   ‖w‖/‖w‖ ≤ 1` is M01 `norm_ph_le_one`), then `Complex.le_def`.
 * `phaseChoice_mul_mu`: `rcases eq_or_ne x 0 with rfl | hx`; `simp`; otherwise `field_simp` and
   `abs_mul_abs_self x : |x| * |x| = x * x`.
-* `phaseChoice_re_mul_conj`: with M01 `mul_conj_ph w : w * conj (ph w) = ↑‖w‖`:
-  `w * conj (↑a.re * ph w) = ↑a.re * (w * conj (ph w)) = ↑(a.re * ‖w‖)` (`map_mul`,
-  `Complex.conj_ofReal`, `mul_left_comm`, `push_cast`), real part `a.re * ‖w‖`.  Mathlib-only:
-  `rcases eq_or_ne w 0`; for `w ≠ 0`:
-  `w * conj (↑a.re * (w / ↑‖w‖)) = ↑a.re * (w * conj w) / ↑‖w‖` (`map_mul`, `map_div₀`,
-  `Complex.conj_ofReal`), `w * conj w = ↑(‖w‖ ^ 2)` (`Complex.mul_conj`,
-  `Complex.normSq_eq_norm_sq`), so the product is `↑(a.re * ‖w‖)` (`field_simp`), whose real part
-  is `a.re * ‖w‖` (`Complex.ofReal_re`).
+* `phaseChoice_re_mul_conj (a w : ℂ)` (no hypothesis on `a`, statement changed in the fix pass,
+  rv5 F2): `w * conj (a * ph w) = conj a * (w * conj (ph w)) = conj a * ↑‖w‖` (M01 `mul_conj_ph`),
+  whose real part is `a.re * ‖w‖`.  *Tested* proof:
+  `rw [map_mul, mul_left_comm, mul_conj_ph]; simp [Complex.mul_re]`.
 
 ### 5.11 `weighted_sum_le_of_abs_re_le`
 
@@ -614,10 +696,19 @@ Always first `a = ↑a.re` from `0 ≤ a` (§2).
 `integral_realTrig_mul_re_of_jet hH hH0 hHk ξ₀ ξ hr0 hr1` gives
 `(2π)⁻¹ ∫ T · Re h = ξ₀ μ + 2 ∑ Re(ξ_k conj q_k) r^k
 = (σ̂ 0).re |ξ₀| + 2 ∑ (σ̂ k).re ‖ξ k‖ r^k` (`phaseChoice_mul_mu`, and
-`phaseChoice_re_mul_conj (hk k hk') (ξ k)` under `Finset.sum_congr rfl`), and
-`integral_realTrig_mul_re_le hH hM d ξ₀ ξ hr0.le hr1` bounds it by `M ‖T‖`.  Conclude with
-`le_of_forall_Ioo_sum_pow_le` (`A := (σ̂ 0).re |ξ₀|`, `b k := (σ̂ k).re ‖ξ k‖`, `C := M ‖T‖`;
-`mul_assoc` to match `b k * r ^ k`).
+`phaseChoice_re_mul_conj _ (ξ k)` under `Finset.sum_congr rfl`), and
+`integral_realTrig_mul_re_le hM d ξ₀ ξ hr0.le hr1` bounds it by `M ‖T‖`.  Conclude with
+`le_of_forall_Ioo_sum_pow_le` (`A := (σ̂ 0).re |ξ₀|`, `b k := (σ̂ k).re ‖ξ k‖`, `C := M ‖T‖`).
+(The fix pass removed the hypothesis `hk : σ̂(k) ≥ 0`, rv5 F2.)  *Tested* proof:
+```lean
+  apply le_of_forall_Ioo_sum_pow_le
+  intro r hr
+  have h2 := integral_realTrig_mul_re_le hM d ξ₀ ξ hr.1.le hr.2
+  rw [integral_realTrig_mul_re_of_jet hH hH0 hHk ξ₀ ξ hr.1 hr.2, phaseChoice_mul_mu] at h2
+  have hs : ∀ k ∈ Finset.Icc 1 d, (ξ k * conj (fourierCoeffR σ k * ph (ξ k))).re * r ^ k =
+      (fourierCoeffR σ k).re * ‖ξ k‖ * r ^ k := fun k _ => by rw [phaseChoice_re_mul_conj]
+  rwa [Finset.sum_congr rfl hs] at h2
+```
 
 ## 6. Part 4: `Herglotz/BoundedRe.lean`
 
@@ -635,21 +726,28 @@ z.re) (h₂ : z.re ≤ π / 2)`, `h₀` since `Re (w z) ≠ π/2`), and `4 / ↑
 
 `h`, `b` as in §2, `ψ := fun w => 4 / ↑π * Complex.arctan w`.
 1. `hb : AnalyticAt ℂ b 0 := analyticAt_tan_jetPoly (by linarith) q d`.
-2. `B 0 = b 0 = Complex.tan (↑π / 4 * ↑μ)`: `taylorCoeff F 0 = F 0` (§2) and `hBk 0 (zero_le _)`;
-   the sum vanishes at `0` (§3.17).
-3. `‖B 0‖ < 1`: M05 `norm_tan_lt_one` with `|Re(π/4 · μ)| = π/4 |μ| < π/4`.
-4. `hψ : AnalyticAt ℂ ψ (B 0)`: `analyticAt_const.mul ((differentiableOn_arctan_ball).analyticAt
-   (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 h3)))` (M05).
+2. `B 0 = b 0 = Complex.tan (↑π / 4 * ↑μ)`: `taylorCoeff_zero` (M04) and `hBk 0 (Nat.zero_le _)`
+   (`zero_le _` fails here: rv5 F3); the sum vanishes at `0` (§3.17).
+3. `‖B 0‖ < 1`: M05 `norm_tan_lt_one` with `|Re(π/4 · μ)| = π/4 |μ| < π/4`
+   (`re_pi_div_four_mul`).  Steps 2–3 are also needed in §6.5 step 7: put them in a private helper
+   `private theorem norm_apply_zero_lt_one_of_taylorCoeff_eq {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → ℂ)
+   {d : ℕ} {B : ℂ → ℂ} (hBk : ∀ k ≤ d, taylorCoeff B k = taylorCoeff b k) : ‖B 0‖ < 1`
+   (`b` written out as in the statement of this lemma; rv5 F12).
+4. `hψ : AnalyticAt ℂ ψ (B 0) := analyticAt_const.mul (analyticAt_arctan h3)` (M05
+   `analyticAt_arctan (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z`).
 5. `lemmaB_2 hB hb (fun k hk => hBk k hk) hψ : ∀ k ≤ d, taylorCoeff (ψ ∘ B) k = taylorCoeff
    (ψ ∘ b) k`.  `ψ ∘ B` is definitionally `fun z => 4 / ↑π * Complex.arctan (B z)`.
-6. `ψ ∘ b =ᶠ[𝓝 0] h` (§6.1), so `taylorCoeff (ψ ∘ b) k = taylorCoeff h k` (unfold
-   `taylorCoeff`; `Filter.EventuallyEq.iteratedDeriv_eq k`).
+6. `ψ ∘ b =ᶠ[𝓝 0] h` (§6.1), so `taylorCoeff (ψ ∘ b) k = taylorCoeff h k` (M04
+   `taylorCoeff_congr`).  Steps 5–7 in one line (*tested* by rv5, F11):
+   `rw [show (fun z => 4 / ↑π * Complex.arctan (B z)) = ψ ∘ B from rfl, h5 k hk,
+   Function.comp_def, taylorCoeff_congr h6, taylorCoeff_jetPoly _ _ _ hk]`.
 7. `taylorCoeff h k = if k = 0 then ↑μ else 2 * q k` (`taylorCoeff_jetPoly`); for
    `k ∈ Icc 1 d`, `k ≠ 0`.
 
 ### 6.3 `norm_lt_one_of_schurClass`
 
-By contradiction: `z ∈ ball 0 1` with `1 ≤ ‖B z‖`; with `hB.2` this is `‖B z‖ = 1` and
+By contradiction (`by_contra` and `not_lt`; `push_neg` is deprecated): `z ∈ ball 0 1` with
+`1 ≤ ‖B z‖`; with `hB.2` this is `‖B z‖ = 1` and
 `IsMaxOn (norm ∘ B) (ball 0 1) z` (`isMaxOn_iff`, `hB.2 x hx`).  Mathlib
 `Complex.eqOn_of_isPreconnected_of_isMaxOn_norm (hc : IsPreconnected U) (ho : IsOpen U)
 (hd : DifferentiableOn ℂ f U) (hcU : c ∈ U) (hm : IsMaxOn (norm ∘ f) U c) : EqOn f (const E (f c))
@@ -672,17 +770,24 @@ Analyticity and `|Re| < 1` of `(4/π) arctan ∘ B` for `|B| < 1` are M05's
 6. `obtain ⟨hH0, hHk⟩ := taylorCoeff_arctan_eq_of_taylorCoeff_eq hμ1 q
    (hB.1.analyticAt (Metric.ball_mem_nhds 0 one_pos)) hBk`.
 7. `‖B 0‖ < 1`: `B 0 = taylorCoeff B 0 = taylorCoeff b 0 = b 0 = tan (↑π / 4 * ↑μ)`
-   (`taylorCoeff_zero`, `hBk 0 (zero_le _)`, the sum vanishes at `0`), and M05
+   (`taylorCoeff_zero`, `hBk 0 (Nat.zero_le _)`, the sum vanishes at `0`; or the private helper
+   of §6.2 step 3), and M05
    `norm_tan_lt_one` with `|Re(π/4 · μ)| = π/4 |μ| < π/4` (`re_pi_div_four_mul`); then
    `hB1 := norm_lt_one_of_schurClass hB this`.
 8. `obtain ⟨hd, hre, -⟩ := arctan_comp_of_norm_lt hB.1 hB1` (M05);
-   `exact ⟨fun z => 4 / ↑π * Complex.arctan (B z), hd, hre, hH0, hHk⟩`.
+   `exact ⟨_, hd, hre, hH0, hHk⟩` (the explicit lambda also works in a module file).
 
 ### 6.6 `norm_fourierCoeffR_le_one_sub_re`
 
 Let `e t := exp (-(↑k * ↑t * I))` (`k : ℤ`, `k ≠ 0`).
-1. `∫₀^{2π} e = 0`: `-(↑k * ↑t * I) = ↑(-k) * ↑t * I` (`push_cast; ring`) and M01
-   `integral_exp_int_mul (-k) = if -k = 0 then 2π else 0 = 0` (`neg_eq_zero`, `hk`).
+1. `∫₀^{2π} e = 0` (*tested*):
+   ```lean
+     have h := integral_exp_int_mul (-k)
+     rw [ite_eq_right (neg_ne_zero.2 hk)] at h
+     rw [← h]
+     refine intervalIntegral.integral_congr fun t _ => ?_
+     push_cast; ring_nf
+   ```
 2. Hence `fourierCoeffR σ k = (2π)⁻¹ ∫ (↑(σ t) − 1) * e t` (`sub_mul`, `one_mul`,
    `intervalIntegral.integral_sub`; integrability §3.0 and continuity of `e`).
 3. `‖·‖ ≤ (2π)⁻¹ ∫ ‖(↑(σ t) − 1) e t‖ = (2π)⁻¹ ∫ (1 − σ t)`
@@ -706,8 +811,8 @@ Let `e t := exp (-(↑k * ↑t * I))` (`k : ℤ`, `k ≠ 0`).
 `obtain ⟨H, hHd, hHre, hH0, hHk⟩ := proposition4_4 (μ := μ) (q := fun k => fourierCoeffR σ k *
 ph (ξ k)) hσm hσ h1 hμ hq` (pass `μ`, `q` explicitly: they are implicit and higher-order
 unification from `hq` alone may fail; the same remark applies to `lemma4_6`);
-`simpa using weighted_sum_le_of_abs_re_le hk ξ₀ ξ hHd (M := 1) (fun z hz => (hHre z hz).le) hH0
-hHk` (`one_mul`).
+`simpa using weighted_sum_le_of_abs_re_le ξ₀ ξ hHd (M := 1) (fun z hz => (hHre z hz).le) hH0 hHk`
+(`one_mul`).  `hk` is still used, through `hq`.
 
 ### 6.9 `corollary4_7` (pinned)
 
@@ -963,7 +1068,7 @@ theorem integral_realTrig_mul_re_of_jet {H : ℂ → ℂ} (hH : DifferentiableOn
   sorry
 
 /-- If `|Re H| ≤ M` on `𝔻`, then `(2π)⁻¹ ∫ T(t) Re H(r e^{it}) dt ≤ M ‖T‖_{L¹}`. -/
-theorem integral_realTrig_mul_re_le {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1)) {M : ℝ}
+theorem integral_realTrig_mul_re_le {H : ℂ → ℂ} {M : ℝ}
     (hM : ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M) (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * (H (↑r * exp (↑t * I))).re ≤
@@ -1001,16 +1106,15 @@ theorem phaseChoice_norm_q_le {a : ℂ} (ha : 0 ≤ a) (w : ℂ) : (‖a * ph w�
 theorem phaseChoice_mul_mu (a x : ℝ) : x * (a * (x / |x|)) = a * |x| := by
   sorry
 
-/-- `Re(w conj(a ph(w))) = Re(a) |w|` for `a ≥ 0`. -/
-theorem phaseChoice_re_mul_conj {a : ℂ} (ha : 0 ≤ a) (w : ℂ) :
+/-- `Re(w conj(a ph(w))) = Re(a) |w|` (for every `a : ℂ`). -/
+theorem phaseChoice_re_mul_conj (a w : ℂ) :
     (w * conj (a * ph w)).re = a.re * ‖w‖ := by
   sorry
 
 /-- The common core of Corollary 4.7 and Lemma 7.3: if `H` is analytic on `𝔻` with
 `|Re H| ≤ M` and Taylor coefficients `μ = σ̂(0) ph(ξ₀)`, `2 q_k = 2 σ̂(k) ph(ξ_k)` (`k ≤ d`), then
 `σ̂(0)|ξ₀| + 2 ∑_{k=1}^d σ̂(k)|ξ_k| ≤ M ‖T‖_{L¹}` (pairing with `Re H(r e^{it})`, then `r → 1`). -/
-theorem weighted_sum_le_of_abs_re_le {σ : ℝ → ℝ} {d : ℕ}
-    (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ) {H : ℂ → ℂ}
+theorem weighted_sum_le_of_abs_re_le {σ : ℝ → ℝ} {d : ℕ} (ξ₀ : ℝ) (ξ : ℕ → ℂ) {H : ℂ → ℂ}
     (hH : DifferentiableOn ℂ H (ball 0 1)) {M : ℝ}
     (hM : ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M)
     (hH0 : taylorCoeff H 0 = (((fourierCoeffR σ 0).re * (ξ₀ / |ξ₀|) : ℝ) : ℂ))
@@ -1156,63 +1260,41 @@ theorem corollary4_7 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ
 * **N08-12 (S)** Lines 559–583 and 1053–1068.  The two "pair with `U_r`, let `r ↑ 1`" arguments
   of Corollary 4.7 and Lemma 7.3 are one statement with a bound `M` on `|Re H|`
   (`weighted_sum_le_of_abs_re_le`: `M = 1`, resp. `M = M_ρ`).
+* **N08-13 (S, optional)** (4.17), lines 576–578: `Re(ξ_k conj(a ph ξ_k)) = Re(a)|ξ_k|` holds for
+  every complex `a`, so the realness of `σ̂(k)` is not used in that step
+  (`phaseChoice_re_mul_conj`; rv5 F2).
 * Checked, no issue: `ph(0) = 0` (line 221) is used consistently at lines 543 and 998 (`μ = 0` when
   `ξ₀ = 0`); Lean's `ph 0 = 0 / 0 = 0` agrees.
 
 ## 9. Requests
 
-All lemmas M08 needs from A, B, C now exist in their drafts with the forms listed in "Depends on";
-the requests are to **keep these forms** (and names) through review:
+All dependencies are **proved** in main (7a45335) with the forms of "Depends on" (re-checked);
+nothing is requested from other owners.
 
-**M01 (owner A).**  `fourierCoeffR_zero`, `norm_fourierCoeffR_le` (no measurability hypothesis),
-`intervalIntegrable_of_abs_le`, `intervalIntegrable_ofReal_mul` (with `Continuous g`),
-`abs_integral_mul_le`, `continuous_realTrig`, `periodic_realTrig`, `ofReal_realTrig`,
-`integral_realTrig_mul` (hypothesis `IntervalIntegrable σ`), `fourierCoeffR_const`,
-`integral_exp_int_mul`, `integral_abs_realTrig_pos` (M12), `norm_ph_le_one`, `mul_conj_ph`.
-(M08's first scaffold had duplicates of `fourierCoeffR_zero`, `ofReal_realTrig`,
-`integral_abs_realTrig_pos` and the integrability helpers; they were removed.)
-
-**M03 (owner B)** (for M12): `opNorm_nonneg`, `opNorm_toeplitz_smul (d) (r : ℂ) (c)`.
-
-**M04 (owner C).**  `HasJet.const_mul`, `hasJet_iff_taylorCoeff`, `HasJet.apply_zero`,
-`HasJet.congr_coeff`, `hasJet_const`, `hasJet_sum_monomial`, `HasJet.add`, `taylorCoeff_zero`,
-`taylorCoeff_congr`, `lemmaB_2`.
-
-**M05 (owner C).**  `cos_ne_zero_of_abs_re_lt`, `norm_tan_lt_one`, `abs_re_arctan_lt`,
-`differentiableOn_arctan_ball`, `arctan_tan_eq`, `tan_comp_of_abs_re_lt`,
-`arctan_comp_of_norm_lt`, `re_pi_div_four_mul`, `re_four_div_pi_mul`, `exists_abs_re_arctan_le`
-(M12; hint: `Re arctan z = ½ arctan(2 Re z / (1 − |z|²))`, so `M = arctan ρ` works).
-(M08's first scaffold had duplicates of `cos_ne_zero_of_abs_re_lt` and of
-`arctan_comp_of_norm_lt`; they were removed.)
-
-**M06 (owner C).**  `hasJet_tan_comp`, `tanJet`, `JetMajorized`, `tanJet_majorized`,
-`le_coeff_tanJet`, `tanCoeff_one_right`, `analyticAt_tan`.  M08's `exists_hasJet_tan_majorant`
-is a ~30-line wrapper of these (§4.1); if C prefers to own it, it can move to `TanSeries.lean`
-unchanged.
-
-**M07 (owner B).**  Only the pinned `theorem4_2`, `proposition4_3`.
-
-**M13 (owner F).**  `lemma4_6` takes a real `μ` (as `proposition4_4`); `lemma4_6_pos` has F's
-requested shape but without `h1` (not needed); F's `taylorCoeff_tanHerglotz_eq` stays in M13.
+**Fix pass (rv5), statement changes in this module** (approved by the coordinator):
+* `integral_realTrig_mul_re_le`: the hypothesis `(hH : DifferentiableOn ℂ H (ball 0 1))` was
+  removed (F1).
+* `phaseChoice_re_mul_conj`: `{a : ℂ} (ha : 0 ≤ a) (w : ℂ)` became `(a w : ℂ)` (F2).
+* `weighted_sum_le_of_abs_re_le`: the hypothesis `(hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ
+  k)` was removed (F2).
+Callers: only inside M08/M12 (docs §5.11, §6.8 and M12 §2.5); no Lean file and no other blueprint
+on main uses these three names.
 
 **Coordinator.**
 1. M08 is split into `WeightedL1/Herglotz/{Basic,TanJet,Circle,BoundedRe}.lean`; the definition
-   `herglotz` moved verbatim to `Herglotz/Basic.lean` (same statement, so `check_statements.py`
-   accepts it).  `WeightedL1/Herglotz.lean` keeps its original imports and imports the parts.
-2. No change to `Defs.lean`.
+   `herglotz` lives verbatim in `Herglotz/Basic.lean`.  `WeightedL1/Herglotz.lean` keeps its
+   original imports and imports the parts.  Fix pass: `Herglotz/Basic.lean` now also has
+   `public import WeightedL1.TanSeries` (approved, rv7 finding 1; no cycle, `TanSeries` imports
+   only `Jets`).
+2. No change to `Defs.lean`.  README §4 (l.112, Corollary 4.7 route) and §5 (l.170, `lemma4_5`'s
+   jet claim) are out of date with this doc (rv5 F10).
 3. **Tau Ceti** (v4.36.0): nothing needs vendoring.
    * `TauCeti.coeff_cauchyPowerSeries` and `TauCeti.circleIntegral_sub_zpow_sub_one_smul`
-     (`TauCeti/Analysis/Complex/PowerSeries/FourierCoeff.lean`) are step 2 of
-     `circleCoeff_eq_taylorCoeff` (§5.2); `DiffContOnCl.intervalIntegral_circleMap_zpow_smul_eq_zero`
-     (same file) is `circleCoeff_neg_eq_zero` (§5.3).  Their proofs are 10–12 lines using only
-     Mathlib and are transcribed in §§5.2–5.3 as the route (the file itself imports
-     `TauCeti.Analysis.Fourier.*`, not needed here).
-   * `MeasureTheory.Measure.herglotzTransform` / `differentiableOn_herglotzTransform`
-     (`TauCeti/Analysis/Complex/Herglotz.lean`): different setting (finite measures on `Circle`;
-     our `σ` is a function of `t ∈ [0, 2π]`, not assumed periodic) and imports Prokhorov; only its
-     proof pattern is used (§3.10, with Mathlib's `hasDerivAt_circleAverage_herglotzRieszKernel_smul`).
-   * `TauCeti.hasSum_herglotzRieszKernel` (`Poisson/Series.lean`): not needed (finite expansion).
-   * `AbsMax.lean`: not needed (Mathlib `Complex.eqOn_of_isPreconnected_of_isMaxOn_norm`).
-   * Useful Mathlib finds: `Mathlib/Analysis/Complex/Poisson.lean` (`le_re_herglotzRieszKernel`,
-     `DiffContOnCl.circleAverage_re_herglotzRieszKernel_smul'`) give the positivity and the mean of
-     the Poisson kernel directly.
+     (`TauCeti/Analysis/Complex/PowerSeries/FourierCoeff.lean`) underlie the alternative route of
+     §5.2; the primary route now uses Mathlib's Cauchy formula for derivatives directly.
+     `DiffContOnCl.intervalIntegral_circleMap_zpow_smul_eq_zero` (same file) is
+     `circleCoeff_neg_eq_zero` (§5.3), transcribed with Mathlib only.
+   * `MeasureTheory.Measure.herglotzTransform` / `differentiableOn_herglotzTransform`: different
+     setting (finite measures on `Circle`; our `σ` is a function of `t ∈ [0, 2π]`) and imports
+     Prokhorov; only its proof pattern is used (§3.10).
+   * `TauCeti.hasSum_herglotzRieszKernel` and `AbsMax.lean`: not needed.
