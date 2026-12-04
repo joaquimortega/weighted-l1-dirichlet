@@ -201,7 +201,7 @@ theorem integral_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
         exp (((q * t : ℝ) : ℂ) * I) := by
   sorry
 
-/-- The integrand of (7.1) is interval integrable on the `k`-th interval. -/
+/-- The integrand of (7.3) is interval integrable on the `k`-th interval. -/
 theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
     IntervalIntegrable
       (fun t : ℝ => exp (((q * t : ℝ) : ℂ) * I) *
@@ -209,7 +209,7 @@ theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
       MeasureTheory.volume (2 * π * k / (n + 1)) (2 * π * (k + 1) / (n + 1)) := by
   sorry
 
-/-- Splitting the integral of (7.1) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
+/-- Splitting the integral of (7.3) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
 which `sgn(sin((n+1)t/2)) = (-1)^k` (TeX lines 921–927). -/
 theorem integral_exp_mul_sign_sin_eq_sum (n : ℕ) (q : ℝ) :
     ∫ t in (0 : ℝ)..2 * π, exp (((q * t : ℝ) : ℂ) * I) *
@@ -241,7 +241,7 @@ theorem neg_exp_pow_eq_neg_one (n j : ℕ) :
     (-exp (((2 * π * (j - n / 2) / (n + 1) : ℝ) : ℂ) * I)) ^ (n + 1) = -1 := by
   sorry
 
-/-- The integral (7.1) for `j ≠ n/2`: `2 tan(π(j - n/2)/(n+1)) / (j - n/2)` (TeX lines
+/-- The integral (7.3) for `j ≠ n/2`: `2 tan(π(j - n/2)/(n+1)) / (j - n/2)` (TeX lines
 917–937). -/
 theorem integral_exp_mul_sign_sin_of_ne {n j : ℕ} (hj : j ≤ n) (hjn : 2 * j ≠ n) :
     ∫ t in (0 : ℝ)..2 * π, exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
@@ -254,7 +254,7 @@ private theorem sum_range_neg_one_pow_of_odd {N : ℕ} (hN : Odd N) :
     ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k = 1 := by
   sorry
 
-/-- The integral (7.1) for `j = n/2`: `2π/(n+1)` (TeX lines 944–951). -/
+/-- The integral (7.3) for `j = n/2`: `2π/(n+1)` (TeX lines 944–951). -/
 theorem integral_exp_mul_sign_sin_of_eq {n j : ℕ} (hjn : 2 * j = n) :
     ∫ t in (0 : ℝ)..2 * π, exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =

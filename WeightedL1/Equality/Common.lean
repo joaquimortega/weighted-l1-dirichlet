@@ -12,14 +12,14 @@ public import WeightedL1.Rigidity
 # M13, part 1. Common tools for the equality cases
 
 Tools shared by the proofs of Lemma 7.5 (even degree) and Lemma 7.7 (odd degree)
-(blueprint M13, §§1–5):
+(blueprint M13, §§1–6):
 
 * the functions `G = tan(π H_*/4)` (`tanHerglotz`) and `b = tan(π h/4)` of Lemma 7.3
   (`tanTrigPhase`), whose Taylor coefficients are the `α_k` and `η_k` of the paper;
 * odd functions have vanishing even Taylor coefficients (`taylorCoeff_eq_zero_of_odd`), and the
   oddness of `G` and `b` in the odd case (`tanHerglotz_neg`, `tanTrigPhase_neg`);
-* the Toeplitz rigidity step `‖T_d(η)‖ = 1 ≥ ‖T_d(α)‖ ⇒ |η_k| = α_k`
-  (`norm_eq_of_opNorm_toeplitz`, `norm_eq_of_opNorm_toeplitz_odd`);
+* the odd Toeplitz rigidity step `‖T_{2m+1}(η)‖ = 1 ≥ ‖T_{2m+1}(α)‖ ⇒ |η_{2j+1}| = α_{2j+1}`
+  (`norm_eq_of_opNorm_toeplitz_odd`; the even step is M03's `norm_eq_of_opNorm_toeplitz_eq`);
 * bridges to Lemmas 4.5, 4.6, 7.3 and B.2 (`alpha_eta_of_equality`,
   `taylorCoeff_tanHerglotz_pos`, `taylorCoeff_tanHerglotz_eq`, `tanTrigPhase_eq`);
 * from the phases to the zeros of `T` (`integral_realTrig_mul_shift_eq`,
@@ -36,7 +36,7 @@ namespace WL1
 
 /-! ### §1. The functions `G` and `b` -/
 
-/-- The Schur function `G = tan(π H_* / 4)` of (4.7), `H_* = herglotz σ`; its Taylor coefficients
+/-- The Schur function `G = tan(π H_* / 4)` of (4.6), `H_* = herglotz σ`; its Taylor coefficients
 are the `α_k` of Lemma 4.6. -/
 def tanHerglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ :=
   Complex.tan (↑π / 4 * herglotz σ z)
@@ -74,13 +74,6 @@ theorem tanTrigPhase_neg {σ : ℝ → ℝ} {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ �
 
 /-! ### §3. Toeplitz rigidity -/
 
-/-- If `|η_k| ≤ α_k`, `α_k > 0` (`k ≤ d`), `‖T_d(η)‖ = 1` and `‖T_d(α)‖ ≤ 1`, then `|η_k| = α_k`
-(TeX lines 1206–1213: domination and Lemma B.3). -/
-theorem norm_eq_of_opNorm_toeplitz {d : ℕ} {α η : ℕ → ℂ} (hpos : ∀ k ≤ d, 0 < α k)
-    (hle : ∀ k ≤ d, (‖η k‖ : ℂ) ≤ α k) (hη : opNorm (toeplitz d η) = 1)
-    (hα : opNorm (toeplitz d α) ≤ 1) {k : ℕ} (hk : k ≤ d) : (‖η k‖ : ℂ) = α k := by
-  sorry
-
 /-- The odd version (TeX lines 1423–1434: Lemma 7.6, domination and Lemma B.3): if the even
 coefficients of `α` and `η` vanish, `|η_{2j+1}| ≤ α_{2j+1}`, `α_{2j+1} > 0` (`j ≤ m`),
 `‖T_{2m+1}(η)‖ = 1` and `‖T_{2m+1}(α)‖ ≤ 1`, then `|η_{2j+1}| = α_{2j+1}`. -/
@@ -107,8 +100,9 @@ theorem alpha_eta_of_equality {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : �
       ∀ k ≤ d, (‖taylorCoeff (tanTrigPhase σ d ξ₀ ξ) k‖ : ℂ) ≤ taylorCoeff (tanHerglotz σ) k := by
   sorry
 
-/-- Positivity of the Taylor coefficients of `G` (`lemma4_6_pos`; TeX lines 1197 and 1430, a gap
-of the paper): `α_k > 0` whenever `σ̂(k) > 0`, `k ≤ d`. -/
+/-- Positivity of the Taylor coefficients of `G` (TeX lines 1197 and 1430, a gap of the paper):
+`α_k > 0` whenever `σ̂(k) > 0`, `k ≤ d`.  An alias of M08's `lemma4_6_pos` (same hypotheses;
+`tanHerglotz σ` unfolds to M08's function). -/
 theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0)
     (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ} (hkd : k ≤ d)
@@ -153,7 +147,7 @@ private theorem re_mul_conj_of_phase {ξ s e : ℂ} (hs : s.im = 0) (h : s * ph 
     (ξ * conj (e * s)).re = s.re * ‖ξ‖ := by
   sorry
 
-/-- The computation (7.12) / (7.16) (TeX lines 1234–1247 and 1455–1463): if the phases of the
+/-- The computation (7.18) / (7.25) (TeX lines 1234–1247 and 1455–1463): if the phases of the
 `ξ_k` are `e^{ikθ}` (where `σ̂(k) ≠ 0`), `ξ₀ ≥ 0` and `T = realTrig d ξ₀ ξ` attains equality,
 then `∫ T(t) σ(t + θ) dt = ∫ |T|`. -/
 theorem integral_realTrig_mul_shift_eq {σ : ℝ → ℝ} (hσm : Measurable σ)
@@ -187,13 +181,6 @@ theorem exists_eq_const_mul_dirichlet {n : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp
     (θ : ℝ) (hroot : ∀ j ∈ Finset.Icc 1 n,
       p.eval (exp (((2 * π * j / (n + 1) - θ : ℝ) : ℂ) * I)) = 0) :
     ∃ c : ℂ, c ≠ 0 ∧ ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := by
-  sorry
-
-/-! ### §7. Conjugate reciprocal polynomials -/
-
-/-- The coefficients of a conjugate reciprocal `p`: `a_j = conj(a_{n-j})` for `j ≤ n`. -/
-theorem coeff_eq_conj_of_conjRecip_eq {n : ℕ} {p : ℂ[X]} (hpc : conjRecip n p = p) {j : ℕ}
-    (hj : j ≤ n) : p.coeff j = conj (p.coeff (n - j)) := by
   sorry
 
 end WL1
