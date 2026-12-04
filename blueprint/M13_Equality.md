@@ -1171,85 +1171,11 @@ example {σ : ℝ → ℝ} (hσm : Measurable σ)
 
 ## 14. Lean statements
 
-Verbatim copies of the scaffold files (statements with `sorry`).
-
-### `WeightedL1/Equality.lean`
-
-```lean
-/-
-Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joaquim Ortega-Cerdà
--/
-module
-
-public import WeightedL1.Dirichlet
-public import WeightedL1.Rigidity
-public import WeightedL1.Equality.Common
-public import WeightedL1.Equality.Even
-public import WeightedL1.Equality.Odd
-public import WeightedL1.Equality.Corollary
-
-/-!
-# M13. The equality cases
-
-Lemmas 7.5 and 7.7 and Corollary 1.2 (blueprint M13).  The module is split into
-`Equality/Common.lean` (shared tools), `Equality/Even.lean` (Lemma 7.5), `Equality/Odd.lean`
-(Lemma 7.7) and `Equality/Corollary.lean` (Corollary 1.2).
--/
-
-@[expose] public noncomputable section
-
-open Complex Polynomial Metric Real Filter Topology
-open scoped ComplexConjugate ComplexOrder
-
-namespace WL1
-
-
-end WL1
-```
+Generated from the final Lean files by `scripts/sync_blueprint_statements.py`; proofs are elided (`:= …`).
 
 ### `WeightedL1/Equality/Common.lean`
 
 ```lean
-/-
-Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joaquim Ortega-Cerdà
--/
-module
-
-public import WeightedL1.Dirichlet
-public import WeightedL1.Rigidity
-
-/-!
-# M13, part 1. Common tools for the equality cases
-
-Tools shared by the proofs of Lemma 7.5 (even degree) and Lemma 7.7 (odd degree)
-(blueprint M13, §§1–6):
-
-* the functions `G = tan(π H_*/4)` (`tanHerglotz`) and `b = tan(π h/4)` of Lemma 7.3
-  (`tanTrigPhase`), whose Taylor coefficients are the `α_k` and `η_k` of the paper;
-* odd functions have vanishing even Taylor coefficients (`taylorCoeff_eq_zero_of_odd`), and the
-  oddness of `G` and `b` in the odd case (`tanHerglotz_neg`, `tanTrigPhase_neg`);
-* the odd Toeplitz rigidity step `‖T_{2m+1}(η)‖ = 1 ≥ ‖T_{2m+1}(α)‖ ⇒ |η_{2j+1}| = α_{2j+1}`
-  (`norm_eq_of_opNorm_toeplitz_odd`; the even step is M03's `norm_eq_of_opNorm_toeplitz_eq`);
-* bridges to Lemmas 4.5, 4.6, 7.3 and B.2 (`alpha_eta_of_equality`,
-  `taylorCoeff_tanHerglotz_pos`, `taylorCoeff_tanHerglotz_eq`, `tanTrigPhase_eq`);
-* from the phases to the zeros of `T` (`integral_realTrig_mul_shift_eq`,
-  `realTrig_eq_zero_of_jump`, using Lemma B.5);
-* from `n` zeros to `p = c D_n(e^{iθ} z)` (`exists_eq_const_mul_dirichlet`).
--/
-
-@[expose] public noncomputable section
-
-open Complex Polynomial Metric Real Filter Topology
-open scoped ComplexConjugate ComplexOrder
-
-namespace WL1
-
-/-! ### §1. The functions `G` and `b` -/
-
 /-- The Schur function `G = tan(π H_* / 4)` of (4.6), `H_* = herglotz σ`; its Taylor coefficients
 are the `α_k` of Lemma 4.6. -/
 def tanHerglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ :=
@@ -1262,31 +1188,23 @@ def tanTrigPhase (σ : ℝ → ℝ) (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) (
   Complex.tan (↑π / 4 * (fourierCoeffR σ 0 * ph ξ₀ +
     2 * ∑ k ∈ Finset.Icc 1 d, fourierCoeffR σ k * ph (ξ k) * z ^ k))
 
-/-! ### §2. Odd functions -/
-
 /-- An odd function has vanishing even Taylor coefficients at `0`. -/
 theorem taylorCoeff_eq_zero_of_odd {f : ℂ → ℂ} (hf : ∀ z, f (-z) = -f z) {k : ℕ}
-    (hk : Even k) : taylorCoeff f k = 0 := by
-  sorry
+    (hk : Even k) : taylorCoeff f k = 0 := …
 
 /-- If `σ(t + π) = -σ(t)`, then the Herglotz integral `H_*` of `σ` is odd (TeX line 1403). -/
 theorem herglotz_neg {σ : ℝ → ℝ} (hanti : ∀ t, σ (t + π) = -σ t) (z : ℂ) :
-    herglotz σ (-z) = -herglotz σ z := by
-  sorry
+    herglotz σ (-z) = -herglotz σ z := …
 
 /-- If `σ(t + π) = -σ(t)`, then `G = tan(π H_*/4)` is odd. -/
 theorem tanHerglotz_neg {σ : ℝ → ℝ} (hanti : ∀ t, σ (t + π) = -σ t) (z : ℂ) :
-    tanHerglotz σ (-z) = -tanHerglotz σ z := by
-  sorry
+    tanHerglotz σ (-z) = -tanHerglotz σ z := …
 
 /-- If `μ = 0` and `q_k = 0` for even `k`, then `b` is odd (TeX line 1413). -/
 theorem tanTrigPhase_neg {σ : ℝ → ℝ} {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ → ℂ}
     (h0 : fourierCoeffR σ 0 * ph ξ₀ = 0)
     (hev : ∀ k ∈ Finset.Icc 1 d, Even k → fourierCoeffR σ k * ph (ξ k) = 0) (z : ℂ) :
-    tanTrigPhase σ d ξ₀ ξ (-z) = -tanTrigPhase σ d ξ₀ ξ z := by
-  sorry
-
-/-! ### §3. Toeplitz rigidity -/
+    tanTrigPhase σ d ξ₀ ξ (-z) = -tanTrigPhase σ d ξ₀ ξ z := …
 
 /-- The odd version (TeX lines 1423–1434: Lemma 7.6, domination and Lemma B.3): if the even
 coefficients of `α` and `η` vanish, `|η_{2j+1}| ≤ α_{2j+1}`, `α_{2j+1} > 0` (`j ≤ m`),
@@ -1296,10 +1214,13 @@ theorem norm_eq_of_opNorm_toeplitz_odd {m : ℕ} {α η : ℕ → ℂ}
     (hpos : ∀ j ≤ m, 0 < α (2 * j + 1))
     (hle : ∀ j ≤ m, (‖η (2 * j + 1)‖ : ℂ) ≤ α (2 * j + 1))
     (hη : opNorm (toeplitz (2 * m + 1) η) = 1) (hα : opNorm (toeplitz (2 * m + 1) α) ≤ 1)
-    {j : ℕ} (hj : j ≤ m) : (‖η (2 * j + 1)‖ : ℂ) = α (2 * j + 1) := by
-  sorry
+    {j : ℕ} (hj : j ≤ m) : (‖η (2 * j + 1)‖ : ℂ) = α (2 * j + 1) := …
 
-/-! ### §4. Bridges to §4 and Lemma 7.3 -/
+/-- The domination `|η_k| ≤ α_k` of Lemma 4.6 in the form used for `tanTrigPhase`. -/
+private theorem eta_le_alpha_aux {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
+    {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0)
+    (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
+    ∀ k ≤ d, (‖taylorCoeff (tanTrigPhase σ d ξ₀ ξ) k‖ : ℂ) ≤ taylorCoeff (tanHerglotz σ) k := …
 
 /-- Lemmas 4.5, 4.6, 7.3 and Theorem 4.2 in the form used by Lemmas 7.5 and 7.7: under the
 hypotheses of Lemma 7.3, `‖T_d(η)‖ = 1`, `‖T_d(α)‖ ≤ 1` and `|η_k| ≤ α_k` for `k ≤ d`. -/
@@ -1311,30 +1232,14 @@ theorem alpha_eta_of_equality {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : �
       (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖) :
     opNorm (toeplitz d (taylorCoeff (tanTrigPhase σ d ξ₀ ξ))) = 1 ∧
       opNorm (toeplitz d (taylorCoeff (tanHerglotz σ))) ≤ 1 ∧
-      ∀ k ≤ d, (‖taylorCoeff (tanTrigPhase σ d ξ₀ ξ) k‖ : ℂ) ≤ taylorCoeff (tanHerglotz σ) k := by
-  sorry
-
-/-- Positivity of the Taylor coefficients of `G` (TeX lines 1197 and 1430, a gap of the paper):
-`α_k > 0` whenever `σ̂(k) > 0`, `k ≤ d`.  An alias of M08's `lemma4_6_pos` (same hypotheses;
-`tanHerglotz σ` unfolds to M08's function). -/
-theorem taylorCoeff_tanHerglotz_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    {d : ℕ} (h0 : 0 ≤ fourierCoeffR σ 0)
-    (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ} (hkd : k ≤ d)
-    (hpos : 0 < fourierCoeffR σ k) : 0 < taylorCoeff (tanHerglotz σ) k := by
-  sorry
-
-/-- Taylor coefficients of the polynomial function `x + ∑_{i=1}^N c_i z^i`. -/
-private theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
-    taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := by
-  sorry
+      ∀ k ≤ d, (‖taylorCoeff (tanTrigPhase σ d ξ₀ ξ) k‖ : ℂ) ≤ taylorCoeff (tanHerglotz σ) k := …
 
 /-- The Taylor coefficients of `π H_* / 4` (Lemma 4.5; **bridge** to M08): `π σ̂(0)/4` and
 `π σ̂(k)/2` for `k ≥ 1`. -/
 theorem taylorCoeff_mul_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     (k : ℕ) :
     taylorCoeff (fun z => ↑π / 4 * herglotz σ z) k =
-      if k = 0 then ↑π / 4 * fourierCoeffR σ 0 else ↑π / 2 * fourierCoeffR σ k := by
-  sorry
+      if k = 0 then ↑π / 4 * fourierCoeffR σ 0 else ↑π / 2 * fourierCoeffR σ k := …
 
 /-- Truncation (TeX lines 1221–1224 and 1442–1445, via Lemma B.2): for `k ≤ N`, `α_k` is the
 `k`-th Taylor coefficient of `tan(x + ∑_{i=1}^N v_i z^i)`, `x = π σ̂(0)/4`, `v_i = π σ̂(i)/2`. -/
@@ -1343,23 +1248,18 @@ theorem taylorCoeff_tanHerglotz_eq {σ : ℝ → ℝ} (hσm : Measurable σ) (h�
     (hx : π / 4 * (fourierCoeffR σ 0).re = x) {k : ℕ} (hkN : k ≤ N) :
     taylorCoeff (tanHerglotz σ) k =
       taylorCoeff (fun z => Complex.tan ((x : ℂ) +
-        ∑ i ∈ Finset.Icc 1 N, ((π / 2 * (fourierCoeffR σ i).re : ℝ) : ℂ) * z ^ i)) k := by
-  sorry
+        ∑ i ∈ Finset.Icc 1 N, ((π / 2 * (fourierCoeffR σ i).re : ℝ) : ℂ) * z ^ i)) k := …
 
 /-- `b` in the form `tan(x + ∑_{i=1}^d u_i z^i)` of Lemma 7.4, `u_i = π q_i / 2`, when
 `π μ / 4 = x` is real. -/
 theorem tanTrigPhase_eq {σ : ℝ → ℝ} {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ → ℂ} {x : ℝ}
     (hx : (π : ℂ) / 4 * (fourierCoeffR σ 0 * ph ξ₀) = x) :
     tanTrigPhase σ d ξ₀ ξ = fun z => Complex.tan ((x : ℂ) +
-      ∑ i ∈ Finset.Icc 1 d, (π / 2 * (fourierCoeffR σ i * ph (ξ i))) * z ^ i) := by
-  sorry
-
-/-! ### §5. From the phases to the zeros -/
+      ∑ i ∈ Finset.Icc 1 d, (π / 2 * (fourierCoeffR σ i * ph (ξ i))) * z ^ i) := …
 
 /-- If `s` is real and `s ph(ξ) = s e`, then `Re(ξ conj(e s)) = Re(s) |ξ|`. -/
 private theorem re_mul_conj_of_phase {ξ s e : ℂ} (hs : s.im = 0) (h : s * ph ξ = s * e) :
-    (ξ * conj (e * s)).re = s.re * ‖ξ‖ := by
-  sorry
+    (ξ * conj (e * s)).re = s.re * ‖ξ‖ := …
 
 /-- The computation (7.18) / (7.25) (TeX lines 1234–1247 and 1455–1463): if the phases of the
 `ξ_k` are `e^{ikθ}` (where `σ̂(k) ≠ 0`), `ξ₀ ≥ 0` and `T = realTrig d ξ₀ ξ` attains equality,
@@ -1372,8 +1272,7 @@ theorem integral_realTrig_mul_shift_eq {σ : ℝ → ℝ} (hσm : Measurable σ)
     (heq : (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| =
       (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖) :
     ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * σ (t + θ) =
-      ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by
-  sorry
+      ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := …
 
 /-- Lemma B.5 for `g(t) = σ(t + θ)`: if `∫ T g = ∫ |T|` and `σ` jumps between `±1` at `s`, then
 `T(s - θ) = 0` (TeX lines 1257 and 1477). -/
@@ -1383,10 +1282,7 @@ theorem realTrig_eq_zero_of_jump {σ : ℝ → ℝ} (hσm : Measurable σ)
       ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|)
     {s δ ε : ℝ} (hδ : 0 < δ) (hε : ε = 1 ∨ ε = -1)
     (hleft : ∀ t ∈ Set.Ioo (s - δ) s, σ t = ε) (hright : ∀ t ∈ Set.Ioo s (s + δ), σ t = -ε) :
-    realTrig d ξ₀ ξ (s - θ) = 0 := by
-  sorry
-
-/-! ### §6. From the zeros to the rotated Dirichlet kernel -/
+    realTrig d ξ₀ ξ (s - θ) = 0 := …
 
 /-- A nonzero `p` of degree at most `n` vanishing at `e^{i(2πj/(n+1) - θ)}`, `1 ≤ j ≤ n` (the
 zeros of `D_n(e^{iθ} z)`), is `c D_n(e^{iθ} z)` with `c ≠ 0` (TeX lines 1261–1265 and
@@ -1394,58 +1290,31 @@ zeros of `D_n(e^{iθ} z)`), is `c D_n(e^{iθ} z)` with `c ≠ 0` (TeX lines 1261
 theorem exists_eq_const_mul_dirichlet {n : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ n)
     (θ : ℝ) (hroot : ∀ j ∈ Finset.Icc 1 n,
       p.eval (exp (((2 * π * j / (n + 1) - θ : ℝ) : ℂ) * I)) = 0) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := by
-  sorry
-
-end WL1
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := …
 ```
 
 ### `WeightedL1/Equality/Even.lean`
 
 ```lean
-/-
-Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joaquim Ortega-Cerdà
--/
-module
-
-public import WeightedL1.Equality.Common
-
-/-!
-# M13, part 2. The even case: Lemma 7.5
-
-Equality in Proposition 5.1 for `R = D_{2m}`, `m ≥ 1`, and a conjugate reciprocal `p` forces
-`p = c D_{2m}(e^{iθ} z)` (blueprint M13, §8).  Throughout, `σ = sigmaEven m (dirichlet (2 * m))`
-is the sign `σ_*` of (4.2), `ξ₀ = Re a_m`, `ξ_k = a_{m+k}` and `T = realTrig m ξ₀ ξ` is the
-centred trigonometric polynomial (3.1) `e^{-imt} p(e^{it})`.
--/
-
-@[expose] public noncomputable section
-
-open Complex Polynomial Metric Real Filter Topology
-open scoped ComplexConjugate ComplexOrder
-
-namespace WL1
-
-/-! ### The sign `σ_*` of `D_{2m}` -/
-
 /-- `σ̂_*(k) = β_{m+k}(D_{2m})` for `0 ≤ k ≤ m` ((4.3) with `R = D_{2m}`). -/
 theorem fourierCoeffR_sigmaEven_dirichlet {m k : ℕ} (hk : k ≤ m) :
-    fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k = beta (dirichlet (2 * m)) (m + k) := by
-  sorry
+    fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k = beta (dirichlet (2 * m)) (m + k) := …
 
 /-- `σ̂_*(k) > 0` for `0 ≤ k ≤ m` (Lemma 7.1; TeX line 1192). -/
 theorem fourierCoeffR_sigmaEven_dirichlet_pos {m k : ℕ} (hk : k ≤ m) :
-    0 < fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k := by
-  sorry
+    0 < fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k := …
 
 /-- `σ̂_*(0) = 1/(2m+1) < 1` for `m ≥ 1` (TeX line 1192). -/
 theorem fourierCoeffR_sigmaEven_dirichlet_lt_one {m : ℕ} (hm : 1 ≤ m) :
-    fourierCoeffR (sigmaEven m (dirichlet (2 * m))) 0 < 1 := by
-  sorry
+    fourierCoeffR (sigmaEven m (dirichlet (2 * m))) 0 < 1 := …
 
-/-! ### The centred polynomial `T` -/
+/-- Nonnegativity of the Fourier coefficients of `σ_*`, in the form used by Lemma 7.3. -/
+private theorem even_hkn {m : ℕ} : ∀ k ∈ Finset.Icc 1 m,
+    0 ≤ fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k := …
+
+/-- `‖(π/2) (s ph w)‖ ≤ (π/2) Re s` for `s ≥ 0` (the bound `|u_k| ≤ v_k` of Lemma 7.4). -/
+private theorem norm_pi_div_two_mul_ph_le {s : ℂ} (hs : 0 ≤ s) (w : ℂ) :
+    ‖(π : ℂ) / 2 * (s * ph w)‖ ≤ π / 2 * s.re := …
 
 /-- The weighted sum of Proposition 5.1 in centred form (TeX lines 1182–1185):
 `∑_j β_j |a_j| = σ̂_*(0)|a_m| + 2 ∑_{k=1}^m σ̂_*(k)|a_{m+k}|`. -/
@@ -1453,65 +1322,50 @@ theorem sum_beta_dirichlet_even {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m) 
     ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖ =
       (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) 0).re * |(p.coeff m).re| +
         2 * ∑ k ∈ Finset.Icc 1 m,
-          (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k).re * ‖p.coeff (m + k)‖ := by
-  sorry
+          (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k).re * ‖p.coeff (m + k)‖ := …
 
-/-- `T(t) = e^{-imt} p(e^{it})` (3.1). -/
-theorem even_realTrig_eq {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
-    (hpc : conjRecip (2 * m) p = p) (t : ℝ) :
-    ((realTrig m (p.coeff m).re (fun i => p.coeff (m + i)) t : ℝ) : ℂ) =
-      exp (-((m : ℂ) * t * I)) * p.eval (exp ((t : ℂ) * I)) := by
-  sorry
-
-/-- `‖T‖_{L¹} = ‖p‖_{L¹}` (3.2). -/
-theorem even_integral_abs_realTrig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
-    (hpc : conjRecip (2 * m) p = p) :
-    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig m (p.coeff m).re (fun i => p.coeff (m + i)) t| =
-      l1Norm p := by
-  sorry
-
-/-- `T` is not identically zero when `p ≠ 0` (needed for Lemma 7.3; implicit in the paper). -/
-theorem even_exists_realTrig_ne_zero {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p) :
-    ∃ t, realTrig m (p.coeff m).re (fun i => p.coeff (m + i)) t ≠ 0 := by
-  sorry
-
-/-! ### The proof of Lemma 7.5 -/
+/-- Equality in Proposition 5.1 transferred to the centred polynomial `T` (7.13). -/
+private theorem even_integral_eq {m : ℕ} {p : ℂ[X]}
+    (hpc : conjRecip (2 * m) p = p)
+    (heq : l1Norm p =
+      ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖) :
+    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
+      |realTrig m (p.coeff m).re (fun i => p.coeff (m + i)) t| =
+      (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) 0).re * |(p.coeff m).re| +
+        2 * ∑ k ∈ Finset.Icc 1 m,
+          (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k).re * ‖p.coeff (m + k)‖ := …
 
 /-- The claim `|η_k| = α_k`, `0 ≤ k ≤ m` (7.16) (TeX lines 1206–1213). -/
 theorem even_norm_eta_eq_alpha {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p)
+    (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖)
     {k : ℕ} (hk : k ≤ m) :
     (‖taylorCoeff (tanTrigPhase (sigmaEven m (dirichlet (2 * m))) m (p.coeff m).re
         (fun i => p.coeff (m + i))) k‖ : ℂ) =
-      taylorCoeff (tanHerglotz (sigmaEven m (dirichlet (2 * m)))) k := by
-  sorry
+      taylorCoeff (tanHerglotz (sigmaEven m (dirichlet (2 * m)))) k := …
 
 /-- `a_m ≠ 0` (TeX line 1215). -/
 theorem even_coeff_ne_zero {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p)
+    (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖) :
-    p.coeff m ≠ 0 := by
-  sorry
+    p.coeff m ≠ 0 := …
 
 /-- The phases (7.17) (TeX lines 1217–1232): if moreover `a_m > 0`, then
 `σ̂_*(k) ph(a_{m+k}) = σ̂_*(k) e^{ikθ}`, `1 ≤ k ≤ m`, for some `θ` (Lemma 7.4). -/
 theorem even_phase {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p)
+    (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖)
     (hpos : 0 < (p.coeff m).re) :
     ∃ θ : ℝ, ∀ k ∈ Finset.Icc 1 m,
       fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k * ph (p.coeff (m + k)) =
-        fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k * exp ((k : ℂ) * θ * I) := by
-  sorry
+        fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k * exp ((k : ℂ) * θ * I) := …
 
 /-- The zeros (TeX lines 1234–1260): with the phases of `even_phase`, `p` vanishes at
 `e^{i(2πj/(2m+1) - θ)}`, `1 ≤ j ≤ 2m`. -/
-theorem even_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
+theorem even_roots {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖)
@@ -1520,8 +1374,7 @@ theorem even_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
       fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k * ph (p.coeff (m + k)) =
         fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k * exp ((k : ℂ) * θ * I))
     {j : ℕ} (hj : j ∈ Finset.Icc 1 (2 * m)) :
-    p.eval (exp (((2 * π * j / ((2 * m : ℕ) + 1) - θ : ℝ) : ℂ) * I)) = 0 := by
-  sorry
+    p.eval (exp (((2 * π * j / ((2 * m : ℕ) + 1) - θ : ℝ) : ℂ) * I)) = 0 := …
 
 /-- Lemma 7.5 when `a_m > 0` (the paper's normalization, TeX line 1215). -/
 theorem lemma7_5_of_pos {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
@@ -1530,8 +1383,7 @@ theorem lemma7_5_of_pos {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖)
     (hpos : 0 < (p.coeff m).re) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ θ : ℝ,
-      ∀ z, p.eval z = c * (dirichlet (2 * m)).eval (exp (↑θ * I) * z) := by
-  sorry
+      ∀ z, p.eval z = c * (dirichlet (2 * m)).eval (exp (↑θ * I) * z) := …
 
 /-- **Lemma 7.5** (p. 17): a nonzero conjugate reciprocal `p` of degree at most `2m`, `m ≥ 1`,
 attaining equality in Proposition 5.1 for `R = D_{2m}` is `c D_{2m}(e^{iθ} z)`, `c ≠ 0`. -/
@@ -1540,66 +1392,30 @@ theorem lemma7_5 {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.n
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ θ : ℝ,
-      ∀ z, p.eval z = c * (dirichlet (2 * m)).eval (exp (↑θ * I) * z) := by sorry
-
-end WL1
+      ∀ z, p.eval z = c * (dirichlet (2 * m)).eval (exp (↑θ * I) * z) := …
 ```
 
 ### `WeightedL1/Equality/Odd.lean`
 
 ```lean
-/-
-Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joaquim Ortega-Cerdà
--/
-module
-
-public import WeightedL1.Equality.Common
-
-/-!
-# M13, part 3. The odd case: Lemma 7.7
-
-Equality in Proposition 5.1 for `R = D_n`, `n = 2m + 1`, and a conjugate reciprocal `p` forces
-`p = c D_n(e^{iθ} z)` (blueprint M13, §9).  Throughout, `σ = sigmaOdd (2 * m + 1)
-(dirichlet (2 * m + 1))` is the sign `σ_n` of (5.4), `ξ_k = a_{m+1+⌊k/2⌋}` for odd `k` and
-`ξ_k = 0` for even `k` (so that `ξ_{2ℓ+1} = a_{m+1+ℓ}`), and `T = realTrig (2 * m + 1) 0 ξ` is
-`V(t) = e^{-int} p(e^{2it})` of (5.2).
--/
-
-@[expose] public noncomputable section
-
-open Complex Polynomial Metric Real Filter Topology
-open scoped ComplexConjugate ComplexOrder
-
-namespace WL1
-
-/-! ### The sign `σ_n` of `D_n` -/
-
 /-- The coefficient function `ξ` of the odd case is M09's `oddCoeff (2m+1) p`
 (`(2m + 1 + k)/2 = m + 1 + ⌊k/2⌋` for odd `k`). -/
 private theorem oddCoeff_eq (m : ℕ) (p : ℂ[X]) :
-    oddCoeff (2 * m + 1) p = fun i => if Even i then 0 else p.coeff (m + 1 + i / 2) := by
-  sorry
+    oddCoeff (2 * m + 1) p = fun i => if Even i then 0 else p.coeff (m + 1 + i / 2) := …
 
 /-- `σ̂_n(k) = β_{(n+k)/2}(D_n)` for odd `k ≤ n` and `0` for even `k ≤ n` ((5.7) with
 `R = D_n`, `(n + k)/2 = m + 1 + ⌊k/2⌋`). -/
 theorem fourierCoeffR_sigmaOdd_dirichlet {m k : ℕ} (hk : k ≤ 2 * m + 1) :
     fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k =
-      if Even k then 0 else beta (dirichlet (2 * m + 1)) (m + 1 + k / 2) := by
-  sorry
+      if Even k then 0 else beta (dirichlet (2 * m + 1)) (m + 1 + k / 2) := …
 
 /-- `σ̂_n(k) ≥ 0` for `0 ≤ k ≤ n`. -/
 theorem fourierCoeffR_sigmaOdd_dirichlet_nonneg {m k : ℕ} (hk : k ≤ 2 * m + 1) :
-    0 ≤ fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k := by
-  sorry
+    0 ≤ fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k := …
 
 /-- `σ̂_n(2ℓ+1) = β_{m+1+ℓ}(D_n) > 0` for `ℓ ≤ m`. -/
 theorem fourierCoeffR_sigmaOdd_dirichlet_odd_pos {m ℓ : ℕ} (hℓ : ℓ ≤ m) :
-    0 < fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) ((2 * ℓ + 1 : ℕ) : ℤ) := by
-  sorry
-
-/-! ### The polynomial `T = V` -/
+    0 < fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) ((2 * ℓ + 1 : ℕ) : ℤ) := …
 
 /-- The weighted sum of Proposition 5.1 in the odd centred form (TeX lines 1418–1421):
 `∑_j β_j |a_j| = 2 ∑_{k=1}^n σ̂_n(k) |ξ_k|`. -/
@@ -1607,48 +1423,56 @@ theorem sum_beta_dirichlet_odd {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m + 
     ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖ =
       2 * ∑ k ∈ Finset.Icc 1 (2 * m + 1),
         (fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k).re *
-          ‖if Even k then 0 else p.coeff (m + 1 + k / 2)‖ := by
-  sorry
+          ‖if Even k then 0 else p.coeff (m + 1 + k / 2)‖ := …
 
 /-- `T(t) = e^{-int} p(e^{2it})` (5.2). -/
-theorem odd_realTrig_eq {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_realTrig_eq {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p) (t : ℝ) :
     ((realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t : ℝ) :
         ℂ) =
-      exp (-(((2 * m + 1 : ℕ) : ℂ) * t * I)) * p.eval (exp (2 * (t : ℂ) * I)) := by
-  sorry
+      exp (-(((2 * m + 1 : ℕ) : ℂ) * t * I)) * p.eval (exp (2 * (t : ℂ) * I)) := …
 
 /-- `‖T‖_{L¹} = ‖p‖_{L¹}` (5.3). -/
-theorem odd_integral_abs_realTrig {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_integral_abs_realTrig {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
         |realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t| =
-      l1Norm p := by
-  sorry
+      l1Norm p := …
 
-/-- `T` is not identically zero when `p ≠ 0` (needed for Lemma 7.3; implicit in the paper). -/
-theorem odd_exists_realTrig_ne_zero {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m + 1) (hpc : conjRecip (2 * m + 1) p = p) :
-    ∃ t, realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t ≠ 0 := by
-  sorry
+/-- Nonnegativity of the Fourier coefficients of `σ_n`, in the form used by Lemma 7.3. -/
+private theorem odd_hkn {m : ℕ} : ∀ k ∈ Finset.Icc 1 (2 * m + 1),
+    0 ≤ fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k := …
 
-/-! ### The proof of Lemma 7.7 -/
+/-- `σ̂_n(0) = 0`. -/
+private theorem fourierCoeffR_sigma_zero {m : ℕ} :
+    fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) 0 = 0 := …
+
+/-- The equality in the form used by Lemma 7.3. -/
+private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]}
+    (hpc : conjRecip (2 * m + 1) p = p)
+    (heq : l1Norm p =
+      ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :
+    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
+        |realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t| =
+      (fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) 0).re * |(0 : ℝ)| +
+        2 * ∑ k ∈ Finset.Icc 1 (2 * m + 1),
+          (fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k).re *
+            ‖if Even k then 0 else p.coeff (m + 1 + k / 2)‖ := …
 
 /-- The claim `|η_k| = α_k`, `1 ≤ k ≤ n` (7.23) (TeX lines 1418–1434), and also for even `k`
 (both sides vanish), as needed by Lemma 7.4. -/
 theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ 2 * m + 1) (hpc : conjRecip (2 * m + 1) p = p)
+    (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖)
     {k : ℕ} (hk : k ≤ 2 * m + 1) :
     (‖taylorCoeff (tanTrigPhase (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) (2 * m + 1) 0
         (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2))) k‖ : ℂ) =
-      taylorCoeff (tanHerglotz (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1)))) k := by
-  sorry
+      taylorCoeff (tanHerglotz (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1)))) k := …
 
 /-- The phases (7.24) (TeX lines 1436–1453): `σ̂_n(k) ph(ξ_k) = σ̂_n(k) e^{ikτ}`, `1 ≤ k ≤ n`,
 for some `τ` (Lemma 7.4 with `x = 0`). -/
-theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :
@@ -1656,12 +1480,11 @@ theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2
       fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k *
           ph (if Even k then 0 else p.coeff (m + 1 + k / 2)) =
         fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k *
-          exp ((k : ℂ) * τ * I) := by
-  sorry
+          exp ((k : ℂ) * τ * I) := …
 
 /-- The zeros (TeX lines 1455–1482): with the phases of `odd_phase`, `p` vanishes at
 `e^{i(2πj/(n+1) - 2τ)}`, `1 ≤ j ≤ n` (only the sign changes of `σ_n` in `(0, π)` are used). -/
-theorem odd_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
+theorem odd_roots {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖)
@@ -1672,8 +1495,7 @@ theorem odd_roots {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m + 1)
         fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k *
           exp ((k : ℂ) * τ * I))
     {j : ℕ} (hj : j ∈ Finset.Icc 1 (2 * m + 1)) :
-    p.eval (exp (((2 * π * j / ((2 * m + 1 : ℕ) + 1) - 2 * τ : ℝ) : ℂ) * I)) = 0 := by
-  sorry
+    p.eval (exp (((2 * π * j / ((2 * m + 1 : ℕ) + 1) - 2 * τ : ℝ) : ℂ) * I)) = 0 := …
 
 /-- **Lemma 7.7** (p. 20): a nonzero conjugate reciprocal `p` of odd degree bound `n = 2m + 1`
 attaining equality in Proposition 5.1 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
@@ -1682,119 +1504,80 @@ theorem lemma7_7 {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ θ : ℝ,
-      ∀ z, p.eval z = c * (dirichlet (2 * m + 1)).eval (exp (↑θ * I) * z) := by sorry
-
-end WL1
+      ∀ z, p.eval z = c * (dirichlet (2 * m + 1)).eval (exp (↑θ * I) * z) := …
 ```
 
 ### `WeightedL1/Equality/Corollary.lean`
 
 ```lean
-/-
-Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joaquim Ortega-Cerdà
--/
-module
-
-public import WeightedL1.Equality.Even
-public import WeightedL1.Equality.Odd
-
-/-!
-# M13, part 4. Corollary 1.2
-
-The equality case and the uniqueness statement of Corollary 1.2 (blueprint M13, §10; TeX lines
-1495–1616).  The inequality (1.4) is `corollary7_2` (M11).  With `|a_j| ≥ 1`, equality
-`‖p‖_{L¹} = ‖D_n‖_{L¹}` forces `|a_j| = 1` and equality in (1.3); then every `Q_θ` attains
-equality in Proposition 5.1 (`l1Norm_Qθ_eq_weightedCoeff_of_eq`, M10: the defect `E(θ)` vanishes);
-at the `θ₀` killing the constant coefficient of `Q_{θ₀}`, Lemmas 7.5/7.7 force `Q_{θ₀} = 0`, i.e.
-`p^* = -e^{-iθ₀} p` (`conjRecip_eq_of_Qθ_eq_zero`, M10), and Lemmas 7.5/7.7 applied to `λ p`,
-`λ² = -e^{-iθ₀}`, conclude.
--/
-
-@[expose] public noncomputable section
-
-open Complex Polynomial Metric Real Filter Topology
-open scoped ComplexConjugate ComplexOrder
-
-namespace WL1
-
-/-! ### Preliminaries -/
-
 /-- Equality in (1.4) forces `|a_j| = 1` (7.26) and equality in (1.3) (7.27)
 (TeX lines 1502–1511). -/
 theorem norm_coeff_eq_one_of_l1Norm_eq {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) (h : l1Norm p = l1Norm (dirichlet n)) :
     (∀ j ≤ n, ‖p.coeff j‖ = 1) ∧
-      l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖ := by
-  sorry
+      l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖ := …
 
 /-- Lemmas 7.5 and 7.7 together: for `n ≥ 1`, a nonzero conjugate reciprocal `p` attaining
 equality in Proposition 5.1 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
 theorem eq_const_mul_dirichlet_of_conjRecip {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp0 : p ≠ 0)
-    (hp : p.natDegree ≤ n) (hpc : conjRecip n p = p)
+    (hpc : conjRecip n p = p)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ θ : ℝ,
-      ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := by
-  sorry
-
-/-! ### The vanishing `Q_{θ₀} = 0` -/
+      ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := …
 
 /-- `Q_{θ₀} = 0` for `e^{iθ₀} = -a_0 / conj(a_n)` (TeX lines 1557–1572, with `j = 0`). -/
 theorem exists_Qθ_eq_zero {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (h1 : ∀ j ≤ n, ‖p.coeff j‖ = 1)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
-    ∃ θ₀ : ℝ, Qθ n p θ₀ = 0 := by
-  sorry
+    ∃ θ₀ : ℝ, Qθ n p θ₀ = 0 := …
 
 /-- With `λ = e^{i(π - θ₀)/2}` (so `λ² = -e^{-iθ₀}`), `λ p` is conjugate reciprocal
 (TeX lines 1579–1584). -/
 theorem conjRecip_rotate_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h : Qθ n p θ₀ = 0) :
     conjRecip n (C (exp ((((π - θ₀) / 2 : ℝ) : ℂ) * I)) * p) =
-      C (exp ((((π - θ₀) / 2 : ℝ) : ℂ) * I)) * p := by
-  sorry
-
-/-! ### Corollary 1.2 -/
+      C (exp ((((π - θ₀) / 2 : ℝ) : ℂ) * I)) * p := …
 
 /-- If `p(z) = c D_n(e^{iτ} z)` and `|a_0| = 1`, then `|c| = 1` (TeX line 1597). -/
 theorem exists_unimodular_of_eval_eq {n : ℕ} {p : ℂ[X]} {c : ℂ} {τ : ℝ}
     (h0 : ‖p.coeff 0‖ = 1)
     (h : ∀ z, p.eval z = c * (dirichlet n).eval (exp ((τ : ℂ) * I) * z)) :
-    ∃ γ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z) := by
-  sorry
+    ∃ γ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z) := …
 
 /-- The forward direction of the equality case for `n = 0`. -/
 theorem corollary1_2_forward_zero {p : ℂ[X]} (hp : p.natDegree ≤ 0) (h1 : ‖p.coeff 0‖ = 1) :
-    ∃ γ τ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet 0).eval (exp ((τ : ℂ) * I) * z) := by
-  sorry
+    ∃ γ τ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet 0).eval (exp ((τ : ℂ) * I) * z) := …
 
 /-- The forward direction of the equality case for `n ≥ 1` (TeX lines 1502–1600). -/
 theorem corollary1_2_forward_of_pos {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (h1 : ∀ j ≤ n, ‖p.coeff j‖ = 1)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
-    ∃ γ τ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z) := by
-  sorry
+    ∃ γ τ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z) := …
 
 /-- **Corollary 1.2** (p. 2), equality case: if `|a_j| ≥ 1` for `0 ≤ j ≤ n`, then
 `‖p‖_{L¹} = ‖D_n‖_{L¹}` if and only if `p(z) = e^{iγ} D_n(e^{iτ} z)` for some `γ, τ ∈ ℝ`. -/
 theorem corollary1_2_eq_iff {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) :
     l1Norm p = l1Norm (dirichlet n) ↔
-      ∃ γ τ : ℝ, ∀ z, p.eval z = exp (↑γ * I) * (dirichlet n).eval (exp (↑τ * I) * z) := by
-  sorry
+      ∃ γ τ : ℝ, ∀ z, p.eval z = exp (↑γ * I) * (dirichlet n).eval (exp (↑τ * I) * z) := …
 
 /-- If `p(z) = e^{iγ} D_n(e^{iτ} z)`, `n ≥ 1` and `a_0 = a_1 = 1`, then `p = D_n`
 (TeX lines 1608–1615). -/
 theorem eq_dirichlet_of_eval_eq {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} {γ τ : ℝ}
     (h : ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z))
-    (h0 : p.coeff 0 = 1) (h1 : p.coeff 1 = 1) : p = dirichlet n := by
-  sorry
+    (h0 : p.coeff 0 = 1) (h1 : p.coeff 1 = 1) : p = dirichlet n := …
 
 /-- **Corollary 1.2** (p. 2), uniqueness: for `n ≥ 1`, if `|a_j| ≥ 1` and `a_0 = a_1 = 1`, the
 Dirichlet kernel is the only minimizer. -/
 theorem corollary1_2_unique {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) (h0 : p.coeff 0 = 1) (h1 : p.coeff 1 = 1) :
-    l1Norm p = l1Norm (dirichlet n) ↔ p = dirichlet n := by sorry
-
-end WL1
+    l1Norm p = l1Norm (dirichlet n) ↔ p = dirichlet n := …
 ```
+
+## Changes after the quality pass
+
+The final quality pass (`QUALITY_PASS.md`) changed some helpers of this module; the proof sections above describe the original plan, the "Lean statements" section the final code.
+
+- `taylorCoeff_tanHerglotz_pos` was removed (= M08's `lemma4_6_pos`).
+- `even_realTrig_eq`, `even_integral_abs_realTrig` were removed (= M09's `realTrig_centeredEven`, `l1Norm_eq_integral_abs_realTrig_even`).
+- `even/odd_exists_realTrig_ne_zero` became M01's `exists_realTrig_ne_zero_of_l1Norm_eq`.
+- The degree bound `hp` (derivable from `hpc`) was dropped from ten helpers of `Equality/{Even,Odd,Corollary}.lean`.

@@ -354,51 +354,51 @@ exact hF.opNorm_toeplitz_taylorCoeff_le_one d` (`opNorm_toeplitz_congr hFc : opN
 
 ## 9. Lean statements
 
-Verbatim copy of the scaffold's docstrings, statements and definitions (generated mechanically; proof bodies normalized to `by sorry`).  Every file starts with the header of `Defs.lean`, `module`, the `public import`s, `@[expose] public noncomputable section`, `open Complex Polynomial Metric Real Filter Topology`, `open scoped ComplexConjugate ComplexOrder` (M03 files also `Matrix`), `namespace WL1`.
+Generated from the final Lean files by `scripts/sync_blueprint_statements.py`; proofs are elided (`:= …`).
 
 ### `WeightedL1/CaratheodoryFejer/Schur.lean`
 
 ```lean
 /-- `|(w + a)/(1 + ā w)| ≤ 1` for `|a| < 1`, `|w| ≤ 1`. -/
 theorem norm_add_div_one_add_conj_mul_le_one {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
-    ‖(w + a) / (1 + conj a * w)‖ ≤ 1 := by sorry
+    ‖(w + a) / (1 + conj a * w)‖ ≤ 1 := …
 
 /-- `|(w - a)/(1 - ā w)| ≤ 1` for `|a| < 1`, `|w| ≤ 1`. -/
 theorem norm_sub_div_one_sub_conj_mul_le_one {a w : ℂ} (ha : ‖a‖ < 1) (hw : ‖w‖ ≤ 1) :
-    ‖(w - a) / (1 - conj a * w)‖ ≤ 1 := by sorry
+    ‖(w - a) / (1 - conj a * w)‖ ≤ 1 := …
 
 /-- A function of the Schur class is analytic at `0`. -/
-theorem SchurClass.analyticAt {F : ℂ → ℂ} (hF : SchurClass F) : AnalyticAt ℂ F 0 := by sorry
+theorem SchurClass.analyticAt {F : ℂ → ℂ} (hF : SchurClass F) : AnalyticAt ℂ F 0 := …
 
 /-- `|F(0)| ≤ 1` for `F ∈ 𝒮`. -/
-theorem SchurClass.norm_apply_zero_le_one {F : ℂ → ℂ} (hF : SchurClass F) : ‖F 0‖ ≤ 1 := by sorry
+theorem SchurClass.norm_apply_zero_le_one {F : ℂ → ℂ} (hF : SchurClass F) : ‖F 0‖ ≤ 1 := …
 
 /-- Constants of modulus at most `1` are in `𝒮`. -/
-theorem SchurClass.const {a : ℂ} (ha : ‖a‖ ≤ 1) : SchurClass fun _ => a := by sorry
+theorem SchurClass.const {a : ℂ} (ha : ‖a‖ ≤ 1) : SchurClass fun _ => a := …
 
 /-- `r F ∈ 𝒮` for `F ∈ 𝒮`, `|r| ≤ 1`. -/
 theorem SchurClass.const_mul {F : ℂ → ℂ} (hF : SchurClass F) {r : ℂ} (hr : ‖r‖ ≤ 1) :
-    SchurClass fun z => r * F z := by sorry
+    SchurClass fun z => r * F z := …
 
 /-- `F r ∈ 𝒮` for `F ∈ 𝒮`, `|r| ≤ 1`. -/
 theorem SchurClass.mul_const {F : ℂ → ℂ} (hF : SchurClass F) {r : ℂ} (hr : ‖r‖ ≤ 1) :
-    SchurClass fun z => F z * r := by sorry
+    SchurClass fun z => F z * r := …
 
 /-- Taylor coefficients of a constant function. -/
 theorem taylorCoeff_const_fun (a : ℂ) (k : ℕ) :
-    taylorCoeff (fun _ => a) k = if k = 0 then a else 0 := by sorry
+    taylorCoeff (fun _ => a) k = if k = 0 then a else 0 := …
 
 /-- Taylor coefficients of a scalar multiple (no regularity needed). -/
 theorem taylorCoeff_const_mul (r : ℂ) (F : ℂ → ℂ) (k : ℕ) :
-    taylorCoeff (fun z => r * F z) k = r * taylorCoeff F k := by sorry
+    taylorCoeff (fun z => r * F z) k = r * taylorCoeff F k := …
 
 /-- **Maximum modulus**: if `F ∈ 𝒮` and `|F(0)| = 1`, then `F` is constant on `𝔻`. -/
 theorem SchurClass.eqOn_of_norm_apply_zero_eq_one {F : ℂ → ℂ} (hF : SchurClass F)
-    (h : ‖F 0‖ = 1) : Set.EqOn F (fun _ => F 0) (ball 0 1) := by sorry
+    (h : ‖F 0‖ = 1) : Set.EqOn F (fun _ => F 0) (ball 0 1) := …
 
 /-- If `F ∈ 𝒮` and `|F(0)| = 1`, all Taylor coefficients of positive order vanish. -/
 theorem SchurClass.taylorCoeff_eq_zero_of_norm_eq_one {F : ℂ → ℂ} (hF : SchurClass F)
-    (h : ‖F 0‖ = 1) {k : ℕ} (hk : 1 ≤ k) : taylorCoeff F k = 0 := by sorry
+    (h : ‖F 0‖ = 1) {k : ℕ} (hk : 1 ≤ k) : taylorCoeff F k = 0 := …
 
 /-- The Möbius map moving `a` to `0`, applied to `F`: `(F z - a)/(1 - ā F z)`. -/
 def schurMobius (a : ℂ) (F : ℂ → ℂ) (z : ℂ) : ℂ :=
@@ -409,36 +409,36 @@ def schurInv (a : ℂ) (G : ℂ → ℂ) (z : ℂ) : ℂ :=
   (z * G z + a) / (1 + conj a * (z * G z))
 
 /-- `schurMobius (F 0) F` vanishes at `0`. -/
-theorem schurMobius_apply_zero (F : ℂ → ℂ) : schurMobius (F 0) F 0 = 0 := by sorry
+theorem schurMobius_apply_zero (F : ℂ → ℂ) : schurMobius (F 0) F 0 = 0 := …
 
 /-- `schurMobius a F ∈ 𝒮` for `F ∈ 𝒮`, `|a| < 1`. -/
 theorem schurClass_schurMobius {F : ℂ → ℂ} (hF : SchurClass F) {a : ℂ} (ha : ‖a‖ < 1) :
-    SchurClass (schurMobius a F) := by sorry
+    SchurClass (schurMobius a F) := …
 
 /-- **Schwarz step**: for `F ∈ 𝒮` with `|F(0)| < 1`, the function
 `G₁ = dslope (schurMobius (F 0) F) 0` (so that `schurMobius (F 0) F z = z G₁ z`) is in `𝒮`. -/
 theorem schurClass_dslope_schurMobius {F : ℂ → ℂ} (hF : SchurClass F) (hF0 : ‖F 0‖ < 1) :
-    SchurClass (dslope (schurMobius (F 0) F) 0) := by sorry
+    SchurClass (dslope (schurMobius (F 0) F) 0) := …
 
 /-- The relation `F (1 + ā z G₁) = z G₁ + a` on `𝔻`, with `a = F 0` and
 `G₁ = dslope (schurMobius (F 0) F) 0`. -/
 theorem SchurClass.mul_one_add_eq {F : ℂ → ℂ} (hF : SchurClass F) (hF0 : ‖F 0‖ < 1) {z : ℂ}
     (hz : z ∈ ball (0 : ℂ) 1) :
     F z * (1 + conj (F 0) * (z * dslope (schurMobius (F 0) F) 0 z)) =
-      z * dslope (schurMobius (F 0) F) 0 z + F 0 := by sorry
+      z * dslope (schurMobius (F 0) F) 0 z + F 0 := …
 
 /-- `schurInv a G ∈ 𝒮` for `G ∈ 𝒮`, `|a| < 1`. -/
 theorem schurClass_schurInv {G : ℂ → ℂ} (hG : SchurClass G) {a : ℂ} (ha : ‖a‖ < 1) :
-    SchurClass (schurInv a G) := by sorry
+    SchurClass (schurInv a G) := …
 
 /-- The relation `F (1 + ā z G) = z G + a` on `𝔻` for `F = schurInv a G`. -/
 theorem schurInv_mul_one_add_eq {G : ℂ → ℂ} (hG : SchurClass G) {a : ℂ} (ha : ‖a‖ < 1)
     {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
-    schurInv a G z * (1 + conj a * (z * G z)) = z * G z + a := by sorry
+    schurInv a G z * (1 + conj a * (z * G z)) = z * G z + a := …
 
 /-- A function of the Schur class has its Taylor coefficients as jet, to every order. -/
 theorem SchurClass.hasJet {F : ℂ → ℂ} (hF : SchurClass F) (d : ℕ) :
-    HasJet F d (taylorCoeff F) := by sorry
+    HasJet F d (taylorCoeff F) := …
 
 /-- **Jets of the Schur relation**: if `F` has jet `f` to order `d + 1`, `G` has jet `g` to
 order `d`, and `F (1 + ā z G) = z G + a` near `0`, then
@@ -449,7 +449,7 @@ theorem coeff_relation_of_eventuallyEq {F G : ℂ → ℂ} {a : ℂ} {d : ℕ} {
     ∀ k ≤ d + 1,
       PowerSeries.coeff k (PowerSeries.mk f *
           (1 + PowerSeries.C (conj a) * (PowerSeries.X * PowerSeries.mk g))) =
-        PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk g + PowerSeries.C a) := by sorry
+        PowerSeries.coeff k (PowerSeries.X * PowerSeries.mk g + PowerSeries.C a) := …
 
 /-- The Schur transform of the power series `C = ∑ c_k z^k`:
 `(C - c_0)(1 - c̄_0 C)⁻¹` (its constant coefficient is `0`). -/
@@ -459,23 +459,23 @@ def schurSeries (c : ℕ → ℂ) : PowerSeries ℂ :=
 
 /-- The constant coefficient of `schurSeries c` is `0`. -/
 theorem constantCoeff_schurSeries (c : ℕ → ℂ) :
-    PowerSeries.constantCoeff (schurSeries c) = 0 := by sorry
+    PowerSeries.constantCoeff (schurSeries c) = 0 := …
 
 /-- `schurSeries c = X · ∑_k e_{k+1} z^k`. -/
 theorem X_mul_mk_coeff_succ_schurSeries (c : ℕ → ℂ) :
     PowerSeries.X * PowerSeries.mk (fun k => PowerSeries.coeff (k + 1) (schurSeries c)) =
-      schurSeries c := by sorry
+      schurSeries c := …
 
 /-- `E (1 - c̄_0 C) = C - c_0` for `E = schurSeries c`, written as a Möbius relation with
 parameter `-c_0`. -/
 theorem schurSeries_mul {c : ℕ → ℂ} (hc : ‖c 0‖ < 1) :
     schurSeries c * (1 + PowerSeries.C (conj (-c 0)) * PowerSeries.mk c) =
-      PowerSeries.mk c + PowerSeries.C (-c 0) := by sorry
+      PowerSeries.mk c + PowerSeries.C (-c 0) := …
 
 /-- The inverse relation `C (1 + c̄_0 E) = E + c_0` for `E = schurSeries c`. -/
 theorem mk_mul_schurSeries {c : ℕ → ℂ} (hc : ‖c 0‖ < 1) :
     PowerSeries.mk c * (1 + PowerSeries.C (conj (c 0)) * schurSeries c) =
-      schurSeries c + PowerSeries.C (c 0) := by sorry
+      schurSeries c + PowerSeries.C (c 0) := …
 ```
 
 ### `WeightedL1/CaratheodoryFejer.lean`
@@ -483,30 +483,30 @@ theorem mk_mul_schurSeries {c : ℕ → ℂ} (hc : ‖c 0‖ < 1) :
 ```lean
 /-- Unimodular case of the forward direction: `F ∈ 𝒮`, `|F(0)| = 1` give `‖T_d(F)‖ = 1`. -/
 theorem SchurClass.opNorm_toeplitz_taylorCoeff_of_norm_eq_one {F : ℂ → ℂ} (hF : SchurClass F)
-    (h : ‖F 0‖ = 1) (d : ℕ) : opNorm (toeplitz d (taylorCoeff F)) = 1 := by sorry
+    (h : ‖F 0‖ = 1) (d : ℕ) : opNorm (toeplitz d (taylorCoeff F)) = 1 := …
 
 /-- The forward Schur step: if the forward direction holds at level `d` for every function of
 the Schur class, it holds at level `d + 1` for `F ∈ 𝒮` with `|F(0)| < 1`. -/
 theorem cf_forward_step {d : ℕ}
     (ih : ∀ G : ℂ → ℂ, SchurClass G → opNorm (toeplitz d (taylorCoeff G)) ≤ 1)
     {F : ℂ → ℂ} (hF : SchurClass F) (hF0 : ‖F 0‖ < 1) :
-    opNorm (toeplitz (d + 1) (taylorCoeff F)) ≤ 1 := by sorry
+    opNorm (toeplitz (d + 1) (taylorCoeff F)) ≤ 1 := …
 
 /-- **Carathéodory–Fejér, forward direction**: `F ∈ 𝒮` implies `‖T_d(F)‖ ≤ 1`, where
 `T_d(F)` is the Toeplitz matrix of the Taylor coefficients of `F`. -/
 theorem SchurClass.opNorm_toeplitz_taylorCoeff_le_one {F : ℂ → ℂ} (hF : SchurClass F)
-    (d : ℕ) : opNorm (toeplitz d (taylorCoeff F)) ≤ 1 := by sorry
+    (d : ℕ) : opNorm (toeplitz d (taylorCoeff F)) ≤ 1 := …
 
 /-- A scalar Toeplitz contraction is realized by a constant. -/
 theorem exists_schurClass_const {d : ℕ} {c : ℕ → ℂ} (h : opNorm (toeplitz d c) ≤ 1)
     (hc : ∀ k, 1 ≤ k → k ≤ d → c k = 0) :
-    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := by sorry
+    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := …
 
 /-- The Schur transform of a Toeplitz contraction with `|c_0| < 1` is a Toeplitz contraction of
 one size less. -/
 theorem opNorm_toeplitz_schurSeries_le_one {d : ℕ} {c : ℕ → ℂ} (hc0 : ‖c 0‖ < 1)
     (h : opNorm (toeplitz (d + 1) c) ≤ 1) :
-    opNorm (toeplitz d fun k => PowerSeries.coeff (k + 1) (schurSeries c)) ≤ 1 := by sorry
+    opNorm (toeplitz d fun k => PowerSeries.coeff (k + 1) (schurSeries c)) ≤ 1 := …
 
 /-- The inverse Schur step has the prescribed Taylor coefficients: if `G ∈ 𝒮` has the Taylor
 coefficients `e_1, …, e_{d+1}` of `schurSeries c`, then `schurInv (c 0) G` has Taylor
@@ -514,31 +514,31 @@ coefficients `c_0, …, c_{d+1}`. -/
 theorem taylorCoeff_schurInv {d : ℕ} {c : ℕ → ℂ} (hc0 : ‖c 0‖ < 1) {G : ℂ → ℂ}
     (hG : SchurClass G)
     (hGc : ∀ k ≤ d, taylorCoeff G k = PowerSeries.coeff (k + 1) (schurSeries c)) :
-    ∀ k ≤ d + 1, taylorCoeff (schurInv (c 0) G) k = c k := by sorry
+    ∀ k ≤ d + 1, taylorCoeff (schurInv (c 0) G) k = c k := …
 
 /-- The backward Schur step. -/
 theorem cf_backward_step {d : ℕ}
     (ih : ∀ c' : ℕ → ℂ, opNorm (toeplitz d c') ≤ 1 →
       ∃ G : ℂ → ℂ, SchurClass G ∧ ∀ k ≤ d, taylorCoeff G k = c' k)
     {c : ℕ → ℂ} (hc0 : ‖c 0‖ < 1) (h : opNorm (toeplitz (d + 1) c) ≤ 1) :
-    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d + 1, taylorCoeff F k = c k := by sorry
+    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d + 1, taylorCoeff F k = c k := …
 
 /-- **Carathéodory–Fejér, backward direction**. -/
 theorem exists_schurClass_of_opNorm_toeplitz_le_one (d : ℕ) {c : ℕ → ℂ}
     (h : opNorm (toeplitz d c) ≤ 1) :
-    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := by sorry
+    ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := …
 
 /-- **Theorem 4.2** (Carathéodory–Fejér, p. 5): there is `F ∈ 𝒮` whose Taylor coefficients of
 order `≤ d` at `0` are `c_0, …, c_d` if and only if `‖T_d(c)‖ ≤ 1`. -/
 theorem theorem4_2 (d : ℕ) (c : ℕ → ℂ) :
     (∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k) ↔
-      opNorm (toeplitz d c) ≤ 1 := by sorry
+      opNorm (toeplitz d c) ≤ 1 := …
 
 /-- **Proposition 4.3** (p. 5): if `G ∈ 𝒮` and `|c_j| ≤ φ_j` for its Taylor coefficients `φ_j`,
 `j ≤ d` (so that `φ_j ≥ 0`), then some `B ∈ 𝒮` has Taylor coefficients `c_0, …, c_d`. -/
 theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
     (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
-    ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k := by sorry
+    ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k := …
 ```
 
 ## 10. NOTEBOOK candidates

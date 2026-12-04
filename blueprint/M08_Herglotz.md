@@ -824,140 +824,150 @@ unification from `hq` alone may fail; the same remark applies to `lemma4_6`);
 
 ## 7. Lean statements (verbatim from the scaffold)
 
-Generated from the committed files (everything between `namespace WL1` and `end WL1`; the
-module file `WeightedL1/Herglotz.lean` contains only imports and the module docstring).
+Generated from the final Lean files by `scripts/sync_blueprint_statements.py`; proofs are elided (`:= …`).
 
 ### `WeightedL1/Herglotz/Basic.lean`
 
 ```lean
+class property of `tan(π/4 · H_*)` and Lemma 4.5 (blueprint `M08_Herglotz.md`, §3).
+-/
+
 /-- The Herglotz integral `H_*(z) = (2π)⁻¹ ∫₀^{2π} σ(t) (e^{it} + z) / (e^{it} - z) dt`, equal
 on `𝔻` to `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k` of (4.6). -/
 def herglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ :=
   (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (σ t : ℂ) * ((exp (↑t * I) + z) / (exp (↑t * I) - z))
 
-/-! ### The kernel `(e^{it} + z) / (e^{it} - z)` -/
-
 /-- `1 - ‖z‖ ≤ ‖e^{it} - z‖`. -/
-theorem one_sub_norm_le_norm_exp_sub (t : ℝ) (z : ℂ) : 1 - ‖z‖ ≤ ‖exp (↑t * I) - z‖ := by
-  sorry
+theorem one_sub_norm_le_norm_exp_sub (t : ℝ) (z : ℂ) : 1 - ‖z‖ ≤ ‖exp (↑t * I) - z‖ := …
 
 /-- For `‖z‖ < 1` the kernel has no pole on the circle: `e^{it} - z ≠ 0`. -/
-theorem exp_mul_I_sub_ne_zero (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) : exp (↑t * I) - z ≠ 0 := by
-  sorry
+theorem exp_mul_I_sub_ne_zero (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) : exp (↑t * I) - z ≠ 0 := …
+
+/-- The finite geometric identity `u/(1 - u) = ∑_{k=1}^d u^k + u^{d+1}/(1 - u)`. -/
+private theorem geom_aux {u : ℂ} (hu : 1 - u ≠ 0) (d : ℕ) :
+    u / (1 - u) = ∑ k ∈ Finset.Icc 1 d, u ^ k + u ^ (d + 1) / (1 - u) := …
 
 /-- The finite geometric expansion of the Herglotz kernel, with `u = z e^{-it}`:
 `(e^{it} + z)/(e^{it} - z) = 1 + 2 ∑_{k=1}^d z^k e^{-ikt} + 2 u^{d+1}/(1 - u)`. -/
 theorem herglotzKernel_expand (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) (d : ℕ) :
     (exp (↑t * I) + z) / (exp (↑t * I) - z) =
       1 + 2 * ∑ k ∈ Finset.Icc 1 d, z ^ k * exp (-(↑k * ↑t * I)) +
-        2 * (z * exp (-(↑t * I))) ^ (d + 1) / (1 - z * exp (-(↑t * I))) := by
-  sorry
+        2 * (z * exp (-(↑t * I))) ^ (d + 1) / (1 - z * exp (-(↑t * I))) := …
 
 /-- The real part of the Herglotz kernel is bounded below by `(1 - ‖z‖)/(1 + ‖z‖) > 0`. -/
 theorem le_re_herglotzKernel (t : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
-    (1 - ‖z‖) / (1 + ‖z‖) ≤ ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re := by
-  sorry
+    (1 - ‖z‖) / (1 + ‖z‖) ≤ ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re := …
+
+/-- The real part of the Herglotz kernel is continuous in `t` (for `‖z‖ < 1`). -/
+theorem continuous_re_herglotzKernel {z : ℂ} (hz : ‖z‖ < 1) :
+    Continuous fun t : ℝ => ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re := …
 
 /-- The real part of the Herglotz kernel (the Poisson kernel) has mean `1` on the circle. -/
 theorem integral_re_herglotzKernel {z : ℂ} (hz : ‖z‖ < 1) :
-    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re = 1 := by
-  sorry
-
-/-! ### Expansion, jet and analyticity of `H_*` -/
+    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re = 1 := …
 
 /-- `H_*(0) = σ̂(0)`. -/
-theorem herglotz_zero (σ : ℝ → ℝ) : herglotz σ 0 = fourierCoeffR σ 0 := by
-  sorry
+theorem herglotz_zero (σ : ℝ → ℝ) : herglotz σ 0 = fourierCoeffR σ 0 := …
 
 /-- The expansion of `H_*` of order `d` with its remainder integral. -/
 theorem herglotz_eq_add_remainder {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {z : ℂ} (hz : ‖z‖ < 1) (d : ℕ) :
     herglotz σ z = fourierCoeffR σ 0 + 2 * ∑ k ∈ Finset.Icc 1 d, fourierCoeffR σ k * z ^ k +
       (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
-        (σ t : ℂ) * (2 * (z * exp (-(↑t * I))) ^ (d + 1) / (1 - z * exp (-(↑t * I)))) := by
-  sorry
+        (σ t : ℂ) * (2 * (z * exp (-(↑t * I))) ^ (d + 1) / (1 - z * exp (-(↑t * I)))) := …
 
 /-- The remainder estimate: `‖H_*(z) - (σ̂(0) + 2 ∑_{k=1}^d σ̂(k) z^k)‖ ≤ 2‖z‖^{d+1}/(1 - ‖z‖)`. -/
 theorem norm_herglotz_sub_le {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {z : ℂ} (hz : ‖z‖ < 1) (d : ℕ) :
     ‖herglotz σ z - (fourierCoeffR σ 0 + 2 * ∑ k ∈ Finset.Icc 1 d, fourierCoeffR σ k * z ^ k)‖ ≤
-      2 * ‖z‖ ^ (d + 1) / (1 - ‖z‖) := by
-  sorry
+      2 * ‖z‖ ^ (d + 1) / (1 - ‖z‖) := …
+
+/-- Splitting off the term `k = 0`: `∑_{k ≤ d} f k = f 0 + ∑_{k=1}^d f k`. -/
+private theorem sum_range_succ_eq_add_sum_Icc (f : ℕ → ℂ) (d : ℕ) :
+    ∑ k ∈ Finset.range (d + 1), f k = f 0 + ∑ k ∈ Finset.Icc 1 d, f k := …
+
+/-- The jet sum of `a, 2q_1, …, 2q_d` is `a + 2 ∑_{k=1}^d q_k z^k`. -/
+private theorem jet_sum_eq (a : ℂ) (q : ℕ → ℂ) (d : ℕ) (z : ℂ) :
+    ∑ k ∈ Finset.range (d + 1), (if k = 0 then a else 2 * q k) * z ^ k =
+      a + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k := …
 
 /-- The jet of `H_*` at `0`: `σ̂(0), 2σ̂(1), …, 2σ̂(d)`. -/
 theorem hasJet_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) (d : ℕ) :
     HasJet (herglotz σ) d
-      (fun k => if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k) := by
-  sorry
+      (fun k => if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k) := …
 
 /-- The jet of the polynomial `a + 2 ∑_{k=1}^d q_k z^k` is `a, 2q_1, …, 2q_d`. -/
 theorem hasJet_jetPoly (a : ℂ) (q : ℕ → ℂ) (d : ℕ) :
     HasJet (fun z => a + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k) d
-      (fun k => if k = 0 then a else 2 * q k) := by
-  sorry
+      (fun k => if k = 0 then a else 2 * q k) := …
 
 /-- Taylor coefficients of the polynomial `a + 2 ∑_{j=1}^d q_j z^j`. -/
 theorem taylorCoeff_jetPoly (a : ℂ) (q : ℕ → ℂ) (d : ℕ) {k : ℕ} (hk : k ≤ d) :
     taylorCoeff (fun z => a + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j) k =
-      if k = 0 then a else 2 * q k := by
-  sorry
+      if k = 0 then a else 2 * q k := …
 
 /-- **Lemma 4.5 (1)**: `H_*` is analytic on `𝔻`. -/
 theorem differentiableOn_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
-    DifferentiableOn ℂ (herglotz σ) (ball 0 1) := by
-  sorry
+    DifferentiableOn ℂ (herglotz σ) (ball 0 1) := …
 
 /-- The Taylor coefficients of `H_*`: `σ̂(0)` and `2σ̂(k)` for `k ≥ 1` (the expansion (4.6)). -/
 theorem taylorCoeff_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) (k : ℕ) :
-    taylorCoeff (herglotz σ) k = if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k := by
-  sorry
-
-/-! ### The real part of `H_*` -/
+    taylorCoeff (herglotz σ) k = if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k := …
 
 /-- `Re H_*(z) = (2π)⁻¹ ∫ σ(t) Re((e^{it} + z)/(e^{it} - z)) dt` (the Poisson integral of `σ`). -/
 theorem re_herglotz_eq_integral {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {z : ℂ} (hz : ‖z‖ < 1) :
     (herglotz σ z).re =
-      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, σ t * ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re := by
-  sorry
+      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, σ t * ((exp (↑t * I) + z) / (exp (↑t * I) - z)).re := …
+
+/-- The Poisson average of `σ (P - p)` equals `Re H_*(z) - p σ̂(0).re`. -/
+private theorem avg_sigma_mul_sub {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
+    {z : ℂ} (hz : ‖z‖ < 1) (p : ℝ) :
+    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
+        σ t * (((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p) =
+      (herglotz σ z).re - p * (fourierCoeffR σ 0).re := …
+
+/-- The Poisson kernel minus a constant `p` has mean `1 - p` on the circle. -/
+private theorem avg_P_sub {z : ℂ} (hz : ‖z‖ < 1) (p : ℝ) :
+    (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (((exp (↑t * I) + z) / (exp (↑t * I) - z)).re - p) =
+      1 - p := …
 
 /-- Quantitative upper bound: `(1-‖z‖)/(1+‖z‖) · (1 - Re σ̂(0)) ≤ 1 - Re H_*(z)`. -/
 theorem le_one_sub_re_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {z : ℂ} (hz : ‖z‖ < 1) :
-    (1 - ‖z‖) / (1 + ‖z‖) * (1 - (fourierCoeffR σ 0).re) ≤ 1 - (herglotz σ z).re := by
-  sorry
+    (1 - ‖z‖) / (1 + ‖z‖) * (1 - (fourierCoeffR σ 0).re) ≤ 1 - (herglotz σ z).re := …
+
+/-- The Herglotz integral is odd in `σ`: `H_*` of `-σ` is `-H_*`. -/
+theorem herglotz_neg_fun (σ : ℝ → ℝ) (z : ℂ) : herglotz (fun t => -σ t) z = -herglotz σ z := …
 
 /-- Quantitative lower bound: `(1-‖z‖)/(1+‖z‖) · (1 + Re σ̂(0)) ≤ 1 + Re H_*(z)`. -/
 theorem le_one_add_re_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {z : ℂ} (hz : ‖z‖ < 1) :
-    (1 - ‖z‖) / (1 + ‖z‖) * (1 + (fourierCoeffR σ 0).re) ≤ 1 + (herglotz σ z).re := by
-  sorry
+    (1 - ‖z‖) / (1 + ‖z‖) * (1 + (fourierCoeffR σ 0).re) ≤ 1 + (herglotz σ z).re := …
 
 /-- **Lemma 4.5 (2)**: `|Re H_*| < 1` on `𝔻` when `0 ≤ σ̂(0) < 1`. -/
 theorem abs_re_herglotz_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1) :
-    ∀ z ∈ ball (0 : ℂ) 1, |(herglotz σ z).re| < 1 := by
-  sorry
+    ∀ z ∈ ball (0 : ℂ) 1, |(herglotz σ z).re| < 1 := …
 
-/-! ### Composition with `tan` -/
+/-- `|Re H_*| ≤ 1` on `𝔻` (no hypothesis on `σ̂(0)`). -/
+theorem abs_re_herglotz_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
+    ∀ z ∈ ball (0 : ℂ) 1, |(herglotz σ z).re| ≤ 1 := …
 
 /-- `tan ∘ f` is analytic at `z₀` if `f` is and `cos (f z₀) ≠ 0`. -/
 theorem analyticAt_tan_comp_of_cos_ne_zero {f : ℂ → ℂ} {z₀ : ℂ} (hf : AnalyticAt ℂ f z₀)
-    (hc : Complex.cos (f z₀) ≠ 0) : AnalyticAt ℂ (fun z => Complex.tan (f z)) z₀ := by
-  sorry
+    (hc : Complex.cos (f z₀) ≠ 0) : AnalyticAt ℂ (fun z => Complex.tan (f z)) z₀ := …
 
-/-- **Lemma 4.5 (4)**: `G = tan(π/4 · H_*)` belongs to the Schur class. -/
-theorem schurClass_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1) :
-    SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) := by
-  sorry
+/-- **Lemma 4.5 (4)**: `G = tan(π/4 · H_*)` belongs to the Schur class (the hypothesis
+`0 ≤ σ̂(0) < 1` of the paper is not needed: `|Re H_*| ≤ 1` gives `|G| ≤ 1`). -/
+theorem schurClass_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
+    SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) := …
 
 /-- **Lemma 4.5 (3)**: `b = tan(π/4 · h)`, `h = μ + 2 ∑_{k=1}^d q_k z^k`, is analytic at `0` (it
 suffices that `|μ| < 2`). -/
 theorem analyticAt_tan_jetPoly {μ : ℝ} (hμ : |μ| < 2) (q : ℕ → ℂ) (d : ℕ) :
     AnalyticAt ℂ
-      (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))) 0 := by
-  sorry
+      (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))) 0 := …
 
 /-- **Lemma 4.5** (p. 6): under the hypotheses of Proposition 4.4, (1) `H_*` is analytic on
 `𝔻`, (2) `|Re H_*| < 1` on `𝔻`, (3) `b = tan(π/4 · (μ + 2 ∑ q_k z^k))` is analytic near `0`,
@@ -970,8 +980,7 @@ theorem lemma4_5 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
       (∀ z ∈ ball (0 : ℂ) 1, |(herglotz σ z).re| < 1) ∧
       AnalyticAt ℂ
         (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))) 0 ∧
-      SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) := by
-  sorry
+      SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) := …
 ```
 
 ### `WeightedL1/Herglotz/TanJet.lean`
@@ -986,13 +995,20 @@ theorem exists_hasJet_tan_majorant {F G : ℂ → ℂ} {d : ℕ} {c a : ℕ → 
     (hy : y < π / 2) (hca : ∀ k ∈ Finset.Icc 1 d, (‖c k‖ : ℂ) ≤ a k) :
     ∃ e₁ e₂ : ℕ → ℂ, HasJet (fun z => Complex.tan (F z)) d e₁ ∧
       HasJet (fun z => Complex.tan (G z)) d e₂ ∧ (∀ k ≤ d, (‖e₁ k‖ : ℂ) ≤ e₂ k) ∧
-      ∀ k ∈ Finset.Icc 1 d, ((1 + Real.tan y ^ 2 : ℝ) : ℂ) * a k ≤ e₂ k := by
-  sorry
+      ∀ k ∈ Finset.Icc 1 d, ((1 + Real.tan y ^ 2 : ℝ) : ℂ) * a k ≤ e₂ k := …
+
+/-- `σ̂(0)` is a real number of absolute value at most `1`. -/
+private theorem exists_real_coeff_zero {σ : ℝ → ℝ} (hσ : ∀ t, |σ t| ≤ 1) :
+    ∃ a₀ : ℝ, fourierCoeffR σ 0 = (a₀ : ℂ) ∧ |a₀| ≤ 1 := …
+
+/-- The jet of `z ↦ π/4 · H_*(z)`. -/
+private theorem hasJet_pi_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
+    (d : ℕ) : HasJet (fun z => (↑π / 4 : ℂ) * herglotz σ z) d
+      (fun k : ℕ => (↑π / 4 : ℂ) * (if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k)) := …
 
 /-- `G = tan(π/4 · H_*)` is analytic at `0` (no hypothesis on `σ̂(0)` beyond `|σ| ≤ 1`). -/
 theorem analyticAt_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
-    AnalyticAt ℂ (fun z => Complex.tan (↑π / 4 * herglotz σ z)) 0 := by
-  sorry
+    AnalyticAt ℂ (fun z => Complex.tan (↑π / 4 * herglotz σ z)) 0 := …
 
 /-- **Lemma 4.6** (p. 7): with `α_k`, `η_k` the Taylor coefficients of `G = tan(π/4 · H_*)` and
 `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))`, `α_k ≥ 0` and `|η_k| ≤ α_k` for `k ≤ d`.  (The
@@ -1003,14 +1019,17 @@ theorem lemma4_6 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
     ∀ k ≤ d, 0 ≤ taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k ∧
       (‖taylorCoeff
           (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j))) k‖ : ℂ) ≤
-        taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := by
-  sorry
+        taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := …
 
 /-- The constant coefficient of `G`: `α_0 = tan(π σ̂(0)/4)`. -/
 theorem taylorCoeff_tan_herglotz_zero (σ : ℝ → ℝ) :
     taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) 0 =
-      Complex.tan (↑π / 4 * fourierCoeffR σ 0) := by
-  sorry
+      Complex.tan (↑π / 4 * fourierCoeffR σ 0) := …
+
+/-- `α_0 = tan(π σ̂(0)/4) > 0` when `σ̂(0) > 0` (and `|σ| ≤ 1`, so that `π σ̂(0)/4 < π/2`). -/
+theorem taylorCoeff_tan_herglotz_zero_pos {σ : ℝ → ℝ} (hσ : ∀ t, |σ t| ≤ 1)
+    (hpos : 0 < fourierCoeffR σ 0) :
+    0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) 0 := …
 
 /-- Positivity of the coefficients of `G` (used in Lemmas 7.5 and 7.7; TeX lines 1197 and 1430):
 if `σ̂(0) ≥ 0` and `σ̂(j) ≥ 0` for `1 ≤ j ≤ d`, then `α_k > 0` for every `k ≤ d` with `σ̂(k) > 0`
@@ -1018,44 +1037,35 @@ if `σ̂(0) ≥ 0` and `σ̂(j) ≥ 0` for `1 ≤ j ≤ d`, then `α_k > 0` for 
 theorem lemma4_6_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ}
     (hkd : k ≤ d) (hpos : 0 < fourierCoeffR σ k) :
-    0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := by
-  sorry
+    0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := …
 ```
 
 ### `WeightedL1/Herglotz/Circle.lean`
 
 ```lean
-/-! ### Fourier coefficients of analytic functions on circles -/
-
 /-- For `H` analytic on `𝔻`, `t ↦ H(r e^{it})` is continuous (`0 ≤ r < 1`). -/
 theorem continuous_comp_circle_of_differentiableOn {H : ℂ → ℂ}
     (hH : DifferentiableOn ℂ H (ball 0 1)) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
-    Continuous fun t : ℝ => H (↑r * exp (↑t * I)) := by
-  sorry
+    Continuous fun t : ℝ => H (↑r * exp (↑t * I)) := …
 
 /-- Nonnegative frequencies: `(2π)⁻¹ ∫₀^{2π} H(r e^{it}) e^{-ikt} dt = H^{(k)}(0)/k! · r^k`. -/
 theorem circleCoeff_eq_taylorCoeff {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1)) {r : ℝ}
     (hr0 : 0 < r) (hr1 : r < 1) (k : ℕ) :
     (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, H (↑r * exp (↑t * I)) * exp (-(↑k * ↑t * I)) =
-      taylorCoeff H k * ↑r ^ k := by
-  sorry
+      taylorCoeff H k * ↑r ^ k := …
 
 /-- Negative frequencies vanish (Cauchy's theorem): `∫₀^{2π} H(r e^{it}) e^{ikt} dt = 0` for
 `k ≥ 1`. -/
 theorem circleCoeff_neg_eq_zero {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1)) {r : ℝ}
     (hr0 : 0 < r) (hr1 : r < 1) {k : ℕ} (hk : 1 ≤ k) :
-    ∫ t in (0 : ℝ)..2 * π, H (↑r * exp (↑t * I)) * exp (↑k * ↑t * I) = 0 := by
-  sorry
-
-/-! ### Pairing with a real trigonometric polynomial -/
+    ∫ t in (0 : ℝ)..2 * π, H (↑r * exp (↑t * I)) * exp (↑k * ↑t * I) = 0 := …
 
 /-- `(2π)⁻¹ ∫ T(t) H(r e^{it}) dt = ξ₀ a₀ + ∑_{k=1}^d conj(ξ_k) a_k r^k`, `a_k` the Taylor
 coefficients of `H`. -/
 theorem integral_realTrig_mul_circle {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1))
     {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (realTrig d ξ₀ ξ t : ℂ) * H (↑r * exp (↑t * I)) =
-      ξ₀ * taylorCoeff H 0 + ∑ k ∈ Finset.Icc 1 d, conj (ξ k) * taylorCoeff H k * ↑r ^ k := by
-  sorry
+      ξ₀ * taylorCoeff H 0 + ∑ k ∈ Finset.Icc 1 d, conj (ξ k) * taylorCoeff H k * ↑r ^ k := …
 
 /-- The computation (4.17): if `H` is analytic on `𝔻` with `H(z) = μ + 2 ∑_{k=1}^d q_k z^k +
 O(z^{d+1})`, then `(2π)⁻¹ ∫ T(t) Re H(r e^{it}) dt = ξ₀ μ + 2 ∑_{k=1}^d Re(ξ_k conj q_k) r^k`. -/
@@ -1064,52 +1074,41 @@ theorem integral_realTrig_mul_re_of_jet {H : ℂ → ℂ} (hH : DifferentiableOn
     (hHk : ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k) (ξ₀ : ℝ) (ξ : ℕ → ℂ) {r : ℝ}
     (hr0 : 0 < r) (hr1 : r < 1) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * (H (↑r * exp (↑t * I))).re =
-      ξ₀ * μ + 2 * ∑ k ∈ Finset.Icc 1 d, (ξ k * conj (q k)).re * r ^ k := by
-  sorry
+      ξ₀ * μ + 2 * ∑ k ∈ Finset.Icc 1 d, (ξ k * conj (q k)).re * r ^ k := …
 
 /-- If `|Re H| ≤ M` on `𝔻`, then `(2π)⁻¹ ∫ T(t) Re H(r e^{it}) dt ≤ M ‖T‖_{L¹}`. -/
 theorem integral_realTrig_mul_re_le {H : ℂ → ℂ} {M : ℝ}
     (hM : ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M) (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, realTrig d ξ₀ ξ t * (H (↑r * exp (↑t * I))).re ≤
-      M * ((2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) := by
-  sorry
+      M * ((2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) := …
 
 /-- `|ξ₀| = |T̂(0)| ≤ ‖T‖_{L¹}`. -/
 theorem abs_le_integral_abs_realTrig (d : ℕ) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
-    |ξ₀| ≤ (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by
-  sorry
+    |ξ₀| ≤ (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := …
 
 /-- The limit `r → 1⁻` of a polynomial inequality. -/
 theorem le_of_forall_Ioo_sum_pow_le {A C : ℝ} {b : ℕ → ℝ} {d : ℕ}
     (h : ∀ r ∈ Set.Ioo (0 : ℝ) 1, A + 2 * ∑ k ∈ Finset.Icc 1 d, b k * r ^ k ≤ C) :
-    A + 2 * ∑ k ∈ Finset.Icc 1 d, b k ≤ C := by
-  sorry
-
-/-! ### The phase choice `μ = a₀ ph(ξ₀)`, `q_k = a_k ph(ξ_k)` (4.13) -/
+    A + 2 * ∑ k ∈ Finset.Icc 1 d, b k ≤ C := …
 
 /-- For `a ≥ 0`, `a ph(x) = Re(a) · x/|x|` is real (`x` real; both sides vanish at `x = 0`). -/
 theorem phaseChoice_mu_eq {a : ℂ} (ha : 0 ≤ a) (x : ℝ) :
-    a * ph x = ((a.re * (x / |x|) : ℝ) : ℂ) := by
-  sorry
+    a * ph x = ((a.re * (x / |x|) : ℝ) : ℂ) := …
 
 /-- `|Re(a) · x/|x|| ≤ a` for `a ≥ 0`. -/
 theorem phaseChoice_abs_mu_le {a : ℂ} (ha : 0 ≤ a) (x : ℝ) :
-    ((|a.re * (x / |x|)| : ℝ) : ℂ) ≤ a := by
-  sorry
+    ((|a.re * (x / |x|)| : ℝ) : ℂ) ≤ a := …
 
 /-- `|a ph(w)| ≤ a` for `a ≥ 0`. -/
-theorem phaseChoice_norm_q_le {a : ℂ} (ha : 0 ≤ a) (w : ℂ) : (‖a * ph w‖ : ℂ) ≤ a := by
-  sorry
+theorem phaseChoice_norm_q_le {a : ℂ} (ha : 0 ≤ a) (w : ℂ) : (‖a * ph w‖ : ℂ) ≤ a := …
 
 /-- `x · (a · x/|x|) = a |x|`. -/
-theorem phaseChoice_mul_mu (a x : ℝ) : x * (a * (x / |x|)) = a * |x| := by
-  sorry
+theorem phaseChoice_mul_mu (a x : ℝ) : x * (a * (x / |x|)) = a * |x| := …
 
 /-- `Re(w conj(a ph(w))) = Re(a) |w|` (for every `a : ℂ`). -/
 theorem phaseChoice_re_mul_conj (a w : ℂ) :
-    (w * conj (a * ph w)).re = a.re * ‖w‖ := by
-  sorry
+    (w * conj (a * ph w)).re = a.re * ‖w‖ := …
 
 /-- The common core of Corollary 4.7 and Lemma 7.3: if `H` is analytic on `𝔻` with
 `|Re H| ≤ M` and Taylor coefficients `μ = σ̂(0) ph(ξ₀)`, `2 q_k = 2 σ̂(k) ph(ξ_k)` (`k ≤ d`), then
@@ -1120,22 +1119,26 @@ theorem weighted_sum_le_of_abs_re_le {σ : ℝ → ℝ} {d : ℕ} (ξ₀ : ℝ) 
     (hH0 : taylorCoeff H 0 = (((fourierCoeffR σ 0).re * (ξ₀ / |ξ₀|) : ℝ) : ℂ))
     (hHk : ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * (fourierCoeffR σ k * ph (ξ k))) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
-      M * ((2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) := by
-  sorry
+      M * ((2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t|) := …
 ```
 
 ### `WeightedL1/Herglotz/BoundedRe.lean`
 
 ```lean
-/-! ### From `b = tan(π/4 · h)` back to `h` -/
-
 /-- Near `0`, `(4/π) arctan(tan(π/4 · h(z))) = h(z)` for `h = μ + 2 ∑_{j=1}^d q_j z^j`, `|μ| < 2`
 (so that `|Re(π/4 · h)| < π/2` near `0`). -/
 theorem eventuallyEq_arctan_tan_jetPoly {μ : ℝ} (hμ : |μ| < 2) (q : ℕ → ℂ) (d : ℕ) :
     (fun z => 4 / ↑π * Complex.arctan
         (Complex.tan (↑π / 4 * (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j)))) =ᶠ[𝓝 0]
-      fun z => ↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j := by
-  sorry
+      fun z => ↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j := …
+
+/-- The value at `0` of a function with the Taylor coefficients of `b` has norm `< 1`. -/
+private theorem norm_apply_zero_lt_one_of_taylorCoeff_eq {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → ℂ)
+    {d : ℕ} {B : ℂ → ℂ}
+    (hBk : ∀ k ≤ d, taylorCoeff B k =
+      taylorCoeff
+        (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j))) k) :
+    ‖B 0‖ < 1 := …
 
 /-- If `B` is analytic at `0` with the Taylor coefficients of `b = tan(π/4 · h)` up to order `d`,
 `h = μ + 2 ∑_{j=1}^d q_j z^j`, `|μ| < 1`, then `(4/π) arctan B` has the Taylor coefficients
@@ -1146,15 +1149,11 @@ theorem taylorCoeff_arctan_eq_of_taylorCoeff_eq {μ : ℝ} (hμ : |μ| < 1) (q :
       taylorCoeff
         (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j))) k) :
     taylorCoeff (fun z => 4 / ↑π * Complex.arctan (B z)) 0 = μ ∧
-      ∀ k ∈ Finset.Icc 1 d, taylorCoeff (fun z => 4 / ↑π * Complex.arctan (B z)) k = 2 * q k := by
-  sorry
+      ∀ k ∈ Finset.Icc 1 d, taylorCoeff (fun z => 4 / ↑π * Complex.arctan (B z)) k = 2 * q k := …
 
 /-- Maximum modulus: a Schur function with `|B(0)| < 1` satisfies `|B| < 1` on `𝔻`. -/
 theorem norm_lt_one_of_schurClass {B : ℂ → ℂ} (hB : SchurClass B) (h0 : ‖B 0‖ < 1) :
-    ∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ < 1 := by
-  sorry
-
-/-! ### Proposition 4.4 -/
+    ∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ < 1 := …
 
 /-- **Proposition 4.4** (p. 6): let `σ` be real, measurable, `|σ| ≤ 1`, with `σ̂(0) < 1`.  If
 `μ ∈ ℝ` and `q_1, …, q_d ∈ ℂ` satisfy `|μ| ≤ σ̂(0)` and `|q_k| ≤ σ̂(k)` (so `0 ≤ σ̂(0)` and
@@ -1165,30 +1164,25 @@ theorem proposition4_4 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |
     (hq : ∀ k ∈ Finset.Icc 1 d, (‖q k‖ : ℂ) ≤ fourierCoeffR σ k) :
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H (Metric.ball 0 1) ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, |(H z).re| < 1) ∧ taylorCoeff H 0 = μ ∧
-      ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := by sorry
-
-/-! ### Corollary 4.7 -/
+      ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := …
 
 /-- `|σ̂(k)| ≤ 1 - Re σ̂(0)` for `k ≠ 0` (`σ̂(k) = (2π)⁻¹ ∫ (σ - 1) e^{-ikt}`). -/
 theorem norm_fourierCoeffR_le_one_sub_re {σ : ℝ → ℝ} (hσm : Measurable σ)
     (hσ : ∀ t, |σ t| ≤ 1) {k : ℤ} (hk : k ≠ 0) :
-    ‖fourierCoeffR σ k‖ ≤ 1 - (fourierCoeffR σ 0).re := by
-  sorry
+    ‖fourierCoeffR σ k‖ ≤ 1 - (fourierCoeffR σ 0).re := …
 
 /-- Corollary 4.7 in the degenerate case `σ̂(0) = 1` (then `σ̂(k) = 0` for `k ≠ 0`). -/
 theorem corollary4_7_of_eq_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h1 : fourierCoeffR σ 0 = 1) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
-      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by
-  sorry
+      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := …
 
 /-- Corollary 4.7 in the main case `σ̂(0) < 1` (the paper's proof). -/
 theorem corollary4_7_of_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1)
     (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
-      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by
-  sorry
+      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := …
 
 /-- **Corollary 4.7** (p. 8): under the hypotheses on `σ` of Proposition 4.4, every real
 trigonometric polynomial `T(t) = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` satisfies
@@ -1197,7 +1191,7 @@ theorem corollary4_7 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ
     (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ)
     (ξ : ℕ → ℂ) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
-      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by sorry
+      (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := …
 ```
 
 ## 8. NOTEBOOK candidates
@@ -1298,3 +1292,10 @@ on main uses these three names.
      setting (finite measures on `Circle`; our `σ` is a function of `t ∈ [0, 2π]`) and imports
      Prokhorov; only its proof pattern is used (§3.10).
    * `TauCeti.hasSum_herglotzRieszKernel` and `AbsMax.lean`: not needed.
+
+## Changes after the quality pass
+
+The final quality pass (`QUALITY_PASS.md`) changed some helpers of this module; the proof sections above describe the original plan, the "Lean statements" section the final code.
+
+- `schurClass_tan_herglotz` no longer assumes `0 ≤ σ̂(0) < 1` (via the new `abs_re_herglotz_le_one`).
+- `taylorCoeff_const_add_sum_pow` moved to M04 (`Jets.lean`) and is public.

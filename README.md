@@ -63,7 +63,7 @@ says so: e.g. Corollary 4.7 without `σ̂(0) < 1`, Lemma 7.4 with `x < π/2`, Le
 
 ## Errata at a glance
 
-From `NOTEBOOK.md` (74 entries: 21 gaps, 11 typos, 26 simplifications, 16 formalization divergences; **no
+From `NOTEBOOK.md` (77 entries: 21 gaps, 11 typos, 29 simplifications, 16 formalization divergences; **no
 erratum** — no statement of the paper is false):
 
 - Theorem 4.2 (Carathéodory–Fejér) is only cited, and both cited references are missing from the bibliography
@@ -135,11 +135,13 @@ lake comparator --config comparator/config.json   # see comparator/README.md
 
 ## Quality pass (Tau Ceti filters)
 
-Final pass over the whole library (25 files, 8.6k lines, 560 theorems), with the checks Q1–Q5 of Tau Ceti's
+Final pass over the whole library (25 files, 8.6k lines, 564 theorems), with the checks Q1–Q5 of Tau Ceti's
 pull-request template (`blueprint/QUALITY_PASS.md`): `lake build` with the Mathlib standard linter set gives 0
 warnings; `#lint in WeightedL1` (15 linters) 0 errors; every file is a Lean `module` with a copyright header and a
 module docstring; no declaration exceeds 50 lines; Mathlib and project duplicates removed (Q1, Q2); hypotheses
-derivable from others dropped from helpers (Q3); `scripts/check_statements.py scaffold-reviewed` accepts only the
+derivable from others dropped from helpers (Q3; `declined` for the 30 frozen main statements, several of which
+keep a hypothesis that is derivable from the others, as in the paper — NOTEBOOK N-75–N-77);
+`scripts/check_statements.py scaffold-reviewed` accepts only the
 approved helper changes listed in its `APPROVED` table; the 30 main statements are unchanged and `lake comparator`
 accepts them after the pass.
 

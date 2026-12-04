@@ -244,29 +244,27 @@ hgp t]` (both sides are propositions; `rw [hTp t, hgp t]`).
 
 ## 3. Lean statements (verbatim from the scaffold)
 
-Generated from `WeightedL1/Rigidity.lean` (everything between `namespace WL1` and `end WL1`).
+Generated from the final Lean files by `scripts/sync_blueprint_statements.py`; proofs are elided (`:= …`).
+
+### `WeightedL1/Rigidity.lean`
 
 ```lean
-/-! ### Lemma 7.3 -/
-
 /-- First step of Lemma 7.3 (lines 1018–1019): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
 of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2). -/
 theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
-    {d : ℕ} (h1 : fourierCoeffR σ 0 < 1) {μ : ℝ} {q : ℕ → ℂ}
+    {d : ℕ} {μ : ℝ} {q : ℕ → ℂ}
     (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
     (hq : ∀ k ∈ Finset.Icc 1 d, (‖q k‖ : ℂ) ≤ fourierCoeffR σ k) :
     opNorm (toeplitz d (taylorCoeff
-      (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))))) ≤ 1 := by
-  sorry
+      (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))))) ≤ 1 := …
 
-/-- Scaled Carathéodory–Fejér (lines 1025–1036): if `‖T_d(c)‖ ≤ ρ`, `ρ > 0`, there is `B`
-analytic on `𝔻` with `|B| ≤ ρ` and Taylor coefficients `c_0, …, c_d` (`B = ρ F`, `F ∈ 𝒮` with
-coefficients `c/ρ`). -/
-theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
+/-- Scaled Carathéodory–Fejér (lines 1025–1036): if `‖T_d(c)‖ ≤ ρ`, there is `B` analytic on `𝔻`
+with `|B| ≤ ρ` and Taylor coefficients `c_0, …, c_d` (`B = ρ F`, `F ∈ 𝒮` with coefficients `c/ρ`;
+`B = 0` if `ρ = 0`). -/
+theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ}
     (hc : opNorm (toeplitz d c) ≤ ρ) :
     ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball 0 1) ∧ (∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ ≤ ρ) ∧
-      ∀ k ≤ d, taylorCoeff B k = c k := by
-  sorry
+      ∀ k ≤ d, taylorCoeff B k = c k := …
 
 /-- The strict version of Proposition 4.4 (lines 1021–1050): if `‖T_d(η)‖ < 1`, there is `H`
 analytic on `𝔻` with `|Re H| ≤ M < 1` and Taylor coefficients `μ, 2q_1, …, 2q_d`. -/
@@ -275,8 +273,7 @@ theorem exists_re_le_of_opNorm_lt_one {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → �
       (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))))) < 1) :
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H (ball 0 1) ∧
       (∃ M < 1, ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M) ∧
-      taylorCoeff H 0 = μ ∧ ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := by
-  sorry
+      taylorCoeff H 0 = μ ∧ ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := …
 
 /-- **Lemma 7.3** (p. 15): if `T = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` is nonzero and attains
 equality in Corollary 4.7, then `‖T_d(η)‖ = 1`, where `η_k` are the Taylor coefficients of
@@ -289,28 +286,23 @@ theorem lemma7_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
       (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖) :
     opNorm (toeplitz d (taylorCoeff (fun z => Complex.tan (↑π / 4 *
       (fourierCoeffR σ 0 * ph ξ₀ +
-        2 * ∑ k ∈ Finset.Icc 1 d, fourierCoeffR σ k * ph (ξ k) * z ^ k))))) = 1 := by sorry
-
-/-! ### Lemma B.5 -/
+        2 * ∑ k ∈ Finset.Icc 1 d, fourierCoeffR σ k * ph (ξ k) * z ^ k))))) = 1 := …
 
 /-- A property that is `c`-periodic and holds a.e. on `(0, c]` holds a.e. on `ℝ`. -/
 theorem ae_of_ae_restrict_Ioc_of_periodic {P : ℝ → Prop} {c : ℝ} (hc : 0 < c)
     (hP : Function.Periodic P c) (h : ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 c)), P t) :
-    ∀ᵐ t, P t := by
-  sorry
+    ∀ᵐ t, P t := …
 
 /-- Two continuous functions that agree a.e. on `(a, b)` agree on `[a, b]`. -/
 theorem eqOn_Icc_of_ae_restrict_Ioo {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     {a b : ℝ} (hab : a < b) (h : ∀ᵐ t ∂(volume.restrict (Set.Ioo a b)), f t = g t) :
-    ∀ t ∈ Set.Icc a b, f t = g t := by
-  sorry
+    ∀ t ∈ Set.Icc a b, f t = g t := …
 
 /-- First half of Lemma B.5 on `(0, 2π]`: `∫ T g = ∫ |T|` and `|g| ≤ 1` force `T g = |T|` a.e. -/
 theorem ae_restrict_mul_eq_abs_of_integral_eq {T g : ℝ → ℝ} (hT : Continuous T)
     (hg : Measurable g) (hg1 : ∀ t, |g t| ≤ 1)
     (hTg : ∫ t in (0 : ℝ)..2 * π, T t * g t = ∫ t in (0 : ℝ)..2 * π, |T t|) :
-    ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 (2 * π))), T t * g t = |T t| := by
-  sorry
+    ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 (2 * π))), T t * g t = |T t| := …
 
 /-- Second half of Lemma B.5: if `T g = |T|` a.e. and `g` jumps between `±1` at `t₀`, then
 `T(t₀) = 0`. -/
@@ -320,8 +312,7 @@ theorem eq_zero_of_ae_mul_eq_abs {T g : ℝ → ℝ} (hT : Continuous T)
         (∀ᵐ t ∂(volume.restrict (Set.Ioo t₀ (t₀ + δ))), g t = -1)) ∨
       ((∀ᵐ t ∂(volume.restrict (Set.Ioo (t₀ - δ) t₀)), g t = -1) ∧
         (∀ᵐ t ∂(volume.restrict (Set.Ioo t₀ (t₀ + δ))), g t = 1))) :
-    T t₀ = 0 := by
-  sorry
+    T t₀ = 0 := …
 
 /-- **Lemma B.5** (p. 28): let `T` be continuous, `g` measurable, both real and `2π`-periodic,
 `|g| ≤ 1`, with `(2π)⁻¹ ∫₀^{2π} T g = ‖T‖_{L¹}`.  Then `T g = |T|` a.e., and `T(t₀) = 0` at
@@ -335,7 +326,7 @@ theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodi
             (∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioo t₀ (t₀ + δ))), g t = -1) ∨
           (∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioo (t₀ - δ) t₀)), g t = -1) ∧
             (∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Ioo t₀ (t₀ + δ))), g t = 1)) →
-        T t₀ = 0 := by sorry
+        T t₀ = 0 := …
 ```
 
 ## 4. NOTEBOOK candidates
@@ -372,3 +363,9 @@ from other owners.  No statement of `Rigidity.lean` changed in the fix pass; the
 change of `weighted_sum_le_of_abs_re_le` (hypothesis `hk` removed, rv5 F2) only affects the call
 in §2.5.  **M13 (owner F)**: `lemma7_3`, `lemmaB_5` as pinned; the helpers of "Provides" are
 available.
+
+## Changes after the quality pass
+
+The final quality pass (`QUALITY_PASS.md`) changed some helpers of this module; the proof sections above describe the original plan, the "Lean statements" section the final code.
+
+- `opNorm_toeplitz_tan_le_one` no longer assumes `σ̂(0) < 1`; `exists_bounded_of_opNorm_le` no longer assumes `0 < ρ`.

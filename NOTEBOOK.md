@@ -44,7 +44,7 @@ simplifications and deliberate divergences of the formalization.
   concerns only the formal route.
 
 **Numbering.** N-01–N-58 follow the paper (§1–§7, Appendix A, Appendix B, bibliography and front matter);
-N-59–N-74 are the formalization divergences.  Rejected candidates are R-01–R-13.  Duplicates across modules and
+N-59–N-74 are the formalization divergences; N-75–N-77 record findings of the final quality pass.  Rejected candidates are R-01–R-13.  Duplicates across modules and
 reviews are merged into one entry, whose *Status* lists all aliases.  The coordinator's seed list maps as
 follows: C-1 → N-10 (route N-61), C-2 → N-41, C-3 → N-65, C-4 → N-57, C-5 → N-58, C-6 → N-17, C-7 → N-11,
 C-8 → N-32, C-9 → N-51, C-10 → N-52, C-11 → N-35, C-12 → N-40.
@@ -204,9 +204,11 @@ instance of the orthogonality lemma of N-66.
 
 ### N-12 (S) — minimal hypotheses of Lemmas 4.5 and 4.6
 - **Printed** (l. 390): "`Let $\sigma, \mu, q_1, \ldots, q_d$ satisfy the hypotheses of Proposition \ref{prop:real_strip}.`"
-- **Correct:** Lemma 4.5 (1), (2), (4) use only `‖σ‖_∞ ≤ 1` and `0 ≤ σ̂(0) < 1`; (3) only `|μ| < 2`.  Lemma 4.6
+- **Correct:** Lemma 4.5 (2) uses only `‖σ‖_∞ ≤ 1` and `0 ≤ σ̂(0) < 1`; (1) and (4) use only `‖σ‖_∞ ≤ 1`
+  (always `|Re H_*| ≤ 1`, and `|Re w| ≤ 1` gives `|tan(πw/4)| ≤ 1`, so `G ∈ 𝒮`); (3) only `|μ| < 2`.  Lemma 4.6
   does not need `σ̂(0) < 1`: `σ̂(0) ≤ ‖σ‖_∞ ≤ 1` already gives `πσ̂(0)/4 ≤ π/4 < π/2`.
-- **Status:** M08 N08-4 (`lemma4_5`, `lemma4_6`); rv5.
+- **Status:** M08 N08-4 (`lemma4_5`, `lemma4_6`); rv5; quality pass Q3 (`schurClass_tan_herglotz` without
+  `0 ≤ σ̂(0) < 1`, via `abs_re_herglotz_le_one`).
 - **TeX change:** none (printed text correct).
 
 ### N-13 (G, minor) — Lemma 4.5 (2): the Poisson series is integrated term by term
@@ -426,7 +428,7 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
 - **Printed** (l. 1206): "`First, by Lemma \ref{lem:interpolation_equality} and the hypothesis \eqref{eq:T_norm_assumption}, we have $\norm{T_m(\eta)}=1$.`"; (l. 1423): "`By Lemma \ref{lem:interpolation_equality}, $\norm{T_n(\eta)}=1$.`"
 - **Correct:** Lemma 7.3 requires a nonzero `T` (l. 995).  Here `T ≠ 0` because `|T(t)| = |p(e^{it})|`
   (resp. `|p(e^{2it})|`) and `p ≠ 0`.
-- **Status:** M13 N13-1 (`even/odd_exists_realTrig_ne_zero`); rv6.
+- **Status:** M13 N13-1 (now `exists_realTrig_ne_zero_of_l1Norm_eq` in `Fourier.lean`); rv6.
 - **TeX change:** 
   - l. 1206: after `First, by Lemma \ref{lem:interpolation_equality}` insert `(applicable since $T \ne 0$, as $|T(t)| = |p(e^{it})|$ and $p \ne 0$)`
   - l. 1423: after `By Lemma \ref{lem:interpolation_equality}` insert `(applicable since $T \ne 0$, as $|T(t)| = |p(e^{2it})|$ and $p \ne 0$)`
@@ -789,6 +791,41 @@ The right derivative in the proof of Theorem 1.1 (l. 851–859) is discussed in 
   `l1Norm_Qθ_eq_weightedCoeff_of_eq`), so that `θ₀ = arg(−a_0/conj a_n) ∈ (−π, π]` need not be reduced to `[0, 2π)`.
 - **Status:** M10 §5 item 7 (proposed as S; D per rv4); rv4; rv6.
 - **TeX change:** none (formalization only).
+
+## Additions after the quality pass
+
+The final quality pass (`blueprint/QUALITY_PASS.md`, check Q3) tested every hypothesis of every theorem.  Its
+findings about the paper's own statements are recorded here; the frozen main statements keep the paper's
+hypotheses (Q3 `declined` for them), so these entries change nothing in the Lean statements of the main results.
+
+### N-75 (S) — Lemma 2.1 (2): real coefficients are not needed
+- **Printed** (l. 1637–1648): the symmetry `β_{n−j}(R) = β_j(R)` is derived from `e^{int} conj(R(e^{it})) = R(e^{it})`,
+  which uses real coefficients, and then from `β_j ∈ ℝ`.
+- **Correct:** palindromy `b_j = b_{n−j}` alone suffices: `R(e^{−it}) = e^{−int} R(e^{it})`, and the substitution
+  `t ↦ 2π − t` turns the integrand of `β_{n−j}` into that of `β_j`.
+- **Status:** quality pass Q3 (the hypothesis `hR` of `lemma2_1_symm` is derivable; kept, the statement is frozen).
+- **TeX change:** none (printed text correct).
+
+### N-76 (S) — Lemma 7.5: `m ≥ 1` is not needed
+- **Printed** (l. 1162): "`Let $n=2m\ge 2$`".
+- **Correct:** for `n = 0` a nonzero conjugate reciprocal `p` is a nonzero real constant, i.e. `c D_0`; the lemma
+  holds for all `m ≥ 0` (the paper only uses `n ≥ 1`).
+- **Status:** quality pass Q3 (`hm` of `lemma7_5` derivable; kept, frozen).
+- **TeX change:** none (printed text correct).
+
+### N-77 (S) — Proposition 5.1, Lemmas 7.5 and 7.7: the degree bound follows from `p* = p`
+- **Printed** (l. 602, 1166, 1365): "`p(z)=\sum_{j=0}^n a_jz^j$ is conjugate reciprocal`".
+- **Correct:** with `p*` taken relative to `n` (Definition 3.1), `p* = p` already forces `deg p ≤ n`.
+- **Status:** extends N-23 to Lemmas 7.5 and 7.7; quality pass Q3 (`hp` dropped from ten helpers, kept in the frozen
+  main statements).
+- **TeX change:** none (Definition 3.1 includes the degree bound).
+
+## Implementation log (changes after the freeze)
+
+No main statement changed after the freeze (tag `scaffold-reviewed`).  The quality pass removed two Mathlib
+duplicates and nine project duplicates, moved one helper, and dropped derivable hypotheses from thirteen helpers;
+all 24 changes are listed with their reasons in `scripts/check_statements.py` (`APPROVED`) and in
+`blueprint/QUALITY_PASS.md`.  `lake comparator` accepts the 30 main results after the pass.
 
 ---
 

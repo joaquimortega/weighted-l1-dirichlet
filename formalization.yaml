@@ -159,7 +159,8 @@ automation:
 
 fidelity:
   divergences: >-
-    Statements are at least as general as the paper's: Lemma 2.1(1) needs only real coefficients and
+    Statements are at least as general as the paper's (the 30 main statements keep the paper's
+    hypotheses even where one is derivable from the others, NOTEBOOK N-75–N-77): Lemma 2.1(1) needs only real coefficients and
     (3) holds for every R; Lemma 2.2 holds for every R of degree ≤ n; Lemma 2.3 holds for every nonzero
     R (derivative Re β_j); Proposition 4.3/4.4 drop hypotheses implied by the others; Corollary 4.7 is
     stated without σ̂(0) < 1; Lemma 7.4 assumes x < π/2 instead of x < π/4; Lemma B.5 is stated for
@@ -168,7 +169,7 @@ fidelity:
     iteratedDeriv k F 0 / k!; σ is a measurable real function with |σ| ≤ 1 everywhere (not an L^∞
     class). Proof routes: Herglotz integral for H_*; jets (big-O at 0) instead of power-series
     composition; Schur algorithm for Carathéodory–Fejér; induction for Lemma 7.4. Errata, gaps and
-    simplifications found in the source are recorded in NOTEBOOK.md (74 entries, no erratum); a
+    simplifications found in the source are recorded in NOTEBOOK.md (77 entries, no erratum); a
     corrected version of the paper is in fixed/weighted_l1_fixed.pdf.
 
 review:
@@ -180,7 +181,8 @@ review:
   notes: >-
     The main statements were written by the coordinator and checked for faithfulness by the referees
     against the source TeX before the freeze; the Lean kernel checks the proofs. The formalization was
-    directed by J. Ortega-Cerdà; no author of the manuscript has reviewed it.
+    directed by J. Ortega-Cerdà; the manuscript snapshot has no author line, so its authorship is not
+    recorded here.
 
 alignment:
   namespace: "WL1"
