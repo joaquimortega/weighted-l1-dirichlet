@@ -121,7 +121,7 @@ These are used across owners.  The owner states them in the scaffold; users cite
 If you need a different form, write a request.  All in namespace `WL1`.
 
 **M01 (owner A)** — `Fourier.lean`
-* `integral_exp_int_mul (k : ℤ) : ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then 2 * π else 0`.
+* `integral_exp_int_mul (k : ℤ) : ∫ t in (0 : ℝ)..2 * π, exp (↑k * ↑t * I) = if k = 0 then (2 * π : ℂ) else 0`.
 * `eval_circle (hp : p.natDegree ≤ n) (t : ℝ) : p.eval (exp (↑t * I)) = ∑ j ∈ range (n + 1), p.coeff j * exp (↑j * ↑t * I)`.
 * `norm_coeff_le_l1Norm (p : ℂ[X]) (j : ℕ) : ‖p.coeff j‖ ≤ l1Norm p`.
 * `l1Norm_C_mul`, `l1Norm_neg`, `l1Norm_sub_le` (`|‖p‖ − ‖q‖| ≤ ‖p − q‖`), `l1Norm_add_le`,
