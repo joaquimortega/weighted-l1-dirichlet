@@ -82,7 +82,9 @@ Private helpers: `ofReal_norm_of_nonneg`, `eq_zero_of_periodic_of_integral_nonpo
 
 ## 3. Detailed proofs
 
-Conventions as in M09 §3: never `congr` on sums of exponentials; prove exponent identities as
+All "tested proof" snippets were compiled against plain `import Mathlib` (outside the project's
+`module`/namespace context, with local copies of the definitions where needed); expect only
+cosmetic adjustments.  Conventions as in M09 §3: never `congr` on sums of exponentials; prove exponent identities as
 `have`s by `rw [← Complex.exp_add]; push_cast; ring_nf`.  Tested facts:
 `‖exp (-(↑θ / 2 * I))‖ = 1` by `rw [Complex.norm_exp]; simp`;
 `conj (exp (-(↑θ / 2 * I)) / 2) = exp (↑θ / 2 * I) / 2` and
@@ -109,7 +111,7 @@ Conventions as in M09 §3: never `congr` on sums of exponentials; prove exponent
 * **`continuous_coeff_Qθ`**: `simp only [coeff_Qθ_apply]; fun_prop`.
 * **`natDegree_Qθ_le (hp)`**: `natDegree_add_le_of_degree_le ((natDegree_C_mul_le _ _).trans hp)
   ((natDegree_C_mul_le _ _).trans (natDegree_conjRecip_le n p))`.
-* **`conjRecip_Qθ (hp)`** (TeX 727): `rw [Qθ, conjRecip_add, conjRecip_C_mul, conjRecip_C_mul,
+* **`conjRecip_Qθ (hp)`** (TeX 728): `rw [Qθ, conjRecip_add, conjRecip_C_mul, conjRecip_C_mul,
   conjRecip_conjRecip hp]`, then the two conjugation facts above and `add_comm`.  (Fallback if
   `conjRecip_add`/`conjRecip_C_mul` are not provided: `ext j`; `coeff_conjRecip`; for `j ≤ n`,
   `coeff_Qθ` at `j` and at `n - j` with `n - (n - j) = j`; for `j > n`, both sides vanish by
@@ -117,13 +119,36 @@ Conventions as in M09 §3: never `congr` on sums of exponentials; prove exponent
 * **`Qθ_add_two_pi`**: `h1 : exp (-(↑(θ + 2π) / 2 * I)) = -e` (exponent
   `= -(↑θ/2 * I) + -(↑π * I)`, `exp_add`, `Complex.exp_neg_pi_mul_I`, `ring`) and
   `h2 : exp (↑(θ + 2π) / 2 * I) = -e'` (exponent `↑θ/2 * I + ↑π * I`, `Complex.exp_pi_mul_I`);
-  `simp only [Qθ, h1, h2, neg_div, C_neg, neg_mul, neg_add]`.
-* **`conjRecip_eq_of_Qθ_eq_zero (h)`** ((7.30)): `ext j`;
-  `hj := congrArg (fun q => q.coeff j) h`, `simp only [coeff_Qθ_apply, coeff_zero] at hj`, so
-  `hj : e/2 * a + e'/2 * b = 0` with `a = p.coeff j`, `b = (conjRecip n p).coeff j`.  Goal
-  (`coeff_C_mul`): `b = -exp (-(↑θ * I)) * a`.  With `hee' : e * e' = 1` and
-  `hE : exp (-(↑θ * I)) = e * e`: `linear_combination (2 * e) * hj - b * hee' + a * hE`
-  (check: `b + Ea = 2e(ea/2 + e'b/2) - b(ee' - 1) + a(E - e²)`).  No degree hypothesis.
+  `simp only [Qθ, h1, h2, neg_div, C_neg, neg_mul, neg_add]`.  Tested proof:
+  ```lean
+    have h1 : cexp (-(↑(θ + 2 * π) / 2 * I)) = -cexp (-(↑θ / 2 * I)) := by
+      rw [show -(↑(θ + 2 * π) / 2 * I) = -(↑θ / 2 * I) + -(↑π * I) by push_cast; ring,
+        Complex.exp_add, Complex.exp_neg_pi_mul_I]; ring
+    have h2 : cexp (↑(θ + 2 * π) / 2 * I) = -cexp (↑θ / 2 * I) := by
+      rw [show (↑(θ + 2 * π) / 2 * I : ℂ) = ↑θ / 2 * I + ↑π * I by push_cast; ring,
+        Complex.exp_add, Complex.exp_pi_mul_I]; ring
+    simp only [Qθ, h1, h2, neg_div, C_neg, neg_mul, neg_add]
+  ```
+* **`conjRecip_eq_of_Qθ_eq_zero (h)`** ((7.30); the angle is called `θ₀` in Lean, write `e`,
+  `e'` with `θ₀`): `ext j`; `hj := congrArg (fun q => q.coeff j) h`,
+  `simp only [coeff_Qθ_apply, coeff_zero] at hj`, so `hj : e/2 * a + e'/2 * b = 0` with
+  `a = p.coeff j`, `b = (conjRecip n p).coeff j`.  Goal (`coeff_C_mul`):
+  `b = -exp (-(↑θ₀ * I)) * a`.  With `hee' : e * e' = 1` and `hE : exp (-(↑θ₀ * I)) = e * e`:
+  `linear_combination (2 * e) * hj - b * hee' + a * hE`
+  (check: `b + Ea = 2e(ea/2 + e'b/2) - b(ee' - 1) + a(E - e²)`).  No degree hypothesis.  Tested
+  proof (with `coeff_Qθ_apply` as above):
+  ```lean
+    ext j
+    have hj := congrArg (fun q => q.coeff j) h
+    simp only [coeff_Qθ_apply, coeff_zero] at hj
+    rw [coeff_C_mul]
+    have hee' : cexp (-(↑θ₀ / 2 * I)) * cexp (↑θ₀ / 2 * I) = 1 := by
+      rw [← Complex.exp_add]; ring_nf; exact Complex.exp_zero
+    have hE : cexp (-(↑θ₀ * I)) = cexp (-(↑θ₀ / 2 * I)) * cexp (-(↑θ₀ / 2 * I)) := by
+      rw [← Complex.exp_add]; ring_nf
+    linear_combination (2 * cexp (-(↑θ₀ / 2 * I))) * hj - (conjRecip n p).coeff j * hee' +
+      p.coeff j * hE
+  ```
 
 ### 3.2 Lemma B.4
 
@@ -223,7 +248,7 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
   follows from `e * E = e'` and `conj (exp (-(↑n*↑t*I)) * P) = exp (↑n*↑t*I) * conj P`
   (`map_mul` and the conjugation fact); prove it as a `have` (`rw [map_mul, hconj, ← h]; ring`),
   rewrite, then `norm_mul, norm_div, ‖e‖ = 1, Complex.norm_two`, `ring`.
-* **`integral_norm_eval_Qθ_circle (hp) (t)`** (TeX 742–752, via Lemma B.4's equality case):
+* **`integral_norm_eval_Qθ_circle (hp) (t)`** (TeX 737–752, via Lemma B.4's equality case):
   with `c := conj (exp (-(↑n*↑t*I)) * P)`, `hc : ‖P‖ = ‖c‖` (`norm_conj`, `norm_mul`,
   `‖exp (-(↑n*↑t*I))‖ = 1`, `one_mul`).  `intervalIntegral.integral_congr` with
   `norm_eval_Qθ_circle hp · t`, then `intervalIntegral.integral_div`
@@ -252,15 +277,16 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
 
 ### 3.4 Proposition 6.2 and the chain (6.3)
 
-* **`weightedCoeff_Qθ_le (hR hβ hp θ)`** (TeX 816–820): `proposition5_1 hR hβ
+* **`weightedCoeff_Qθ_le (hR hβ hp θ)`** (TeX 813–820): `proposition5_1 hR hβ
   (natDegree_Qθ_le hp θ) (conjRecip_Qθ hp θ)`.
 * **`continuous_weightedCoeff_Qθ`**: `simp only [coeff_Qθ_apply]; fun_prop` (or
   `continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_coeff_Qθ n p j).norm`).
-* **`integral_norm_coeff_Qθ_ge (p) (hj)`** (TeX 788–793):
+* **`integral_norm_coeff_Qθ_ge (p) (hj)`** (TeX 773–792):
   `2(|a_j| + |a_{n-j}|) = (4(|a_j| + |conj a_{n-j}|))/2 ≤ (∫|a_j + Ec|)/2 = ∫ |a_j + Ec|/2 =
   ∫ |coeff_j Q_θ|` by `Complex.norm_conj`, `integral_norm_add_exp_mul_ge`, `gcongr`,
-  `intervalIntegral.integral_div`, `intervalIntegral.integral_congr` with `norm_coeff_Qθ`.
-* **`sum_mul_norm_coeff_reflect (hws) (p)`** (TeX 795–805): first replace `w j` by `w (n - j)`
+  `intervalIntegral.integral_div`, `intervalIntegral.integral_congr` with
+  `fun θ _ => (norm_coeff_Qθ p hj θ).symm`.
+* **`sum_mul_norm_coeff_reflect (hws) (p)`** (TeX 795–812): first replace `w j` by `w (n - j)`
   under the sum (`Finset.sum_congr`, `hws j` with `j ≤ n` from `Finset.mem_range`), then
   `Finset.sum_range_reflect (fun j => w j * ‖p.coeff j‖) (n + 1)`, whose left side has
   `n + 1 - 1 - j`: `simpa only [add_tsub_cancel_right] using this`.
@@ -311,7 +337,7 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
   `= ‖R.coeff j‖ * β_j.re` (`Complex.re_ofReal_mul`), `mul_comm`.
 * **`natDegree_add_C_mul_X_pow_le (hR hj ε)`**: `natDegree_add_le_of_degree_le hR
   ((natDegree_C_mul_X_pow_le ε j).trans hj)`.
-* **`norm_coeff_le_norm_coeff_add_C_mul_X_pow (hb hε j i)`** (TeX 849):
+* **`norm_coeff_le_norm_coeff_add_C_mul_X_pow (hb hε j i)`** (TeX 851–852):
   `rw [coeff_add, coeff_C_mul_X_pow]`; `split_ifs with h`; if `i ≠ j`, `add_zero`; if `i = j`:
   with `r := ‖R.coeff i‖ ≥ 0`, `R.coeff i = ↑r` (`ofReal_norm_of_nonneg (hb i)`), so
   `‖R.coeff i + ↑ε‖ = ‖↑(r + ε)‖ = r + ε ≥ r` (`Complex.ofReal_add`, `Complex.norm_real`,
@@ -323,7 +349,7 @@ Notation: `ψ := arg (conj a * c)`, `φ := (θ + ψ)/2`.
     rw [zero_add, smul_eq_mul]
     exact mul_nonneg (inv_nonneg.2 ht.le) (sub_nonneg.2 (h t ht))
   ```
-* **`re_beta_nonneg_of_forall_le (hR h hj)`** (TeX 847–856):
+* **`re_beta_nonneg_of_forall_le (hR h hj)`** (TeX 851–859):
   `refine nonneg_of_hasDerivAt_of_forall_le (lemma2_3 hR.ne_zero j) fun ε hε => ?_`;
   `simp only [Complex.ofReal_zero, map_zero, zero_mul, add_zero]` (turns
   `l1Norm (R + C ↑0 * X ^ j)` into `l1Norm R`); `exact h _ (natDegree_add_C_mul_X_pow_le
@@ -373,7 +399,7 @@ theorem coeff_Qθ_eq_mul (n : ℕ) (p : ℂ[X]) (θ : ℝ) {j : ℕ} (hj : j ≤
       exp (-(↑θ / 2 * I)) / 2 * (p.coeff j + exp (↑θ * I) * conj (p.coeff (n - j)))
 
 /-- `|coeff_j Q_θ| = |a_j + e^{iθ} conj a_{n-j}| / 2` for `j ≤ n`. -/
-theorem norm_coeff_Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) {j : ℕ} (hj : j ≤ n) :
+theorem norm_coeff_Qθ {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) (θ : ℝ) :
     ‖(Qθ n p θ).coeff j‖ = ‖p.coeff j + exp (↑θ * I) * conj (p.coeff (n - j))‖ / 2
 
 /-- Each coefficient of `Q_θ` depends continuously on `θ`. -/
@@ -391,9 +417,9 @@ theorem conjRecip_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ)
 /-- `Q_{θ + 2π} = -Q_θ`. -/
 theorem Qθ_add_two_pi (n : ℕ) (p : ℂ[X]) (θ : ℝ) : Qθ n p (θ + 2 * π) = -Qθ n p θ
 
-/-- (7.30) in the proof of Corollary 1.2: if `Q_θ = 0` then `p* = -e^{-iθ} p`. -/
-theorem conjRecip_eq_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ : ℝ} (h : Qθ n p θ = 0) :
-    conjRecip n p = C (-exp (-(↑θ * I))) * p
+/-- (7.30) in the proof of Corollary 1.2: if `Q_{θ₀} = 0` then `p* = -e^{-iθ₀} p`. -/
+theorem conjRecip_eq_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h : Qθ n p θ₀ = 0) :
+    conjRecip n p = C (-exp (-(↑θ₀ * I))) * p
 
 /-! ### Lemma B.4 -/
 
@@ -573,31 +599,31 @@ end WL1
 
 ## 5. NOTEBOOK candidates
 
-* **S (Lemma 6.1, TeX 738–760).** The `θ`-average of `|Q_θ(e^{it})|` is the equality case of
+* **S (Lemma 6.1, TeX 736–757).** The `θ`-average of `|Q_θ(e^{it})|` is the equality case of
   Lemma B.4 with `a = p(e^{it})`, `b = e^{-int}p(e^{it})` (`|a| = |b|`):
   `|Q_θ(e^{it})| = |a + e^{iθ}\bar b|/2`, hence `(2π)⁻¹∫|Q_θ(e^{it})|dθ = (1/2)(2/π)(2|p|)`.
   This avoids the half-integer exponent `e^{-int/2}` and the argument `α` (formalized in
   `integral_norm_eval_Qθ_circle`).
-* **G (Lemma 6.1, TeX 755–759).** "by Fubini's theorem": justified by continuity of
+* **G (Lemma 6.1, TeX 753–756).** "by Fubini's theorem": justified by continuity of
   `(θ, t) ↦ |Q_θ(e^{it})|` on the compact square (`integral_integral_norm_eval_Qθ_swap`).
-* **G (Proposition 6.2, TeX 822–829).** Integrating the inequality of TeX 818 over `θ` needs
+* **G (Proposition 6.2, TeX 823–833).** Integrating the inequality of TeX 813–820 over `θ` needs
   measurability/integrability of `θ ↦ ‖Q_θ‖_{L¹}`; its continuity is only shown later, in the
   proof of Corollary 1.2 (TeX 1538–1550).  Formalized by `continuous_l1Norm_Qθ` (via continuity
   of parametric integrals, which is shorter than the Lipschitz estimate and needs no `‖p*‖ =
   ‖p‖`).
-* **T (Lemma B.4, TeX 1898–1904).** After introducing `φ = θ + γ - α` the computation (B.8) is
+* **T (Lemma B.4, TeX 1899–1907).** After introducing `φ = θ + γ - α` the computation (B.8) is
   written with the letter `θ` again; and "Because we are integrating over `[0, 2π]`, we can just
   consider `|x + ye^{iφ}|`" is the `2π`-periodicity/shift invariance of the integrand (silent).
   The formalization absorbs the shift into `cos((θ + ψ)/2)`, `ψ = arg(\bar a c)`, and never
   shifts the integrand.
-* **G (Lemma B.4, TeX 1911–1912).** "equality is not possible because `sin²(θ/2) > 0` for
+* **G (Lemma B.4, TeX 1913).** "equality is not possible because `sin²(θ/2) > 0` for
   `θ ∈ (0, 2π)`": passing from pointwise strict inequality to strict inequality of integrals uses
   continuity of both sides (`integral_lt_integral_of_continuousOn_of_le_of_exists_lt`); also the
   polar decomposition needs `a, b ≠ 0` or an arbitrary angle when `a = 0` or `b = 0` (the
   formalization uses `|u| e^{i arg u} = u`, valid for `u = 0`).
 * **S (Theorem 1.1, "Equality holds when `p = R`", TeX 103).** Only needs `b_j ≥ 0` and
   Lemma 2.2 (not palindromy nor `β_j ≥ 0`): `theorem1_1_eq`.
-* **S (Corollary 1.2, TeX 1531–1552).** `E` is `2π`-periodic (`Q_{θ+2π} = -Q_θ`), so `E ≡ 0` on
+* **S (Corollary 1.2, TeX 1527–1552).** `E` is `2π`-periodic (`Q_{θ+2π} = -Q_θ`), so `E ≡ 0` on
   all of `ℝ`, which lets M13 choose `θ₀` with `e^{iθ₀} = -a_j/\bar a_{n-j}` without reducing it
   to `[0, 2π)`.
 
@@ -607,6 +633,14 @@ end WL1
   `coeff_conjRecip`, `natDegree_conjRecip_le`, `conjRecip_eval_circle`, `l1Norm_neg`,
   `IsRefPoly.im_coeff`, `IsRefPoly.beta_symm` with the forms quoted in §1 (the first two are not
   in README §5; the fallback for `conjRecip_Qθ` is in §3.1).
+* **Owner F (M13) — name clash.** F's draft `WeightedL1/Equality/Corollary.lean` (commit
+  `166aba0`) declares `WL1.norm_coeff_Qθ` and `WL1.conjRecip_eq_of_Qθ_eq_zero`, which M10 provides
+  (M13 imports M10, so the duplicates will not compile).  The M10 statements are now literally
+  F's (same binders and argument order: `norm_coeff_Qθ {n} (p) {j} (hj : j ≤ n) (θ)`,
+  `conjRecip_eq_of_Qθ_eq_zero {n} {p} {θ₀} (h : Qθ n p θ₀ = 0)`), so F only has to delete its
+  copies.  F's `continuous_defect`, `defect_nonneg`, `integral_defect_eq_zero`, `defect_eq_zero`
+  can be proved from `continuous_l1Norm_Qθ`, `continuous_weightedCoeff_Qθ`,
+  `weightedCoeff_Qθ_le`, `l1Norm_Qθ_eq_weightedCoeff_of_eq`.
 * **Owner F (M13).** The equality chain is packaged as `l1Norm_Qθ_eq_weightedCoeff_of_eq` (for
   every `θ : ℝ`) and `conjRecip_eq_of_Qθ_eq_zero`; `integral_weightedCoeff_Qθ_ge` is stated for
   arbitrary nonnegative symmetric weights `w`.  Ask if you need another form.

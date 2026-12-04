@@ -65,7 +65,7 @@ theorem coeff_Qθ_eq_mul (n : ℕ) (p : ℂ[X]) (θ : ℝ) {j : ℕ} (hj : j ≤
   sorry
 
 /-- `|coeff_j Q_θ| = |a_j + e^{iθ} conj a_{n-j}| / 2` for `j ≤ n`. -/
-theorem norm_coeff_Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) {j : ℕ} (hj : j ≤ n) :
+theorem norm_coeff_Qθ {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) (θ : ℝ) :
     ‖(Qθ n p θ).coeff j‖ = ‖p.coeff j + exp (↑θ * I) * conj (p.coeff (n - j))‖ / 2 := by
   sorry
 
@@ -88,9 +88,9 @@ theorem conjRecip_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ)
 theorem Qθ_add_two_pi (n : ℕ) (p : ℂ[X]) (θ : ℝ) : Qθ n p (θ + 2 * π) = -Qθ n p θ := by
   sorry
 
-/-- (7.30) in the proof of Corollary 1.2: if `Q_θ = 0` then `p* = -e^{-iθ} p`. -/
-theorem conjRecip_eq_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ : ℝ} (h : Qθ n p θ = 0) :
-    conjRecip n p = C (-exp (-(↑θ * I))) * p := by
+/-- (7.30) in the proof of Corollary 1.2: if `Q_{θ₀} = 0` then `p* = -e^{-iθ₀} p`. -/
+theorem conjRecip_eq_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h : Qθ n p θ₀ = 0) :
+    conjRecip n p = C (-exp (-(↑θ₀ * I))) * p := by
   sorry
 
 /-! ### Lemma B.4 -/

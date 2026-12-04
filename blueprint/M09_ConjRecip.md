@@ -70,7 +70,7 @@ Differences with the paper:
   C-6), so the even case is one application of `corollary4_7`.
 * **No case `n = 0`** (TeX 611): the even case with `m = 0` covers it (`Icc 1 0 = ∅`,
   `realTrig 0 ξ₀ ξ t = ξ₀`); every even-case statement below holds for `m = 0`.
-* `R(e^{it})/|R(e^{it})| = e^{imt}σ_*(t)` holds **everywhere** (not only a.e., TeX 273), because
+* `R(e^{it})/|R(e^{it})| = e^{imt}σ_*(t)` holds **everywhere** (not only a.e., TeX 274), because
   `ph 0 = 0 = Real.sign 0`; no a.e. reasoning is needed anywhere in this module.
 * The Fourier coefficients are derived from the index-general identities
   `β_j(R) = σ̂_*(m - j)` and `β_j(R) = σ̂_n(n - 2j)` (every `j : ℕ`, pure integrand congruence
@@ -81,7 +81,9 @@ Differences with the paper:
 
 ## 3. Detailed proofs
 
-Conventions: `open Complex Polynomial Real`; `exp` is `Complex.exp` (Lean disambiguates by type;
+All "tested proof" snippets were compiled against plain `import Mathlib` (outside the project's
+`module`/namespace context; `eval_circle` replaced by a local proof); expect only cosmetic
+adjustments.  Conventions: `open Complex Polynomial Real`; `exp` is `Complex.exp` (Lean disambiguates by type;
 inside `rw [mul_comm (exp _)]`-style terms write `cexp`).  To compare exponentials **never use
 `congr`** on sums/exponentials (it can time out at `whnf`); prove the needed identity
 `exp u * exp v = exp w` as a separate `have` by `rw [← Complex.exp_add]; push_cast; ring_nf`.
@@ -290,7 +292,7 @@ beta_eq_fourierCoeffR_sigmaEven … (m - k)`; `(m : ℤ) - ((m - k : ℕ) : ℤ)
 (Nat.zero_le m)` (`Nat.cast_zero`, `add_zero`).
 
 **`beta_eq_fourierCoeffR_sigmaOdd (hn) (hdeg hR hsymm) (j)`**: `β_j(R) = σ̂_n(n - 2j)` (TeX
-677–681, where the substitution `s = 2t` is silent).  Let
+675–681, where the substitution `s = 2t` is silent).  Let
 `g s := exp (↑j*↑s*I) * conj (ph (R.eval (exp (↑s*I))))`.
 * `g` is `2π`-periodic: `exp (↑j * ↑(s+2π) * I) = exp (↑j*↑s*I)` (exponent
   `↑j↑sI + ((j:ℤ):ℂ)(2πI)`) and `periodic_eval_circle R s`.
@@ -362,7 +364,7 @@ rfl⟩ := hn` (keep a copy `hn' : Odd (2m+1)`).  `abs_zero, mul_zero, zero_add`.
   l1Norm_eq_integral_abs_realTrig_even hp hpc]; exact this`.
 
 **`proposition5_1_odd (hn) (hR) (hβ) (hp) (hpc)`** ((5.8)): `σ := sigmaOdd n R`.
-`h0`: `fourierCoeffR_sigmaOdd_of_even hn R even_zero` gives `σ̂(0) = 0`.  `hk`: for
+`h0`: `fourierCoeffR_sigmaOdd_of_even hn R Even.zero` gives `σ̂(0) = 0`.  `hk`: for
 `k ∈ Icc 1 n`, `fourierCoeffR_sigmaOdd hn … hkn`, `split_ifs`: odd `k` gives
 `hβ ((n+k)/2) (by omega)`, even `k` gives `le_refl 0`.  Then
 `corollary4_7 (measurable_sigmaOdd n R) (abs_sigmaOdd_le n R) h0 hk 0 (oddCoeff n p)`, and rewrite
@@ -596,15 +598,15 @@ end WL1
   `σ̂_*(0)|a_0| ≤ |a_0|`).  Why: formalized as `proposition5_1_even` for all `m`; no separate case.
 * **S (TeX 627–637).** The separate case `β_m(R) = 1` is unnecessary once Corollary 4.7 is stated
   without `σ̂(0) < 1` (coordinator's C-6); `proposition5_1_even` applies `corollary4_7` directly.
-* **T (TeX 268).** Printed: "by definition of the weights …, `\widehat{R/|R|} = β_j(R)`".
+* **T (TeX 270).** Printed: "by definition of the weights …, `\widehat{R/|R|} = β_j(R)`".
   Correct: `\widehat{R/|R|}(j) = conj β_j(R)` by definition (the Fourier coefficient of
   `\overline{R}/|R|` at `-j` is `β_j(R)`); it equals `β_j(R)` only after Lemma 2.1 (1).  The
   index `(j)` is also missing.  Why: (1.2) integrates `e^{ijt}\overline{R}/|R|`.
-* **G (TeX 271–279).** `σ_* = sgn(e^{-imt}R(e^{it}))` presupposes that `e^{-imt}R(e^{it})` is
+* **G (TeX 271–279, 274).** `σ_* = sgn(e^{-imt}R(e^{it}))` presupposes that `e^{-imt}R(e^{it})` is
   real, which uses that `R` is palindromic with real coefficients (`R* = R` relative to `2m`);
   the text says only "σ_* is real-valued".  Also "`R/|R| = e^{imt}σ_*` almost everywhere" holds
   **everywhere** with `ph(0) = 0 = sgn 0`.  Formalized in `ph_eval_circle_eq_sigmaEven`.
-* **G (TeX 676–681).** "By definition of `β_j(R)`, `β_j(R) = (2π)⁻¹∫₀^{2π} e^{2ijt}
+* **G (TeX 675–681).** "By definition of `β_j(R)`, `β_j(R) = (2π)⁻¹∫₀^{2π} e^{2ijt}
   \overline{R(e^{2it})}/|R(e^{2it})| dt`": this is the substitution `s = 2t` on `[0, 4π]` plus
   `2π`-periodicity (the same computation as (5.3)), not the definition.  Formalized in
   `beta_eq_fourierCoeffR_sigmaOdd` via `integral_comp_two_mul_of_periodic`.
