@@ -1,8 +1,8 @@
 # M06 — Taylor coefficients of the tangent (`WeightedL1/TanSeries.lean`)
 
-**Paper.** Lemma 4.6 (p. 7, TeX 445–499: the domination `|η_k| ≤ α_k`, `α_k ≥ 0`); Lemma 7.4
-(p. 16, TeX 1081–1153, phase rigidity, pinned); the positivity facts and truncations used in Lemmas 7.5 / 7.7
-(TeX 1197, 1221–1225, 1403, 1430, 1442–1446).
+**Paper.** Lemma 2.6 (p. 7, TeX 457–511: the domination `|η_k| ≤ α_k`, `α_k ≥ 0`); Lemma 3.4
+(p. 16, TeX 1059–1140, phase rigidity, pinned); the positivity facts and truncations used in Lemmas 3.5 / 3.7
+(TeX 1184, 1208–1212, 1391, 1418, 1430–1435).
 
 **Depends on.** M04 (`Jets.lean`): `HasJet`, `compJet`, `mk_coeff`, `HasJet.comp`,
 `hasJet_const`, `hasJet_sum_monomial`, `HasJet.add`, `hasJet_iff_taylorCoeff`.  M00:
@@ -26,12 +26,12 @@
 | **`hasJet_tan_comp`**, `taylorCoeff_tan_comp`, `coeff_zero_tanJet` | jets of `tan ∘ F` |
 | `JetMajorized.nonneg/.norm_le_re/.mono/.add/.sum/.mul/.pow`, `jetMajorized_compJet`, `jetMajorized_self_iff`, `jetMajorized_C`, **`tanJet_majorized`**, `le_coeff_tanJet` | majorization lemmas |
 | `coeff_pow_eq_zero_of_parity`, **`tanJet_odd`** | parity |
-| `coeff_incrSeries`, `coeff_zero_incrSeries`, `coeff_pow_eq_zero_of_lt`, `coeff_pow_self`, `coeff_pow_eq_of_coeff_eq`, `coeff_compJet_eq`, `coeff_one_compJet`, `rescale_compJet`, `rescale_incrSeries`, `eq_norm_of_norm_add_ofReal`, `taylorCoeff_tan_incr`, `phase_rigidity_aux`, `phase_rigidity_series` | Lemma 7.4 machinery |
-| **`lemma7_4`** | pinned main result |
+| `coeff_incrSeries`, `coeff_zero_incrSeries`, `coeff_pow_eq_zero_of_lt`, `coeff_pow_self`, `coeff_pow_eq_of_coeff_eq`, `coeff_compJet_eq`, `coeff_one_compJet`, `rescale_compJet`, `rescale_incrSeries`, `eq_norm_of_norm_add_ofReal`, `taylorCoeff_tan_incr`, `phase_rigidity_aux`, `phase_rigidity_series` | Lemma 3.4 machinery |
+| **`lemma3_4`** | pinned main result |
 
 **Usage recipes for other owners.**
 
-* *Lemma 4.6 (M08).*  With `x := π μ / 4`, `y := π σ̂(0) / 4` (real, `|x| ≤ y < π/4`), and
+* *Lemma 2.6 (M08).*  With `x := π μ / 4`, `y := π σ̂(0) / 4` (real, `|x| ≤ y < π/4`), and
   inner functions `F_b := π/4 · h` (polynomial) and `F_G := π/4 · H_*` (analytic on `𝔻`) with jets
   `f_b`, `f_G` of order `d` (from `hasJet_sum_monomial`/`HasJet.const_mul`, resp. the Herglotz
   jet), `taylorCoeff_tan_comp` gives `η_k = coeff k (tanJet d x (mk f_b − C x))` and
@@ -39,20 +39,20 @@
   `tanJet_majorized (hxy) (hy) h` with `h : JetMajorized d (mk f_b − C x) (mk f_G − C y)` (check
   `k = 0`: both coefficients `0`; `k ≥ 1`: `‖π/4 · 2 q_k‖ ≤ π/4 · 2 σ̂(k)`) gives
   `(‖η_k‖ : ℂ) ≤ α_k`, and `JetMajorized.nonneg` gives `0 ≤ α_k`.
-* *Positivity (Lemma 4.6 pos., Lemmas 7.5/7.7).*  `coeff_zero_tanJet` gives `α_0 = tan y`
+* *Positivity (Lemma 2.6 pos., Lemmas 3.5/3.7).*  `coeff_zero_tanJet` gives `α_0 = tan y`
   (`Real.tan_pos_of_pos_of_lt_pi_div_two` when `y > 0`); for `1 ≤ k ≤ d`, `le_coeff_tanJet` gives
   `t_1(y) w_k ≤ α_k` with `t_1(y) = 1 + tan² y > 0` (`tanCoeff_one_pos`), so `α_k > 0` when
   `w_k > 0`.
-* *Odd case (Lemma 7.7).*  `tanJet_odd` gives `α_{2j} = η_{2j} = 0` for `x = 0`.
-* *Truncation (Lemmas 7.5/7.7).*  Two inner functions with the same jet of order `N` have tangent
+* *Odd case (Lemma 3.7).*  `tanJet_odd` gives `α_{2j} = η_{2j} = 0` for `x = 0`.
+* *Truncation (Lemmas 3.5/3.7).*  Two inner functions with the same jet of order `N` have tangent
   compositions with the same jet (`hasJet_tan_comp` gives the same `tanJet`); `taylorCoeff_tan_incr`
-  is the bridge to the exact shape `tan(x + ∑_{i=1}^N u_i z^i)` of `lemma7_4`.  **Caution:** a jet
+  is the bridge to the exact shape `tan(x + ∑_{i=1}^N u_i z^i)` of `lemma3_4`.  **Caution:** a jet
   sequence `f` is arbitrary above degree `N`, so `PowerSeries.mk f - PowerSeries.C x` is in general
   *not* equal to `incrSeries N v` as a power series (only its coefficients `≤ N` agree).  Before
   comparing with `taylorCoeff_tan_incr`, normalise the jet with `HasJet.congr_coeff` to
   `fun k => (if k = 0 then ↑x else 0) + (if k ∈ Finset.Icc 1 N then v k else 0)` (whose
   `mk … - C x` *is* `incrSeries N v`, see §18 step 4), or compare coefficients only up to `N`.
-  Alternatively, as the paper does, apply `lemmaB_2` with `F₂ = fun z => ↑x + ∑ v_i z^i`
+  Alternatively, as the paper does, apply `lemmaB_1` with `F₂ = fun z => ↑x + ∑ v_i z^i`
   (rv3 6.8).
 
 ## Overview
@@ -75,10 +75,10 @@ degrees.  Hence for real `x`:
 **Majorization** (`JetMajorized d a b`: `|a_k| ≤ b_k`, `b_k` real, `k ≤ d`) is closed under sums,
 Cauchy products, powers and `C α · _ ≤ C β · _` with `|α| ≤ β`; hence under `compJet` with
 majorized coefficients, and so `tanJet d x u ≼ tanJet d y w` when `|x| ≤ y < π/2` and `u ≼ w`
-(`tanJet_majorized`).  This is the core of Lemma 4.6, done around the constant terms instead of at
+(`tanJet_majorized`).  This is the core of Lemma 2.6, done around the constant terms instead of at
 `0` (README §4; NOTEBOOK C-3).
 
-**Lemma 7.4.**  Algebraic form `phase_rigidity_series`: real `c_r ≥ 0`, `c_1 > 0`,
+**Lemma 3.4.**  Algebraic form `phase_rigidity_series`: real `c_r ≥ 0`, `c_1 > 0`,
 `c_k > 0` whenever `v_k > 0` (`2 ≤ k ≤ N`), `|u_k| ≤ v_k`, `v_1 > 0`, and
 `|coeff k (compJet c N U)| = coeff k (compJet c N V)` for `1 ≤ k ≤ N` (`U = ∑ u_i X^i`,
 `V = ∑ v_i X^i`) imply `u_k = v_k e^{ikθ}`.  Proof: the coefficient `1` gives `|u_1| = v_1`;
@@ -86,7 +86,7 @@ rotate by `θ = arg u_1` (`PowerSeries.rescale`), so `u_1 = v_1`; then by strong
 `coeff k (compJet c N U) = c_1 u_k + ρ_k` where `ρ_k = ∑_{2 ≤ r ≤ N} c_r [X^k] U^r` only depends
 on `u_1, …, u_{k−1}` (`coeff_pow_eq_of_coeff_eq`), hence equals the same expression `≥ 0` for `V`,
 and `ρ_k ≥ c_k v_1^k > 0` when `v_k > 0`; equality `|c_1 u_k + ρ_k| = c_1 v_k + ρ_k` with
-`|u_k| ≤ v_k` forces `u_k = v_k`.  `lemma7_4` applies it with `c_r = t_r(x)` after
+`|u_k| ≤ v_k` forces `u_k = v_k`.  `lemma3_4` applies it with `c_r = t_r(x)` after
 `taylorCoeff_tan_incr`.
 
 ## Detailed proofs
@@ -496,7 +496,7 @@ If `N = 0`, `Icc 1 0 = ∅`: take `θ = 0`.  Otherwise `1 ≤ N`, `1 ∈ Icc 1 N
 
 A complete tested proof is in the appendix (A.2).
 
-### 21. `lemma7_4` (pinned)
+### 21. `lemma3_4` (pinned)
 
 1. `hcos : Real.cos x ≠ 0 := (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hx⟩).ne'`.
 2. `c r := tanCoeff x r`; `hc r := tanCoeff_nonneg hx0 hx.le r`; `hc1 := tanCoeff_one_pos x`.
@@ -645,7 +645,7 @@ proofs; A.3 is rv3's with the `Finset.mem_Icc.mpr` form of step 3.  All three we
     _ = v k * Complex.exp (↑k * ↑θ * I) := by rw [hk']; ring
 ```
 
-### A.3 `lemma7_4`
+### A.3 `lemma3_4`
 
 ```lean
   have hcos : Real.cos x ≠ 0 := (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hx⟩).ne'
@@ -851,7 +851,7 @@ theorem jetMajorized_compJet {d n : ℕ} {a b : PowerSeries ℂ} (h : JetMajoriz
     {c : ℕ → ℂ} {c' : ℕ → ℝ} (hc : ∀ r ≤ n, ‖c r‖ ≤ c' r) :
     JetMajorized d (compJet c n a) (compJet (fun r => (c' r : ℂ)) n b) := …
 
-/-- **Majorization of tangent jets** (core of Lemma 4.6): if `|x| ≤ y < π/2` and `u` is
+/-- **Majorization of tangent jets** (core of Lemma 2.6): if `|x| ≤ y < π/2` and `u` is
 majorized by `w`, then `tanJet n x u` is majorized by `tanJet n y w`. -/
 theorem tanJet_majorized {d n : ℕ} {x y : ℝ} (hxy : |x| ≤ y) (hy : y < π / 2)
     {u w : PowerSeries ℂ} (h : JetMajorized d u w) :
@@ -969,11 +969,11 @@ theorem phase_rigidity_series {N : ℕ} {c : ℕ → ℝ} (hc : ∀ r, 0 ≤ c r
         PowerSeries.coeff k (compJet (fun r => (c r : ℂ)) N (incrSeries N fun i => (v i : ℂ)))) :
     ∃ θ : ℝ, ∀ k ∈ Finset.Icc 1 N, u k = v k * exp (↑k * ↑θ * I) := …
 
-/-- **Lemma 7.4** (phase rigidity, p. 16), with `0 ≤ x < π/2` (the paper assumes `x < π/4`):
+/-- **Lemma 3.4** (phase rigidity, p. 16), with `0 ≤ x < π/2` (the paper assumes `x < π/4`):
 if `|u_k| ≤ v_k`, `v_1 > 0`, `v_k = 0` for even `k` when `x = 0`, and the Taylor coefficients of
 `tan(x + ∑ u_k z^k)` and `tan(x + ∑ v_k z^k)` satisfy `|η_k| = α_k` for `1 ≤ k ≤ N`, then
 `u_k = v_k e^{ikθ}` for some `θ ∈ ℝ`. -/
-theorem lemma7_4 {N : ℕ} {x : ℝ} (hx0 : 0 ≤ x) (hx : x < π / 2) {u : ℕ → ℂ} {v : ℕ → ℝ}
+theorem lemma3_4 {N : ℕ} {x : ℝ} (hx0 : 0 ≤ x) (hx : x < π / 2) {u : ℕ → ℂ} {v : ℕ → ℝ}
     (huv : ∀ k ∈ Finset.Icc 1 N, ‖u k‖ ≤ v k) (hv1 : 0 < v 1)
     (hpar : x = 0 → ∀ k ∈ Finset.Icc 1 N, Even k → v k = 0)
     (heq : ∀ k ∈ Finset.Icc 1 N,
@@ -984,46 +984,50 @@ theorem lemma7_4 {N : ℕ} {x : ℝ} (hx0 : 0 ≤ x) (hx : x < π / 2) {u : ℕ 
 
 ## NOTEBOOK candidates
 
-* **N06-1 (S/D), Lemma 4.6, TeX 456–498 (p. 7)** (coordinator candidate C-3; rv3: C-3 should be
+* **N06-1 (S/D), Lemma 2.6, TeX 468–510 (p. 7)** (coordinator candidate C-3; rv3: C-3 should be
   classified S/D, not G).
-  *Printed:* the Taylor series of `tan` at `0`, `tan u = ∑ t_p u^p` (TeX 459–461), is composed
+  *Printed:* the Taylor series of `tan` at `0`, `tan u = ∑ t_p u^p` (TeX 471–473), is composed
   with `πH_*/4` and `πh/4`, whose constant terms `πσ̂(0)/4`, `πμ/4` are not `0`; "by Cauchy's
   integral formula, we can compute the Taylor coefficients `α_k` and `η_k` term by term"
-  (TeX 475), and then each `α_k = ∑_{p≥1} t_p (π/4)^p [z^k] H_*^p` is an *infinite* series over `p`.
+  (TeX 487), and then each `α_k = ∑_{p≥1} t_p (π/4)^p [z^k] H_*^p` is an *infinite* series over `p`.
   *Correct:* the argument is complete: the paper proves uniform convergence on `|z| ≤ r₀`
-  (TeX 469–475), and termwise extraction of Taylor coefficients from a uniformly convergent series
+  (TeX 481–487), and termwise extraction of Taylor coefficients from a uniformly convergent series
   of analytic functions is Weierstrass's theorem; the domination is termwise.  So this is not a
   gap but a route change.  The formalization expands `tan` at the real points `πμ/4` and `πσ̂(0)/4`, where for
   each `k ≤ d` the coefficient is a *finite* sum `∑_{r ≤ k} t_r(x) [z^k](f − x)^r`, and uses
   `|t_r(πμ/4)| ≤ t_r(πσ̂(0)/4)` (`abs_tanCoeff_le`: `tan^{(r)} = P_r(tan)` with `P_r` having
   natural coefficients and `|tan(πμ/4)| ≤ tan(πσ̂(0)/4)` as `|μ| ≤ σ̂(0) < 1`).
   *Status:* M06 (S/D: route change; confirmed by rv3).
-* **N06-2 (G), Lemma 7.4, TeX 1114 (p. 16).** *Printed:* "Recall that if `x>0`, then `c_r>0` for
-  every `r`. If `x=0`, then `c_r>0` for odd `r` and `c_r=0` for even `r`."  No proof or reference.
+* **N06-2 (G), Lemma 3.4, TeX 1092 (p. 16).** *Printed* (November 30 version): "Recall that if
+  `x>0`, then `c_r>0` for every `r`. If `x=0`, then `c_r>0` for odd `r` and `c_r=0` for even `r`."
+  No proof or reference.  (The December 7 version adds a proof, TeX 1092–1100: `tan′ = 1 + tan²`
+  gives `c_1 = 1 + tan² x` and `(r+1)c_{r+1} = ∑_{j=0}^r c_j c_{r−j}`, then induction on `r`.)
   *Correct:* `c_r = tan^{(r)}(x)/r! = P_r(tan x)/r!` with `P_0 = X`, `P_{r+1} = P_r'(1+X²)`; by
   induction `P_r` has nonnegative integer coefficients, nonzero exactly in degrees
   `j ≤ r+1`, `j ≡ r+1 (mod 2)` (and positive there), so `P_r(t) ≥ [X^{r+1}]P_r · t^{r+1} > 0` for
   `t = tan x > 0` (requires `0 < x < π/2`), and `P_r(0) = [X^0]P_r`, positive iff `r` is odd.
-  Also `c_1 = 1 + tan² x > 0` is used implicitly at TeX 1130–1136.  *Status:* M06
+  Also `c_1 = 1 + tan² x > 0` is used at TeX 1116–1122 (implicitly in the November 30 version; the
+  December 7 version states it at TeX 1096).  *Status:* M06
   (`coeff_tanPoly_*`, `tanCoeff_pos`, `tanCoeff_zero_even`, `tanCoeff_zero_odd_pos`,
   `tanCoeff_one_pos`).
-* **N06-3 (S), Lemma 7.4 hypothesis, TeX 1082** (confirms C-8). *Printed:* `0 ≤ x < π/4`.
+* **N06-3 (S), Lemma 3.4 hypothesis, TeX 1060** (confirms C-8). *Printed:* `0 ≤ x < π/4`.
   *Correct:* `0 ≤ x < π/2` suffices (only `c_r ≥ 0`, `c_1 > 0` and `c_r > 0` for `x > 0` are
   used); the pinned statement uses `x < π/2`.  *Status:* M06.
-* **N06-4 (D), Lemma 7.4 proof, TeX 1116–1152.** The paper expands `η_k` as a sum over
-  compositions `j_1 + … + j_r = k` (TeX 1116–1123) and uses equality in the triangle inequality
-  for all terms at once (TeX 1144–1148); this is correct (`c_k u_1^k ≠ 0` and `c_1 u_k ≠ 0` when
+* **N06-4 (D), Lemma 3.4 proof, TeX 1102–1139.** The paper expands `η_k` as a sum over
+  compositions `j_1 + … + j_r = k` (TeX 1102–1109) and uses equality in the triangle inequality
+  for all terms at once (TeX 1131–1135); this is correct (`c_k u_1^k ≠ 0` and `c_1 u_k ≠ 0` when
   `v_k > 0`).  The formalization avoids compositions: rotate so that `u_1 = v_1 > 0`
   (`PowerSeries.rescale`), then induct on `k`: `η_k = c_1 u_k + ρ_k` where `ρ_k` depends only on
   `u_1, …, u_{k−1}` (hence `= ρ_k(v) ≥ c_k v_1^k`), and `|c_1 u_k + ρ_k| = c_1 v_k + ρ_k` with
   `ρ_k > 0` forces `u_k = v_k`.  *Status:* M06 (`phase_rigidity_aux`, `phase_rigidity_series`).
-* **N06-5 (G), Lemmas 7.5 / 7.7, TeX 1197 and 1430** (supports C-11). "`α_k > 0` for
+* **N06-5 (G), Lemmas 3.5 / 3.7, TeX 1184 and 1418** (supports C-11). "`α_k > 0` for
   `0 ≤ k ≤ m`" (resp. "for every odd `1 ≤ k ≤ n`") follows from `α_0 = tan(πσ̂(0)/4) > 0` and, for
   `k ≥ 1`, `α_k ≥ t_1 · (π/2) σ̂(k) > 0` with `t_1 = 1 + tan²(πσ̂(0)/4)` (all other terms of the
-  expansion are `≥ 0`).  *Status:* M06 provides `coeff_zero_tanJet`, `le_coeff_tanJet`; used by
-  M13.
-* **N06-6 (S), Lemma 7.7, TeX 1403.** "Since `H_*` is odd, `G = Φ(H_*)` is also odd" — the
-  formalization works with jets: if `w` has no even coefficients up to `d`, neither has
+  expansion are `≥ 0`).  (The December 7 version now gives this argument, through the expansion
+  (2.9) at `0`: `α_k ≥ (π/2) σ̂(k)`.)  *Status:* M06 provides `coeff_zero_tanJet`,
+  `le_coeff_tanJet`; used by M13.
+* **N06-6 (S), Lemma 3.7, TeX 1391.** "Therefore `H_*` is odd, and since `Φ` is odd, `G = Φ(H_*)`
+  is also odd" — the formalization works with jets: if `w` has no even coefficients up to `d`, neither has
   `tanJet d 0 w` (`tanJet_odd`).  *Status:* M06.
 
 ## Requests

@@ -6,7 +6,9 @@ are frozen and cheap implementation agents start proving them.  Be adversarial a
 Read: `blueprint/README.md` (design, scope, conventions, shared interfaces),
 `WeightedL1/Defs.lean`, `comparator/statements.lean`, the module docs `blueprint/Mxx_*.md` you
 review, their Lean files, and the docs/files of the modules they depend on (as far as needed to
-check interfaces).  The paper is `literature/main.tex` (authoritative snapshot).
+check interfaces).  The paper is `literature/main_2026-12-07.tex` (authoritative snapshot of the
+version of December 7, 2026; the referee reports in `reviews/` cite the November 30 version,
+`literature/main_2026-11-30.tex`, see `blueprint/NUMBERING.md`).
 
 ## Check, for every declaration of the reviewed modules
 

@@ -8,7 +8,9 @@ every Mathlib lemma you expect to use (verified to exist).
 
 Read first: `blueprint/README.md` (design, binding: §2 decisions, §5 shared interfaces),
 `WeightedL1/Defs.lean`, `comparator/statements.lean` (pinned main statements), and the paper
-`literature/main.tex` (the snapshot is authoritative; cite TeX line numbers).
+`literature/main_2026-12-07.tex` (version of December 7, 2026; the snapshot is authoritative; cite
+TeX line numbers.  The blueprint was first written against `literature/main_2026-11-30.tex`; see
+`blueprint/NUMBERING.md`).
 
 ## Where you work
 

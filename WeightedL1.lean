@@ -24,7 +24,7 @@ public import WeightedL1.Equality
 # A weighted `L¹` lower bound for polynomials
 
 Root file of the formalization: imports every module of the library.  The main results are
-Theorem 1.1 (`WL1.theorem1_1`, `WL1.theorem1_1_weighted`, `WL1.theorem1_1_eq`) and Corollary 1.2
-(`WL1.corollary7_2`, `WL1.corollary1_2_eq_iff`, `WL1.corollary1_2_unique`); the statement-level
+Theorem 1.3 (`WL1.theorem1_3`, `WL1.theorem1_3_weighted`, `WL1.theorem1_3_eq`) and Theorem 1.2
+(`WL1.corollary3_2`, `WL1.theorem1_2_eq_iff`, `WL1.theorem1_2_unique`); the statement-level
 definitions are in `WeightedL1.Defs`.
 -/

@@ -8,13 +8,13 @@ module
 public import WeightedL1.Equality.Common
 
 /-!
-# M13, part 3. The odd case: Lemma 7.7
+# M13, part 3. The odd case: Lemma 3.7
 
-Equality in Proposition 5.1 for `R = D_n`, `n = 2m + 1`, and a conjugate reciprocal `p` forces
+Equality in Proposition 2.8 for `R = D_n`, `n = 2m + 1`, and a conjugate reciprocal `p` forces
 `p = c D_n(e^{iθ} z)` (blueprint M13, §9).  Throughout, `σ = sigmaOdd (2 * m + 1)
-(dirichlet (2 * m + 1))` is the sign `σ_n` of (5.4), `ξ_k = a_{m+1+⌊k/2⌋}` for odd `k` and
+(dirichlet (2 * m + 1))` is the sign `σ_n` of (2.21), `ξ_k = a_{m+1+⌊k/2⌋}` for odd `k` and
 `ξ_k = 0` for even `k` (so that `ξ_{2ℓ+1} = a_{m+1+ℓ}`), and `T = realTrig (2 * m + 1) 0 ξ` is
-`V(t) = e^{-int} p(e^{2it})` of (5.2).
+`V(t) = e^{-int} p(e^{2it})` of (2.19).
 -/
 
 @[expose] public noncomputable section
@@ -40,7 +40,7 @@ private theorem oddCoeff_eq (m : ℕ) (p : ℂ[X]) :
     obtain ⟨l, rfl⟩ := ho
     omega
 
-/-- `σ̂_n(k) = β_{(n+k)/2}(D_n)` for odd `k ≤ n` and `0` for even `k ≤ n` ((5.7) with
+/-- `σ̂_n(k) = β_{(n+k)/2}(D_n)` for odd `k ≤ n` and `0` for even `k ≤ n` ((2.24) with
 `R = D_n`, `(n + k)/2 = m + 1 + ⌊k/2⌋`). -/
 theorem fourierCoeffR_sigmaOdd_dirichlet {m k : ℕ} (hk : k ≤ 2 * m + 1) :
     fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k =
@@ -61,7 +61,7 @@ theorem fourierCoeffR_sigmaOdd_dirichlet_nonneg {m k : ℕ} (hk : k ≤ 2 * m + 
   rw [fourierCoeffR_sigmaOdd_dirichlet hk]
   split_ifs
   · exact le_rfl
-  · exact (lemma7_1_pos (by omega)).le
+  · exact (lemma3_1_pos (by omega)).le
 
 /-- `σ̂_n(2ℓ+1) = β_{m+1+ℓ}(D_n) > 0` for `ℓ ≤ m`. -/
 theorem fourierCoeffR_sigmaOdd_dirichlet_odd_pos {m ℓ : ℕ} (hℓ : ℓ ≤ m) :
@@ -71,11 +71,11 @@ theorem fourierCoeffR_sigmaOdd_dirichlet_odd_pos {m ℓ : ℕ} (hℓ : ℓ ≤ m
   have hdiv : (2 * ℓ + 1) / 2 = ℓ := by omega
   rw [fourierCoeffR_sigmaOdd_dirichlet hk]
   simp only [hne, ↓reduceIte, hdiv]
-  exact lemma7_1_pos (by omega)
+  exact lemma3_1_pos (by omega)
 
 /-! ### The polynomial `T = V` -/
 
-/-- The weighted sum of Proposition 5.1 in the odd centred form (TeX lines 1418–1421):
+/-- The weighted sum of Proposition 2.8 in the odd centred form (TeX lines 1406–1409):
 `∑_j β_j |a_j| = 2 ∑_{k=1}^n σ̂_n(k) |ξ_k|`. -/
 theorem sum_beta_dirichlet_odd {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m + 1) p = p) :
     ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖ =
@@ -87,7 +87,7 @@ theorem sum_beta_dirichlet_odd {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m + 
   rw [oddCoeff_eq] at this
   simpa using this
 
-/-- `T(t) = e^{-int} p(e^{2it})` (5.2). -/
+/-- `T(t) = e^{-int} p(e^{2it})` (2.19). -/
 theorem odd_realTrig_eq {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p) (t : ℝ) :
     ((realTrig (2 * m + 1) 0 (fun i => if Even i then 0 else p.coeff (m + 1 + i / 2)) t : ℝ) :
@@ -97,7 +97,7 @@ theorem odd_realTrig_eq {m : ℕ} {p : ℂ[X]}
   rw [← oddCoeff_eq]
   exact realTrig_centeredOdd (odd_two_mul_add_one m) hp hpc t
 
-/-- `‖T‖_{L¹} = ‖p‖_{L¹}` (5.3). -/
+/-- `‖T‖_{L¹} = ‖p‖_{L¹}` (2.20). -/
 theorem odd_integral_abs_realTrig {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p) :
     (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
@@ -107,7 +107,7 @@ theorem odd_integral_abs_realTrig {m : ℕ} {p : ℂ[X]}
   rw [← oddCoeff_eq]
   exact (l1Norm_eq_integral_abs_realTrig_odd (odd_two_mul_add_one m) hp hpc).symm
 
-/-- Nonnegativity of the Fourier coefficients of `σ_n`, in the form used by Lemma 7.3. -/
+/-- Nonnegativity of the Fourier coefficients of `σ_n`, in the form used by Lemma 3.3. -/
 private theorem odd_hkn {m : ℕ} : ∀ k ∈ Finset.Icc 1 (2 * m + 1),
     0 ≤ fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) k :=
   fun _ hk => fourierCoeffR_sigmaOdd_dirichlet_nonneg (Finset.mem_Icc.mp hk).2
@@ -118,7 +118,7 @@ private theorem fourierCoeffR_sigma_zero {m : ℕ} :
   have := fourierCoeffR_sigmaOdd_dirichlet (m := m) (k := 0) (Nat.zero_le _)
   simpa using this
 
-/-- The equality in the form used by Lemma 7.3. -/
+/-- The equality in the form used by Lemma 3.3. -/
 private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
@@ -132,10 +132,10 @@ private theorem odd_heq_trig {m : ℕ} {p : ℂ[X]}
   rw [odd_integral_abs_realTrig hpc, heq, sum_beta_dirichlet_odd hpc, abs_zero, mul_zero,
     zero_add]
 
-/-! ### The proof of Lemma 7.7 -/
+/-! ### The proof of Lemma 3.7 -/
 
-/-- The claim `|η_k| = α_k`, `1 ≤ k ≤ n` (7.23) (TeX lines 1418–1434), and also for even `k`
-(both sides vanish), as needed by Lemma 7.4. -/
+/-- The claim `|η_k| = α_k`, `1 ≤ k ≤ n` (3.22) (TeX lines 1406–1422), and also for even `k`
+(both sides vanish), as needed by Lemma 3.4. -/
 theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
@@ -174,13 +174,13 @@ theorem odd_norm_eta_eq_alpha {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     have hjm : j ≤ m := by omega
     exact norm_eq_of_opNorm_toeplitz_odd (fun j _ => hα0 _ (even_two_mul j))
       (fun j _ => hη0 _ (even_two_mul j))
-      (fun j hj => lemma4_6_pos hσm hσ h0 hkn
+      (fun j hj => lemma2_6_pos hσm hσ h0 hkn
         (by omega : 2 * j + 1 ≤ 2 * m + 1)
         (fourierCoeffR_sigmaOdd_dirichlet_odd_pos hj))
       (fun j hj => hle _ (by omega)) hη hα hjm
 
-/-- The phases (7.24) (TeX lines 1436–1453): `σ̂_n(k) ph(ξ_k) = σ̂_n(k) e^{ikτ}`, `1 ≤ k ≤ n`,
-for some `τ` (Lemma 7.4 with `x = 0`). -/
+/-- The phases (3.23) (TeX lines 1424–1442): `σ̂_n(k) ph(ξ_k) = σ̂_n(k) e^{ikτ}`, `1 ≤ k ≤ n`,
+for some `τ` (Lemma 3.4 with `x = 0`). -/
 theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
@@ -201,7 +201,7 @@ theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
     have h := fourierCoeffR_sigmaOdd_dirichlet_odd_pos (m := m) (Nat.zero_le m)
     have h1 := (Complex.pos_iff.mp (by simpa using h)).1
     positivity
-  obtain ⟨τ, hτ⟩ := lemma7_4 (N := 2 * m + 1) (x := 0)
+  obtain ⟨τ, hτ⟩ := lemma3_4 (N := 2 * m + 1) (x := 0)
     (u := fun i => (π : ℂ) / 2 * (fourierCoeffR (sigmaOdd (2 * m + 1) (dirichlet (2 * m + 1))) i *
       ph (if Even i then 0 else p.coeff (m + 1 + i / 2))))
     (v := fun i => π / 2 *
@@ -230,7 +230,7 @@ theorem odd_phase {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0)
   rw [← Complex.eq_re_of_ofReal_le (hkn k hk)] at h
   exact mul_left_cancel₀ hπ (h.trans (by ring))
 
-/-- The zeros (TeX lines 1455–1482): with the phases of `odd_phase`, `p` vanishes at
+/-- The zeros (TeX lines 1444–1471): with the phases of `odd_phase`, `p` vanishes at
 `e^{i(2πj/(n+1) - 2τ)}`, `1 ≤ j ≤ n` (only the sign changes of `σ_n` in `(0, π)` are used). -/
 theorem odd_roots {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m + 1) p = p)
@@ -262,9 +262,9 @@ theorem odd_roots {m : ℕ} {p : ℂ[X]}
   push_cast
   ring
 
-/-- **Lemma 7.7** (p. 20): a nonzero conjugate reciprocal `p` of odd degree bound `n = 2m + 1`
-attaining equality in Proposition 5.1 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
-theorem lemma7_7 {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m + 1)
+/-- **Lemma 3.7** (p. 20): a nonzero conjugate reciprocal `p` of odd degree bound `n = 2m + 1`
+attaining equality in Proposition 2.8 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
+theorem lemma3_7 {m : ℕ} {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m + 1)
     (hpc : conjRecip (2 * m + 1) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 2), (beta (dirichlet (2 * m + 1)) j).re * ‖p.coeff j‖) :

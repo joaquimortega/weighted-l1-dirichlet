@@ -18,7 +18,7 @@ with plain vectors `x : ι → ℂ` and sums of squares `∑ i, ‖x i‖ ^ 2` (
 * entrywise domination: `|B_ij| ≤ A_ij` (`ComplexOrder`) gives `opNorm B ≤ opNorm A`;
 * the matrix Möbius lemma: `Y (1 + ā X) = X + a`, `‖X‖ ≤ 1`, `|a| ≤ 1` give `‖Y‖ ≤ 1`;
 * existence of a maximizing unit vector and the eigenvector identity `A*Ay = ‖A‖² y` for a
-  maximizer `y` (used in Lemma B.3).
+  maximizer `y` (used in Lemma B.2).
 
 See `blueprint/M03_Toeplitz.md`, §§1–3.
 -/
@@ -106,7 +106,7 @@ theorem opNorm_smul (r : ℂ) (A : Matrix ι ι ℂ) : opNorm (r • A) = ‖r�
 /-! ### Entrywise domination -/
 
 /-- **Entrywise domination**: if `|B_ij| ≤ A_ij` for all `i, j`, then `‖B‖ ≤ ‖A‖`
-(the argument of the paper, lines 346–362). -/
+(the argument of the paper, lines 359–375). -/
 theorem opNorm_le_of_norm_le {A B : Matrix ι ι ℂ} (h : ∀ i j, (‖B i j‖ : ℂ) ≤ A i j) :
     opNorm B ≤ opNorm A := by
   refine opNorm_le_of_sum_norm_sq_le (opNorm_nonneg A) fun x => ?_
@@ -221,7 +221,7 @@ theorem exists_sum_norm_sq_eq_one_and_eq_opNorm [Nonempty ι] (A : Matrix ι ι 
 
 /-- A vector at which a bounded operator on a Hilbert space attains its norm is an eigenvector
 of `T* T` for the eigenvalue `‖T‖²`:
-`‖T*Ty - ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² - ‖Ty‖²) = 0` (a short route to line 1858; NOTEBOOK C-10). -/
+`‖T*Ty - ‖T‖²y‖² ≤ ‖T‖²(‖T‖²‖y‖² - ‖Ty‖²) = 0` (a short route to line 1772; NOTEBOOK N-52). -/
 theorem adjoint_apply_apply_eq_of_norm_apply_eq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (T : E →L[ℂ] E) {y : E}
     (hy : ‖T y‖ = ‖T‖ * ‖y‖) :

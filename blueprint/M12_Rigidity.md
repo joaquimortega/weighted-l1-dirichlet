@@ -1,9 +1,9 @@
 # M12 — Rigidity of the interpolation (`WeightedL1/Rigidity.lean`)
 
-Paper: Lemma 7.3 (`lem:interpolation_equality`), p. 15, TeX lines 989–1078; Lemma B.5
-(`lem:sign_change_rigidity`), p. 28, lines 1916–1966.  Used by owner F in Lemma 7.5 (lines
-1160–1266: `‖T_m(η)‖ = 1` at line 1206, sign changes at line 1257) and Lemma 7.7 (lines
-1360–1489: lines 1423, 1477).
+Paper: Lemma 3.3 (`lem:interpolation_equality`), p. 15, TeX lines 967–1056; Lemma B.4
+(`lem:sign_change_rigidity`), p. 27, lines 1810–1834.  Used by owner F in Lemma 3.5 (lines
+1147–1254: `‖T_m(η)‖ = 1` at line 1193, sign changes at line 1245) and Lemma 3.7 (lines
+1348–1478: lines 1411, 1466).
 
 Owner: D.  One file, `WeightedL1/Rigidity.lean` (imports `WeightedL1.Herglotz`).
 
@@ -11,7 +11,7 @@ Owner: D.  One file, `WeightedL1/Rigidity.lean` (imports `WeightedL1.Herglotz`).
 
 * **M00** `Defs.lean`: `ph`, `fourierCoeffR`, `realTrig`, `SchurClass`, `taylorCoeff`,
   `toeplitz`, `opNorm`.
-* **M08** (this owner, `blueprint/M08_Herglotz.md`): `schurClass_tan_herglotz`, `lemma4_6`,
+* **M08** (this owner, `blueprint/M08_Herglotz.md`): `schurClass_tan_herglotz`, `lemma2_6`,
   `taylorCoeff_arctan_eq_of_taylorCoeff_eq`, `weighted_sum_le_of_abs_re_le`, `phaseChoice_mu_eq`,
   `phaseChoice_abs_mu_le`, `phaseChoice_norm_q_le`.
 Forms of the merged tree (main 7a45335; M01, M03, M05, M07 are proved), re-checked with `#check`.
@@ -25,7 +25,7 @@ Forms of the merged tree (main 7a45335; M01, M03, M05, M07 are proved), re-check
   ‖z‖ ≤ ρ → |(Complex.arctan z).re| ≤ M`; `arctan_comp_of_norm_lt (hB : DifferentiableOn ℂ B U)
   (hn : ∀ z ∈ U, ‖B z‖ < 1) : DifferentiableOn ℂ (fun z => 4 / ↑π * arctan (B z)) U ∧ …`;
   `re_four_div_pi_mul (z) : (4 / ↑π * z).re = 4 / π * z.re`.
-* **M07** (owner B): `theorem4_2`, `proposition4_3` (pinned); `taylorCoeff_const_mul (r F k) :
+* **M07** (owner B): `theorem2_2`, `proposition2_3` (pinned); `taylorCoeff_const_mul (r F k) :
   taylorCoeff (fun z => r * F z) k = r * taylorCoeff F k`
   (`WeightedL1/CaratheodoryFejer/Schur.lean`).
 * Mathlib (all names verified with `#check`).
@@ -40,31 +40,31 @@ out spuriously (rv5 F13).  Deprecated names to avoid: `if_pos`/`if_neg` (use
 
 ## Provides
 
-* `lemma7_3`, `lemmaB_5` (pinned, README §5).
+* `lemma3_3`, `lemmaB_4` (pinned, README §5).
 * Helpers that owner F may use: `opNorm_toeplitz_tan_le_one`
-  (`‖T_d(η)‖ ≤ 1`, the first step of Lemma 7.3), `exists_bounded_of_opNorm_le` (scaled
-  Carathéodory–Fejér), `exists_re_le_of_opNorm_lt_one` (strict Proposition 4.4),
+  (`‖T_d(η)‖ ≤ 1`, the first step of Lemma 3.3), `exists_bounded_of_opNorm_le` (scaled
+  Carathéodory–Fejér), `exists_re_le_of_opNorm_lt_one` (strict Proposition 2.4),
   `ae_of_ae_restrict_Ioc_of_periodic`, `eqOn_Icc_of_ae_restrict_Ioo`,
   `ae_restrict_mul_eq_abs_of_integral_eq`, `eq_zero_of_ae_mul_eq_abs`.
 
-**Note for owner F.**  In `lemma7_3` the constant term of `b` is `fourierCoeffR σ 0 * ph ξ₀` (a
+**Note for owner F.**  In `lemma3_3` the constant term of `b` is `fourierCoeffR σ 0 * ph ξ₀` (a
 complex number, real because `σ̂(0) ≥ 0`); `phaseChoice_mu_eq h0 ξ₀` rewrites it to the real
-`↑((σ̂ 0).re * (ξ₀ / |ξ₀|))`, the form used by `lemma4_6` and Proposition 4.4.  In Lemma 7.7
+`↑((σ̂ 0).re * (ξ₀ / |ξ₀|))`, the form used by `lemma2_6` and Proposition 2.4.  In Lemma 3.7
 (`ξ₀ = 0`, `σ̂_n(k) = 0` for even `k`) the hypotheses `h0`, `hk` hold with equality and `ph 0 = 0`.
 
 ## 1. Overview
 
-**Lemma 7.3.**  Under the hypotheses of Proposition 4.4 (`0 ≤ σ̂(0) < 1`, `σ̂(k) ≥ 0`), if a
+**Lemma 3.3.**  Under the hypotheses of Proposition 2.4 (`0 ≤ σ̂(0) < 1`, `σ̂(k) ≥ 0`), if a
 nonzero real trigonometric polynomial `T = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` attains equality in
-Corollary 4.7, then `‖T_d(η)‖ = 1`, `η` the Taylor coefficients of
+Corollary 2.7, then `‖T_d(η)‖ = 1`, `η` the Taylor coefficients of
 `b = tan(π/4 · (σ̂(0) ph(ξ₀) + 2 ∑ σ̂(k) ph(ξ_k) z^k))`.  Route = paper:
-`‖T_d(η)‖ ≤ 1` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2); if `< 1`, scaled
+`‖T_d(η)‖ ≤ 1` (Lemmas 2.5, 2.6, Proposition 2.3, Theorem 2.2); if `< 1`, scaled
 Carathéodory–Fejér gives `B_ρ` with `|B_ρ| ≤ ρ < 1` and coefficients `η`; `H = (4/π) arctan B_ρ`
 has `|Re H| ≤ M < 1` and the jet `μ, 2q_k`; pairing with `Re H(re^{it})` and `r → 1` give
-`‖T‖ ≤ M ‖T‖` (`weighted_sum_le_of_abs_re_le`, the common core with Corollary 4.7), contradiction
+`‖T‖ ≤ M ‖T‖` (`weighted_sum_le_of_abs_re_le`, the common core with Corollary 2.7), contradiction
 with `‖T‖ > 0`.
 
-**Lemma B.5.**  Pinned with `2π`-periodic `T` (continuous) and `g` (measurable, `|g| ≤ 1`) on
+**Lemma B.4.**  Pinned with `2π`-periodic `T` (continuous) and `g` (measurable, `|g| ≤ 1`) on
 `ℝ` and the conclusion `T g = |T|` a.e. on all of `ℝ` (D: the paper works on `𝕋`).  Proof: the
 nonnegative function `|T| − T g` has integral `0` on `[0, 2π]`, hence vanishes a.e. on
 `(0, 2π]`; periodicity transports this to `ℝ` (fundamental domain `(0, 2π]` of `2πℤ`).  At a jump
@@ -87,20 +87,20 @@ ComplexOrder conventions as in M08 doc §2.
 
 `h0 := le_trans (Complex.zero_le_real.2 (abs_nonneg μ)) hμ`;
 `hG := schurClass_tan_herglotz hσm hσ h0 h1`;
-`hc : ∀ k ≤ d, (‖taylorCoeff b k‖ : ℂ) ≤ taylorCoeff G k := fun k hk => (lemma4_6 hσm hσ hμ hq k
-hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc`; `exact (theorem4_2 d _).1 ⟨B, hB, hBk⟩`.
+`hc : ∀ k ≤ d, (‖taylorCoeff b k‖ : ℂ) ≤ taylorCoeff G k := fun k hk => (lemma2_6 hσm hσ hμ hq k
+hk).2`; `obtain ⟨B, hB, hBk⟩ := proposition2_3 hG hc`; `exact (theorem2_2 d _).1 ⟨B, hB, hBk⟩`.
 
 ### 2.3 `exists_bounded_of_opNorm_le`
 
 `0 < ρ`, `opNorm (toeplitz d c) ≤ ρ` ⇒ `∃ B` analytic on `𝔻`, `|B| ≤ ρ`, `taylorCoeff B k = c k`
-(`k ≤ d`): scale `c` by `ρ⁻¹` (M03 `opNorm_toeplitz_smul`), apply `theorem4_2`, multiply the
+(`k ≤ d`): scale `c` by `ρ⁻¹` (M03 `opNorm_toeplitz_smul`), apply `theorem2_2`, multiply the
 Schur function by `ρ` (M07 `taylorCoeff_const_mul`; rv5 G1, rv7 finding 5).  *Tested* proof:
 ```lean
   have hρ' : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hρ.ne'
   have : opNorm (toeplitz d fun k => (↑ρ)⁻¹ * c k) ≤ 1 := by
     rw [opNorm_toeplitz_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
     rw [inv_mul_le_iff₀ hρ, mul_one]; exact hc
-  obtain ⟨F, hF, hFk⟩ := (theorem4_2 d _).2 this
+  obtain ⟨F, hF, hFk⟩ := (theorem2_2 d _).2 this
   refine ⟨fun z => ↑ρ * F z, hF.1.const_mul _, fun z hz => ?_, fun k hk => ?_⟩
   · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
     exact mul_le_of_le_one_right hρ.le (hF.2 z hz)
@@ -139,7 +139,7 @@ heartbeat limit (rv7 finding 6); supply it by a separate `exact`.  *Tested* proo
       exact hMb _ (hBρ z hz)
 ```
 
-### 2.5 `lemma7_3` (pinned)
+### 2.5 `lemma3_3` (pinned)
 
 1. `rw [phaseChoice_mu_eq h0 ξ₀]`: the constant term `fourierCoeffR σ 0 * ph ↑ξ₀` becomes
    `↑μ`, `μ := (σ̂ 0).re * (ξ₀ / |ξ₀|)` (`rw` works under the binder: the term does not involve
@@ -234,7 +234,7 @@ Restrict the global a.e. equality: `ae_restrict_of_ae hTg` on `Ioo (t₀ − δ)
 * `linarith`.
 Case 2 is symmetric (left gives `−T t₀ = |T t₀|`, right `T t₀ = |T t₀|`).  (~30 lines.)
 
-### 2.10 `lemmaB_5` (pinned)
+### 2.10 `lemmaB_4` (pinned)
 
 `hP : Function.Periodic (fun t => T t * g t = |T t|) (2 * π) := fun t => by simp only [hTp t,
 hgp t]` (both sides are propositions; `rw [hTp t, hgp t]`).
@@ -249,8 +249,8 @@ Generated from the final Lean files by `scripts/sync_blueprint_statements.py`; p
 ### `WeightedL1/Rigidity.lean`
 
 ```lean
-/-- First step of Lemma 7.3 (lines 1018–1019): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
-of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2). -/
+/-- First step of Lemma 3.3 (lines 996–997): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
+of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 2.5, 2.6, Proposition 2.3, Theorem 2.2). -/
 theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {d : ℕ} {μ : ℝ} {q : ℕ → ℂ}
     (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
@@ -258,7 +258,7 @@ theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (h�
     opNorm (toeplitz d (taylorCoeff
       (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))))) ≤ 1 := …
 
-/-- Scaled Carathéodory–Fejér (lines 1025–1036): if `‖T_d(c)‖ ≤ ρ`, there is `B` analytic on `𝔻`
+/-- Scaled Carathéodory–Fejér (lines 1003–1014): if `‖T_d(c)‖ ≤ ρ`, there is `B` analytic on `𝔻`
 with `|B| ≤ ρ` and Taylor coefficients `c_0, …, c_d` (`B = ρ F`, `F ∈ 𝒮` with coefficients `c/ρ`;
 `B = 0` if `ρ = 0`). -/
 theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ}
@@ -266,7 +266,7 @@ theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ}
     ∃ B : ℂ → ℂ, DifferentiableOn ℂ B (ball 0 1) ∧ (∀ z ∈ ball (0 : ℂ) 1, ‖B z‖ ≤ ρ) ∧
       ∀ k ≤ d, taylorCoeff B k = c k := …
 
-/-- The strict version of Proposition 4.4 (lines 1021–1050): if `‖T_d(η)‖ < 1`, there is `H`
+/-- The strict version of Proposition 2.4 (lines 999–1028): if `‖T_d(η)‖ < 1`, there is `H`
 analytic on `𝔻` with `|Re H| ≤ M < 1` and Taylor coefficients `μ, 2q_1, …, 2q_d`. -/
 theorem exists_re_le_of_opNorm_lt_one {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → ℂ) {d : ℕ}
     (hlt : opNorm (toeplitz d (taylorCoeff
@@ -275,10 +275,10 @@ theorem exists_re_le_of_opNorm_lt_one {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → �
       (∃ M < 1, ∀ z ∈ ball (0 : ℂ) 1, |(H z).re| ≤ M) ∧
       taylorCoeff H 0 = μ ∧ ∀ k ∈ Finset.Icc 1 d, taylorCoeff H k = 2 * q k := …
 
-/-- **Lemma 7.3** (p. 15): if `T = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` is nonzero and attains
-equality in Corollary 4.7, then `‖T_d(η)‖ = 1`, where `η_k` are the Taylor coefficients of
+/-- **Lemma 3.3** (p. 15): if `T = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` is nonzero and attains
+equality in Corollary 2.7, then `‖T_d(η)‖ = 1`, where `η_k` are the Taylor coefficients of
 `b(z) = tan((π/4)(μ + 2 ∑_{k=1}^d q_k z^k))`, `μ = σ̂(0) ph(ξ₀)`, `q_k = σ̂(k) ph(ξ_k)`. -/
-theorem lemma7_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+theorem lemma3_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1)
     (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ)
     (hT : ∃ t, realTrig d ξ₀ ξ t ≠ 0)
@@ -298,13 +298,13 @@ theorem eqOn_Icc_of_ae_restrict_Ioo {f g : ℝ → ℝ} (hf : Continuous f) (hg 
     {a b : ℝ} (hab : a < b) (h : ∀ᵐ t ∂(volume.restrict (Set.Ioo a b)), f t = g t) :
     ∀ t ∈ Set.Icc a b, f t = g t := …
 
-/-- First half of Lemma B.5 on `(0, 2π]`: `∫ T g = ∫ |T|` and `|g| ≤ 1` force `T g = |T|` a.e. -/
+/-- First half of Lemma B.4 on `(0, 2π]`: `∫ T g = ∫ |T|` and `|g| ≤ 1` force `T g = |T|` a.e. -/
 theorem ae_restrict_mul_eq_abs_of_integral_eq {T g : ℝ → ℝ} (hT : Continuous T)
     (hg : Measurable g) (hg1 : ∀ t, |g t| ≤ 1)
     (hTg : ∫ t in (0 : ℝ)..2 * π, T t * g t = ∫ t in (0 : ℝ)..2 * π, |T t|) :
     ∀ᵐ t ∂(volume.restrict (Set.Ioc 0 (2 * π))), T t * g t = |T t| := …
 
-/-- Second half of Lemma B.5: if `T g = |T|` a.e. and `g` jumps between `±1` at `t₀`, then
+/-- Second half of Lemma B.4: if `T g = |T|` a.e. and `g` jumps between `±1` at `t₀`, then
 `T(t₀) = 0`. -/
 theorem eq_zero_of_ae_mul_eq_abs {T g : ℝ → ℝ} (hT : Continuous T)
     (hTg : ∀ᵐ t, T t * g t = |T t|) {t₀ δ : ℝ} (hδ : 0 < δ)
@@ -314,10 +314,10 @@ theorem eq_zero_of_ae_mul_eq_abs {T g : ℝ → ℝ} (hT : Continuous T)
         (∀ᵐ t ∂(volume.restrict (Set.Ioo t₀ (t₀ + δ))), g t = 1))) :
     T t₀ = 0 := …
 
-/-- **Lemma B.5** (p. 28): let `T` be continuous, `g` measurable, both real and `2π`-periodic,
+/-- **Lemma B.4** (p. 27): let `T` be continuous, `g` measurable, both real and `2π`-periodic,
 `|g| ≤ 1`, with `(2π)⁻¹ ∫₀^{2π} T g = ‖T‖_{L¹}`.  Then `T g = |T|` a.e., and `T(t₀) = 0` at
 every point `t₀` where `g` jumps from `1` to `-1` or from `-1` to `1`. -/
-theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodic T (2 * π))
+theorem lemmaB_4 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodic T (2 * π))
     (hg : Measurable g) (hgp : Function.Periodic g (2 * π)) (hg1 : ∀ t, |g t| ≤ 1)
     (hTg : ∫ t in (0 : ℝ)..2 * π, T t * g t = ∫ t in (0 : ℝ)..2 * π, |T t|) :
     (∀ᵐ t, T t * g t = |T t|) ∧
@@ -331,29 +331,36 @@ theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodi
 
 ## 4. NOTEBOOK candidates
 
-* **N12-1 (G)** Line 1042.  *Printed:* "Since `|B_ρ(z)| ≤ ρ < 1`, there exists a constant
-  `M_ρ < 1` such that `|Re H(z)| ≤ M_ρ`."  *Correct:* true but not argued.  Explicitly,
+* **N12-1 (G)** Line 1020.  *Printed (November 30, line 1042):* "Since `|B_ρ(z)| ≤ ρ < 1`,
+  there exists a constant `M_ρ < 1` such that `|Re H(z)| ≤ M_ρ`."  *Correct:* true but not
+  argued.  Explicitly,
   `Re arctan w = ½ arg((1 + iw)/(1 − iw)) = ½ arctan(2 Re w / (1 − |w|²))` for `|w| < 1`, and
   `2s/(1 − s²)` increases in `s`, so `|Re arctan w| ≤ ½ arctan(2ρ/(1 − ρ²)) = arctan ρ` for
   `|w| ≤ ρ`; thus `M_ρ = (4/π) arctan ρ < 1`.  (Formalization: M05 `exists_abs_re_arctan_le`,
-  any proof.)
-* **N12-2 (T)** Line 1023.  "Choose `ρ` with `‖T_d(η)‖ < ρ < 1`": the scaling by `1/ρ` needs
-  `ρ > 0`, automatic since `‖T_d(η)‖ ≥ 0` (formalization: `ρ = (‖T_d(η)‖ + 1)/2`).
-* **N12-3 (G)** Lines 1047–1048: same gap as N08-8 (`arctan ∘ tan = id` only near `πμ/4`;
-  `arctan` analytic at `B_ρ(0) = b(0)`).
-* **N12-4 (S)** Line 1057: "Repeating the Fourier orthogonality argument in the proof of
-  Corollary 4.7" — formalized once for both (`weighted_sum_le_of_abs_re_le` with a bound `M` on
+  any proof.)  (Gap of the November 30 version, closed in the December 7 version, which adds at
+  line 1020 that `w ↦ |Re (4/π) arctan w|` is continuous and `< 1` on the compact disc
+  `|w| ≤ ρ`.)
+* **N12-2 (T)** Line 1001.  "Choose `ρ` with `‖T_d(η)‖ < ρ < 1`" (November 30 wording): the
+  scaling by `1/ρ` needs `ρ > 0`, automatic since `‖T_d(η)‖ ≥ 0` (formalization:
+  `ρ = (‖T_d(η)‖ + 1)/2`).  (Fixed in the December 7 version, line 999: "Choose `ρ > 0`".)
+* **N12-3 (G)** Lines 1025–1026: same gap as N08-8 (`arctan ∘ tan = id` only near `πμ/4`;
+  `arctan` analytic at `B_ρ(0) = b(0)`).  (Gap of the November 30 version, closed in the
+  December 7 version: line 1026 adds "as in the proof of Proposition 2.4, `(4/π) arctan b = h`
+  near `0`, and `arctan` is analytic at `B_ρ(0) = b(0)`".)
+* **N12-4 (S)** Line 1035: "Repeating the Fourier orthogonality argument in the proof of
+  Corollary 2.7" — formalized once for both (`weighted_sum_le_of_abs_re_le` with a bound `M` on
   `|Re H|`).
-* **N12-5 (D)** Lines 1916–1934 (Lemma B.5).  *Printed:* `T` continuous on `𝕋`, `g ∈ L^∞(𝕋)`,
+* **N12-5 (D)** Lines 1810–1828 (Lemma B.4).  *Printed:* `T` continuous on `𝕋`, `g ∈ L^∞(𝕋)`,
   conclusion a.e. on `𝕋`.  *Formalization:* `T`, `g` are `2π`-periodic functions on `ℝ`, the
   integrals are over `[0, 2π]` (unnormalized, both sides), and `T g = |T|` holds a.e. on `ℝ`;
   it is first obtained on `(0, 2π]` and transported by periodicity (`(0, 2π]` is a fundamental
   domain of `2πℤ`, Mathlib `isAddFundamentalDomain_Ioc`).  The jump hypotheses are a.e. on the
   one-sided intervals, as printed.
-* **N12-6 (G, minor)** Line 1961: "By continuity of `T`, we can pass from almost everywhere to
-  every `t`" uses that a nonempty open set has positive Lebesgue measure (Mathlib
+* **N12-6 (G, minor)** Line 1961 of the November 30 version (the December 7 version omits the
+  proof of Lemma B.4: "That is immediate", line 1833): "By continuity of `T`, we can pass from
+  almost everywhere to every `t`" uses that a nonempty open set has positive Lebesgue measure (Mathlib
   `Measure.eqOn_open_of_ae_eq`).
-* Checked, no issue: line 1073 (`T ≠ 0 ⇒ ‖T‖_{L¹} > 0` uses continuity of `T`;
+* Checked, no issue: line 1051 (`T ≠ 0 ⇒ ‖T‖_{L¹} > 0` uses continuity of `T`;
   M01 `integral_abs_realTrig_pos`).
 
 ## 5. Requests
@@ -361,7 +368,7 @@ theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodi
 All dependencies are proved on main (7a45335) with the forms of "Depends on"; nothing is requested
 from other owners.  No statement of `Rigidity.lean` changed in the fix pass; the M08 statement
 change of `weighted_sum_le_of_abs_re_le` (hypothesis `hk` removed, rv5 F2) only affects the call
-in §2.5.  **M13 (owner F)**: `lemma7_3`, `lemmaB_5` as pinned; the helpers of "Provides" are
+in §2.5.  **M13 (owner F)**: `lemma3_3`, `lemmaB_4` as pinned; the helpers of "Provides" are
 available.
 
 ## Changes after the quality pass

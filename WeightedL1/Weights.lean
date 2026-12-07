@@ -10,17 +10,17 @@ public import WeightedL1.Fourier
 /-!
 # M02. The weights `β_j(R)`
 
-Lemmas 2.1–2.3 and B.6 (paper §2 and Appendix A; blueprint M02).
+Lemmas A.1–A.3 and B.5 (paper §1 and Appendices A, B; blueprint M02).
 
 ## Main declarations
 
-* `lemma2_1_im`, `lemma2_1_symm`, `lemma2_1_norm_le`: the weights are real, symmetric and bounded
-  by `1` (Lemma 2.1).
-* `lemma2_2`: `‖R‖_{L¹} = ∑_j b_j β_j(R)` (Lemma 2.2), from the pairing identity
+* `lemmaA_1_im`, `lemmaA_1_symm`, `lemmaA_1_norm_le`: the weights are real, symmetric and bounded
+  by `1` (Lemma A.1).
+* `lemmaA_2`: `‖R‖_{L¹} = ∑_j b_j β_j(R)` (Lemma A.2), from the pairing identity
   `sum_coeff_mul_beta`.
-* `lemmaB_6`: the derivative of `ε ↦ |u + εv|` (Lemma B.6).
-* `lemma2_3`: `β_j(R)` is the first variation of the `L¹` norm in the direction `z^j`
-  (Lemma 2.3), by dominated convergence of the difference quotients `varQuot`.
+* `lemmaB_5`: the derivative of `ε ↦ |u + εv|` (Lemma B.5).
+* `lemmaA_3`: `β_j(R)` is the first variation of the `L¹` norm in the direction `z^j`
+  (Lemma A.3), by dominated convergence of the difference quotients `varQuot`.
 -/
 
 @[expose] public noncomputable section
@@ -58,7 +58,7 @@ theorem conj_beta (R : ℂ[X]) (j : ℕ) :
   refine congrArg ((2 * π : ℂ)⁻¹ * ·) (intervalIntegral.integral_congr fun t _ => ?_)
   simp only [map_mul, conj_exp_nat_mul, Complex.conj_conj]
 
-/-! ### Lemma 2.1 -/
+/-! ### Lemma A.1 -/
 
 /-- The reflection `t ↦ 2π - t` turns the integrand of `conj β_j(R)` into that of `β_j(R)` when
 `R` has real coefficients. -/
@@ -83,14 +83,14 @@ theorem conj_beta_eq_self {R : ℂ[X]} (hR : ∀ j, (R.coeff j).im = 0) (j : ℕ
   refine congrArg ((2 * π : ℂ)⁻¹ * ·) (intervalIntegral.integral_congr fun t _ => ?_)
   exact beta_integrand_two_pi_sub hR j t
 
-/-- **Lemma 2.1 (1)** (p. 3): the weights of a polynomial with real coefficients are real. -/
-theorem lemma2_1_im {R : ℂ[X]} (hR : ∀ j, (R.coeff j).im = 0) (j : ℕ) :
+/-- **Lemma A.1 (1)** (p. 24): the weights of a polynomial with real coefficients are real. -/
+theorem lemmaA_1_im {R : ℂ[X]} (hR : ∀ j, (R.coeff j).im = 0) (j : ℕ) :
     (beta R j).im = 0 := Complex.conj_eq_iff_im.mp (conj_beta_eq_self hR j)
 
 /-- The weights of a polynomial with real coefficients, as real numbers. -/
 theorem beta_eq_ofReal_re {R : ℂ[X]} (hR : ∀ j, (R.coeff j).im = 0) (j : ℕ) :
     beta R j = ((beta R j).re : ℂ) := by
-  exact Complex.ext (by simp) (by simp [lemma2_1_im hR j])
+  exact Complex.ext (by simp) (by simp [lemmaA_1_im hR j])
 
 /-- For a conjugate reciprocal `R`, `conj (ph (R(e^{it}))) = e^{-int} ph (R(e^{it}))`. -/
 theorem conj_ph_eval_circle_of_conjRecip_eq {n : ℕ} {R : ℂ[X]} (hc : conjRecip n R = R)
@@ -114,16 +114,16 @@ theorem beta_tsub_eq_conj {n : ℕ} {R : ℂ[X]} (hc : conjRecip n R = R) {j : �
   rw [conj_ph_eval_circle_of_conjRecip_eq hc, Nat.cast_sub hj, ← mul_assoc, ← Complex.exp_add]
   congr 2; ring
 
-/-- **Lemma 2.1 (2)** (p. 3): symmetry `β_{n-j}(R) = β_j(R)` for a palindromic polynomial of
+/-- **Lemma A.1 (2)** (p. 24): symmetry `β_{n-j}(R) = β_j(R)` for a palindromic polynomial of
 degree at most `n` with real coefficients. -/
-theorem lemma2_1_symm {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n)
+theorem lemmaA_1_symm {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ n, R.coeff (n - j) = R.coeff j) {j : ℕ}
     (hj : j ≤ n) :
     beta R (n - j) = beta R j := by
   exact (beta_tsub_eq_conj (conjRecip_eq_self hdeg hR hsymm) hj).trans (conj_beta_eq_self hR j)
 
-/-- **Lemma 2.1 (3)** (p. 3): `|β_j(R)| ≤ 1`, so that `β_j(R) ∈ [-1, 1]` by Lemma 2.1 (1). -/
-theorem lemma2_1_norm_le (R : ℂ[X]) (j : ℕ) : ‖beta R j‖ ≤ 1 := by
+/-- **Lemma A.1 (3)** (p. 24): `|β_j(R)| ≤ 1`, so that `β_j(R) ∈ [-1, 1]` by Lemma A.1 (1). -/
+theorem lemmaA_1_norm_le (R : ℂ[X]) (j : ℕ) : ‖beta R j‖ ≤ 1 := by
   unfold beta
   have hb : ‖∫ t in (0 : ℝ)..2 * π, exp (↑j * ↑t * I) * conj (ph (R.eval (exp (↑t * I))))‖ ≤
       1 * |2 * π - 0| := by
@@ -141,19 +141,19 @@ theorem lemma2_1_norm_le (R : ℂ[X]) (j : ℕ) : ‖beta R j‖ ≤ 1 := by
 
 /-- `|Re β_j(R)| ≤ 1`. -/
 theorem abs_re_beta_le_one (R : ℂ[X]) (j : ℕ) : |(beta R j).re| ≤ 1 := by
-  exact (Complex.abs_re_le_norm _).trans (lemma2_1_norm_le R j)
+  exact (Complex.abs_re_le_norm _).trans (lemmaA_1_norm_le R j)
 
 /-- The weights of a reference polynomial are real. -/
 theorem IsRefPoly.im_beta {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R) (j : ℕ) :
     (beta R j).im = 0 := by
-  exact lemma2_1_im hR.im_coeff j
+  exact lemmaA_1_im hR.im_coeff j
 
 /-- The weights of a reference polynomial are symmetric: `β_{n-j}(R) = β_j(R)`. -/
 theorem IsRefPoly.beta_symm {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R) {j : ℕ} (hj : j ≤ n) :
     beta R (n - j) = beta R j := by
-  exact lemma2_1_symm hR.natDegree_le hR.im_coeff hR.coeff_symm hj
+  exact lemmaA_1_symm hR.natDegree_le hR.im_coeff hR.coeff_symm hj
 
-/-! ### Lemma 2.2 -/
+/-! ### Lemma A.2 -/
 
 /-- The pairing identity: for `p` of degree at most `n`,
 `∑_{j=0}^n a_j β_j(R) = (2π)⁻¹ ∫₀^{2π} p(e^{it}) conj (ph (R(e^{it}))) dt`. -/
@@ -177,17 +177,17 @@ theorem sum_coeff_mul_beta {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (R : 
   refine Finset.sum_congr rfl fun j _ => ?_
   ring
 
-/-- **Lemma 2.2** (p. 3): `‖R‖_{L¹} = ∑_{j=0}^n b_j β_j(R)`. -/
-theorem lemma2_2 {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) :
+/-- **Lemma A.2** (p. 24): `‖R‖_{L¹} = ∑_{j=0}^n b_j β_j(R)`. -/
+theorem lemmaA_2 {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) :
     (l1Norm R : ℂ) = ∑ j ∈ Finset.range (n + 1), R.coeff j * beta R j := by
   rw [sum_coeff_mul_beta hdeg R, ofReal_l1Norm]
   simp_rw [mul_conj_ph]
 
-/-! ### Lemma B.6 -/
+/-! ### Lemma B.5 -/
 
-/-- **Lemma B.6** (p. 29): for `u + εv ≠ 0`,
+/-- **Lemma B.5** (p. 27): for `u + εv ≠ 0`,
 `d/dε |u + εv| = (Re(v conj u) + ε|v|²) / |u + εv|`. -/
-theorem lemmaB_6 {u v : ℂ} {ε : ℝ} (h : u + ε * v ≠ 0) :
+theorem lemmaB_5 {u v : ℂ} {ε : ℝ} (h : u + ε * v ≠ 0) :
     HasDerivAt (fun s : ℝ => ‖u + s * v‖) (((v * conj u).re + ε * ‖v‖ ^ 2) / ‖u + ε * v‖) ε := by
   have hf : HasDerivAt (fun s : ℝ => u + (s : ℂ) * v) v ε := by
     simpa using ((hasDerivAt_id ε).ofReal_comp.mul_const v).const_add u
@@ -206,9 +206,9 @@ theorem lemmaB_6 {u v : ℂ} {ε : ℝ} (h : u + ε * v ≠ 0) :
     norm_cast
   rw [this]; field_simp
 
-/-! ### Lemma 2.3 -/
+/-! ### Lemma A.3 -/
 
-/-- The difference quotient `(|R(e^{it}) + ε e^{ijt}| - |R(e^{it})|) / ε` of Lemma 2.3
+/-- The difference quotient `(|R(e^{it}) + ε e^{ijt}| - |R(e^{it})|) / ε` of Lemma A.3
 (equal to `0` at `ε = 0`). -/
 def varQuot (R : ℂ[X]) (j : ℕ) (ε t : ℝ) : ℝ :=
   ε⁻¹ * (‖R.eval (exp (↑t * I)) + (ε : ℂ) * exp (↑j * ↑t * I)‖ - ‖R.eval (exp (↑t * I))‖)
@@ -251,11 +251,11 @@ theorem abs_varQuot_le_one (R : ℂ[X]) (j : ℕ) (ε t : ℝ) : |varQuot R j ε
   calc |ε|⁻¹ * _ ≤ |ε|⁻¹ * |ε| := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr (abs_nonneg _))
     _ = 1 := inv_mul_cancel₀ (abs_ne_zero.mpr hε)
 
-/-- Pointwise limit of the difference quotients where `R(e^{it}) ≠ 0` (Lemma B.6 at `ε = 0`). -/
+/-- Pointwise limit of the difference quotients where `R(e^{it}) ≠ 0` (Lemma B.5 at `ε = 0`). -/
 theorem tendsto_varQuot {R : ℂ[X]} {j : ℕ} {t : ℝ} (ht : R.eval (exp (↑t * I)) ≠ 0) :
     Tendsto (fun ε => varQuot R j ε t) (𝓝[≠] 0)
       (𝓝 ((exp (↑j * ↑t * I) * conj (ph (R.eval (exp (↑t * I))))).re)) := by
-  have h := lemmaB_6 (u := R.eval (exp (↑t * I))) (v := exp (↑j * ↑t * I)) (ε := 0)
+  have h := lemmaB_5 (u := R.eval (exp (↑t * I))) (v := exp (↑j * ↑t * I)) (ε := 0)
     (by simpa using ht)
   simp only [Complex.ofReal_zero, zero_mul, add_zero, zero_mul] at h
   rw [re_mul_conj_ph]
@@ -276,10 +276,10 @@ theorem integral_re_beta_integrand (R : ℂ[X]) (j : ℕ) :
   have : (2 * π : ℂ)⁻¹ = (((2 * π)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
   rw [this, Complex.re_ofReal_mul]
 
-/-- **Lemma 2.3** (p. 3): `β_j(R)` is the first variation of the `L¹` norm in the direction
+/-- **Lemma A.3** (p. 24): `β_j(R)` is the first variation of the `L¹` norm in the direction
 `z^j`: `d/dε ‖R + ε z^j‖_{L¹} = β_j(R)` at `ε = 0` (the real part, `β_j(R)` being real when `R`
 has real coefficients). -/
-theorem lemma2_3 {R : ℂ[X]} (hR : R ≠ 0) (j : ℕ) :
+theorem lemmaA_3 {R : ℂ[X]} (hR : R ≠ 0) (j : ℕ) :
     HasDerivAt (fun ε : ℝ => l1Norm (R + C (ε : ℂ) * X ^ j)) (beta R j).re 0 := by
   rw [hasDerivAt_iff_tendsto_slope, funext (slope_l1Norm_eq R j), ← integral_re_beta_integrand]
   refine Tendsto.const_mul _ ?_

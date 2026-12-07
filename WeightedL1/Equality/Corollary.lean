@@ -9,14 +9,14 @@ public import WeightedL1.Equality.Even
 public import WeightedL1.Equality.Odd
 
 /-!
-# M13, part 4. Corollary 1.2
+# M13, part 4. Theorem 1.2
 
-The equality case and the uniqueness statement of Corollary 1.2 (blueprint M13, §10; TeX lines
-1495–1616).  The inequality (1.4) is `corollary7_2` (M11).  With `|a_j| ≥ 1`, equality
-`‖p‖_{L¹} = ‖D_n‖_{L¹}` forces `|a_j| = 1` and equality in (1.3); then every `Q_θ` attains
-equality in Proposition 5.1 (`l1Norm_Qθ_eq_weightedCoeff_of_eq`, M10: the defect `E(θ)` vanishes);
-at the `θ₀` killing the constant coefficient of `Q_{θ₀}`, Lemmas 7.5/7.7 force `Q_{θ₀} = 0`, i.e.
-`p^* = -e^{-iθ₀} p` (`conjRecip_eq_of_Qθ_eq_zero`, M10), and Lemmas 7.5/7.7 applied to `λ p`,
+The equality case and the uniqueness statement of Theorem 1.2 (blueprint M13, §10; TeX lines
+1484–1604).  The inequality (1.3) is `corollary3_2` (M11).  With `|a_j| ≥ 1`, equality
+`‖p‖_{L¹} = ‖D_n‖_{L¹}` forces `|a_j| = 1` and equality in (1.6); then every `Q_θ` attains
+equality in Proposition 2.8 (`l1Norm_Qθ_eq_weightedCoeff_of_eq`, M10: the defect `E(θ)` vanishes);
+at the `θ₀` killing the constant coefficient of `Q_{θ₀}`, Lemmas 3.5/3.7 force `Q_{θ₀} = 0`, i.e.
+`p^* = -e^{-iθ₀} p` (`conjRecip_eq_of_Qθ_eq_zero`, M10), and Lemmas 3.5/3.7 applied to `λ p`,
 `λ² = -e^{-iθ₀}`, conclude.
 -/
 
@@ -29,8 +29,8 @@ namespace WL1
 
 /-! ### Preliminaries -/
 
-/-- Equality in (1.4) forces `|a_j| = 1` (7.26) and equality in (1.3) (7.27)
-(TeX lines 1502–1511). -/
+/-- Equality in (1.3) forces `|a_j| = 1` (3.25) and equality in (1.6) (3.26)
+(TeX lines 1491–1500). -/
 theorem norm_coeff_eq_one_of_l1Norm_eq {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) (h : l1Norm p = l1Norm (dirichlet n)) :
     (∀ j ≤ n, ‖p.coeff j‖ = 1) ∧
@@ -57,8 +57,8 @@ theorem norm_coeff_eq_one_of_l1Norm_eq {n : ℕ} {p : ℂ[X]} (hp : p.natDegree 
   · exact absurd h (hb j hj).ne'
   · linarith
 
-/-- Lemmas 7.5 and 7.7 together: for `n ≥ 1`, a nonzero conjugate reciprocal `p` attaining
-equality in Proposition 5.1 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
+/-- Lemmas 3.5 and 3.7 together: for `n ≥ 1`, a nonzero conjugate reciprocal `p` attaining
+equality in Proposition 2.8 for `R = D_n` is `c D_n(e^{iθ} z)`, `c ≠ 0`. -/
 theorem eq_const_mul_dirichlet_of_conjRecip {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip n p = p)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
@@ -66,12 +66,12 @@ theorem eq_const_mul_dirichlet_of_conjRecip {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]
       ∀ z, p.eval z = c * (dirichlet n).eval (exp ((θ : ℂ) * I) * z) := by
   have hp : p.natDegree ≤ n := natDegree_le_of_conjRecip_eq hpc
   obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · exact lemma7_5 (by omega) hp0 hp hpc heq
-  · exact lemma7_7 hp0 hp hpc heq
+  · exact lemma3_5 (by omega) hp0 hp hpc heq
+  · exact lemma3_7 hp0 hp hpc heq
 
 /-! ### The vanishing `Q_{θ₀} = 0` -/
 
-/-- `Q_{θ₀} = 0` for `e^{iθ₀} = -a_0 / conj(a_n)` (TeX lines 1557–1572, with `j = 0`). -/
+/-- `Q_{θ₀} = 0` for `e^{iθ₀} = -a_0 / conj(a_n)` (TeX lines 1546–1561, with `j = 0`). -/
 theorem exists_Qθ_eq_zero {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (h1 : ∀ j ≤ n, ‖p.coeff j‖ = 1)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
@@ -91,7 +91,7 @@ theorem exists_Qθ_eq_zero {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegr
   refine ⟨Complex.arg (-p.coeff 0 / conj (p.coeff n)), ?_⟩
   by_contra hQ
   have hE := l1Norm_Qθ_eq_weightedCoeff_of_eq (isRefPoly_dirichlet n)
-    (fun j hj => (lemma7_1_pos hj).le) hp heq (Complex.arg (-p.coeff 0 / conj (p.coeff n)))
+    (fun j hj => (lemma3_1_pos hj).le) hp heq (Complex.arg (-p.coeff 0 / conj (p.coeff n)))
   obtain ⟨c, hc, τ, hz⟩ := eq_const_mul_dirichlet_of_conjRecip hn hQ (conjRecip_Qθ hp _) hE
   have h0 := hz 0
   rw [mul_zero, eval_dirichlet_zero, mul_one, ← Polynomial.coeff_zero_eq_eval_zero,
@@ -102,7 +102,7 @@ theorem exists_Qθ_eq_zero {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegr
   ring
 
 /-- With `λ = e^{i(π - θ₀)/2}` (so `λ² = -e^{-iθ₀}`), `λ p` is conjugate reciprocal
-(TeX lines 1579–1584). -/
+(TeX lines 1568–1573). -/
 theorem conjRecip_rotate_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h : Qθ n p θ₀ = 0) :
     conjRecip n (C (exp ((((π - θ₀) / 2 : ℝ) : ℂ) * I)) * p) =
       C (exp ((((π - θ₀) / 2 : ℝ) : ℂ) * I)) * p := by
@@ -118,9 +118,9 @@ theorem conjRecip_rotate_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h 
     ring
   rw [conjRecip_C_mul, conjRecip_eq_of_Qθ_eq_zero h, ← mul_assoc, ← Polynomial.C_mul, hlam]
 
-/-! ### Corollary 1.2 -/
+/-! ### Theorem 1.2 -/
 
-/-- If `p(z) = c D_n(e^{iτ} z)` and `|a_0| = 1`, then `|c| = 1` (TeX line 1597). -/
+/-- If `p(z) = c D_n(e^{iτ} z)` and `|a_0| = 1`, then `|c| = 1` (TeX line 1586). -/
 theorem exists_unimodular_of_eval_eq {n : ℕ} {p : ℂ[X]} {c : ℂ} {τ : ℝ}
     (h0 : ‖p.coeff 0‖ = 1)
     (h : ∀ z, p.eval z = c * (dirichlet n).eval (exp ((τ : ℂ) * I) * z)) :
@@ -138,7 +138,7 @@ theorem exists_unimodular_of_eval_eq {n : ℕ} {p : ℂ[X]} {c : ℂ} {τ : ℝ}
   exact h z
 
 /-- The forward direction of the equality case for `n = 0`. -/
-theorem corollary1_2_forward_zero {p : ℂ[X]} (hp : p.natDegree ≤ 0) (h1 : ‖p.coeff 0‖ = 1) :
+theorem theorem1_2_forward_zero {p : ℂ[X]} (hp : p.natDegree ≤ 0) (h1 : ‖p.coeff 0‖ = 1) :
     ∃ γ τ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet 0).eval (exp ((τ : ℂ) * I) * z) := by
   have hp' := Polynomial.eq_C_of_natDegree_le_zero hp
   refine ⟨Complex.arg (p.coeff 0), 0, fun z => ?_⟩
@@ -151,8 +151,8 @@ theorem corollary1_2_forward_zero {p : ℂ[X]} (hp : p.natDegree ≤ 0) (h1 : �
   rw [hev, he]
   simp [eval_dirichlet]
 
-/-- The forward direction of the equality case for `n ≥ 1` (TeX lines 1502–1600). -/
-theorem corollary1_2_forward_of_pos {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
+/-- The forward direction of the equality case for `n ≥ 1` (TeX lines 1491–1589). -/
+theorem theorem1_2_forward_of_pos {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (h1 : ∀ j ≤ n, ‖p.coeff j‖ = 1)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖) :
     ∃ γ τ : ℝ, ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z) := by
@@ -180,9 +180,9 @@ theorem corollary1_2_forward_of_pos {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : 
       rw [mul_assoc, ← this, ← mul_assoc, inv_mul_cancel₀ hlam0, one_mul]
   exact ⟨γ, τ, hγ⟩
 
-/-- **Corollary 1.2** (p. 2), equality case: if `|a_j| ≥ 1` for `0 ≤ j ≤ n`, then
+/-- **Theorem 1.2** (p. 1), equality case: if `|a_j| ≥ 1` for `0 ≤ j ≤ n`, then
 `‖p‖_{L¹} = ‖D_n‖_{L¹}` if and only if `p(z) = e^{iγ} D_n(e^{iτ} z)` for some `γ, τ ∈ ℝ`. -/
-theorem corollary1_2_eq_iff {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
+theorem theorem1_2_eq_iff {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) :
     l1Norm p = l1Norm (dirichlet n) ↔
       ∃ γ τ : ℝ, ∀ z, p.eval z = exp (↑γ * I) * (dirichlet n).eval (exp (↑τ * I) * z) := by
@@ -190,13 +190,13 @@ theorem corollary1_2_eq_iff {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
   · intro h
     obtain ⟨h1, heq⟩ := norm_coeff_eq_one_of_l1Norm_eq hp ha h
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · exact corollary1_2_forward_zero hp (h1 0 le_rfl)
-    · exact corollary1_2_forward_of_pos hn hp h1 heq
+    · exact theorem1_2_forward_zero hp (h1 0 le_rfl)
+    · exact theorem1_2_forward_of_pos hn hp h1 heq
   · rintro ⟨γ, τ, h⟩
     rw [l1Norm_eq_of_eval_eq h, Complex.norm_exp_ofReal_mul_I, one_mul]
 
 /-- If `p(z) = e^{iγ} D_n(e^{iτ} z)`, `n ≥ 1` and `a_0 = a_1 = 1`, then `p = D_n`
-(TeX lines 1608–1615). -/
+(TeX lines 1596–1603). -/
 theorem eq_dirichlet_of_eval_eq {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} {γ τ : ℝ}
     (h : ∀ z, p.eval z = exp ((γ : ℂ) * I) * (dirichlet n).eval (exp ((τ : ℂ) * I) * z))
     (h0 : p.coeff 0 = 1) (h1 : p.coeff 1 = 1) : p = dirichlet n := by
@@ -217,14 +217,14 @@ theorem eq_dirichlet_of_eval_eq {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} {γ τ : �
   rw [hp, hγ, hτ]
   simp
 
-/-- **Corollary 1.2** (p. 2), uniqueness: for `n ≥ 1`, if `|a_j| ≥ 1` and `a_0 = a_1 = 1`, the
+/-- **Theorem 1.2** (p. 1), uniqueness: for `n ≥ 1`, if `|a_j| ≥ 1` and `a_0 = a_1 = 1`, the
 Dirichlet kernel is the only minimizer. -/
-theorem corollary1_2_unique {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
+theorem theorem1_2_unique {n : ℕ} (hn : 1 ≤ n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) (h0 : p.coeff 0 = 1) (h1 : p.coeff 1 = 1) :
     l1Norm p = l1Norm (dirichlet n) ↔ p = dirichlet n := by
   constructor
   · intro h
-    obtain ⟨γ, τ, hz⟩ := (corollary1_2_eq_iff hp ha).mp h
+    obtain ⟨γ, τ, hz⟩ := (theorem1_2_eq_iff hp ha).mp h
     exact eq_dirichlet_of_eval_eq hn hz h0 h1
   · rintro rfl; rfl
 

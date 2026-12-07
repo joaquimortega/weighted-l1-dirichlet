@@ -21,16 +21,22 @@ ships it as `lake comparator`. For every theorem listed in `config.json` it chec
 
 ## The 30 theorems
 
+Numbering of the paper's version of December 7, 2026 (the correspondence with the earlier numbering is in
+`../blueprint/NUMBERING.md`). The order is that of `statements.lean`.
+
 | Lean (`WL1.…`) | Paper |
 |---|---|
-| `theorem1_1`, `theorem1_1_weighted`, `theorem1_1_eq` | Theorem 1.1: the equivalence (1) ⟺ (2), the weighted inequality (1.3) (= Proposition 6.2), equality for `p = R` |
-| `corollary7_2`, `corollary1_2_eq_iff`, `corollary1_2_unique` | Corollary 1.2 (= Corollary 7.2 for the inequality): the Dirichlet kernel minimizes `‖p‖_{L¹}` among `|a_j| ≥ 1`; equality iff `p(z) = e^{iγ}D_n(e^{iτ}z)`; uniqueness with `a_0 = a_1 = 1` |
-| `lemma2_1_im`, `lemma2_1_symm`, `lemma2_1_norm_le`, `lemma2_2`, `lemma2_3` | Lemmas 2.1–2.3 (the weights `β_j(R)`) |
-| `theorem4_2` | Theorem 4.2, Carathéodory–Fejér (cited in the paper, proved here by the Schur algorithm) |
-| `proposition4_3`, `proposition4_4`, `corollary4_7` | Propositions 4.3, 4.4, Corollary 4.7 (stated without the unnecessary hypothesis `σ̂(0) < 1`) |
-| `proposition5_1`, `lemma6_1` | Proposition 5.1 (conjugate reciprocal polynomials), Lemma 6.1 (averaging `Q_θ`) |
-| `lemma7_1`, `lemma7_1_pos`, `lemma7_3`, `lemma7_4`, `lemma7_5`, `lemma7_6`, `lemma7_7` | Lemma 7.1 (weights of `D_n`, positivity), Lemmas 7.3–7.7 (rigidity, phase rigidity, equality cases, Toeplitz parity) |
-| `lemmaB_1` … `lemmaB_6` | Appendix B: the strip map, compositions, the matrix equality lemma, the averaged modulus, sign-change rigidity, the derivative of the modulus |
+| `theorem2_2` | Theorem 2.2, Carathéodory–Fejér (cited in the paper, proved here by the Schur algorithm) |
+| `proposition2_3`, `proposition2_4`, `corollary2_7` | Propositions 2.3, 2.4 and Corollary 2.7 (§2.1, the bounded test function) |
+| `proposition2_8` | Proposition 2.8 (§2.2, conjugate reciprocal polynomials) |
+| `lemma2_9` | Lemma 2.9 (§2.3, averaging over `Q_θ`) |
+| `theorem1_3`, `theorem1_3_weighted`, `theorem1_3_eq` | Theorem 1.3: the equivalence (1) ⟺ (2), the weighted inequality (1.6) (= Proposition 2.10), equality for `p = R` |
+| `lemma3_1`, `lemma3_1_pos` | Lemma 3.1: the weights of `D_n` and their positivity |
+| `corollary3_2`, `theorem1_2_eq_iff`, `theorem1_2_unique` | Theorem 1.2 (Corollary 3.2 is its inequality (1.3)): the Dirichlet kernel minimizes `‖p‖_{L¹}` among `|a_j| ≥ 1`; equality iff `p(z) = e^{iγ}D_n(e^{iτ}z)`; uniqueness with `a_0 = a_1 = 1` |
+| `lemma3_3`, `lemma3_4`, `lemma3_5`, `lemma3_6`, `lemma3_7` | Lemmas 3.3–3.7 (rigidity, phase rigidity, even equality case, Toeplitz parity, odd equality case) |
+| `lemmaA_1_im`, `lemmaA_1_symm`, `lemmaA_1_norm_le`, `lemmaA_2`, `lemmaA_3` | Lemmas A.1–A.3 (the weights `β_j(R)`; the paper omits the proof of Lemma A.1) |
+| `strip_conformal` | the conformal equivalence `Φ(w) = tan(πw/4)` between the strip and the disc, (2.5), which the paper uses without proof in §2.1.2 |
+| `lemmaB_1` … `lemmaB_5` | Lemmas B.1–B.5: compositions, the matrix equality lemma, the averaged modulus, sign-change rigidity, the derivative of the modulus (the paper gives no proof of B.3 and B.4) |
 
 ## How to run
 

@@ -6,25 +6,28 @@ version: "v0.4"
 project:
   name: "A weighted L¹ lower bound for polynomials (the Dirichlet kernel minimizes the L¹ norm)"
   description: >-
-    A Lean 4 / Mathlib formalization of the manuscript "A weighted L¹ lower bound for polynomials"
-    (dated November 30, 2026).
+    A Lean 4 / Mathlib formalization of the paper "A weighted L¹ lower bound for polynomials" by
+    J. Gómez-Serrano, J. Ortega-Cerdà and Z. Tamura (version of December 7, 2026, whose numbering is
+    used throughout; the formalization was written from the version of November 30, 2026, see
+    blueprint/NUMBERING.md).
 
     Setting. R(z) = ∑_{j≤n} b_j z^j is a nonzero palindromic polynomial with b_j = b_{n−j} ≥ 0, and
     β_j(R) = (2π)⁻¹ ∫ e^{ijt} conj(R(e^{it}))/|R(e^{it})| dt are its weights (the first variation of
     the normalized L¹ norm on the unit circle in the direction z^j).
 
     Main results (all formalized and proved):
-      - Theorem 1.1: β_j(R) ≥ 0 for all j iff every p = ∑ a_j z^j with |a_j| ≥ b_j has
-        ‖p‖_{L¹} ≥ ‖R‖_{L¹}; then ‖p‖_{L¹} ≥ ∑ β_j(R)|a_j| for every p of degree ≤ n (a finite-degree
-        Hardy–Littlewood–Fejér inequality), with equality for p = R.
-      - Corollary 1.2: among polynomials of degree n with coefficients of modulus ≥ 1, the minimum of
+      - Theorem 1.2: among polynomials of degree n with coefficients of modulus ≥ 1, the minimum of
         the L¹ norm is attained exactly at e^{iγ} D_n(e^{iτ} z), D_n the Dirichlet kernel; with
         a_0 = a_1 = 1 the Dirichlet kernel is the unique minimizer.
-      - The supporting results: Lemmas 2.1–2.3 (weights), the Carathéodory–Fejér theorem (Theorem 4.2,
-        cited in the paper, proved here by the Schur algorithm), Propositions 4.3, 4.4, Corollary 4.7
-        (duality with bounded analytic test functions), Proposition 5.1 (conjugate reciprocal
-        polynomials), Lemma 6.1, Lemma 7.1 (explicit weights of D_n), Lemmas 7.3–7.7 (rigidity and the
-        equality cases) and Lemmas B.1–B.6.
+      - Theorem 1.3: β_j(R) ≥ 0 for all j iff every p = ∑ a_j z^j with |a_j| ≥ b_j has
+        ‖p‖_{L¹} ≥ ‖R‖_{L¹}; then ‖p‖_{L¹} ≥ ∑ β_j(R)|a_j| for every p of degree ≤ n (a finite-degree
+        Hardy–Littlewood–Fejér inequality), with equality for p = R.
+      - The supporting results: the Carathéodory–Fejér theorem (Theorem 2.2, cited in the paper,
+        proved here by the Schur algorithm), Propositions 2.3, 2.4, Corollary 2.7 (duality with bounded
+        analytic test functions), Proposition 2.8 (conjugate reciprocal polynomials), Lemma 2.9,
+        Lemma 3.1 (explicit weights of D_n), Lemmas 3.3–3.7 (rigidity and the equality cases),
+        Lemmas A.1–A.3 (weights), Lemmas B.1–B.5, and the conformal equivalence between the strip and
+        the disc that the paper uses without proof.
   authors:
     - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
     - "Joaquim Ortega-Cerdà (direction)"
@@ -37,20 +40,24 @@ repository:
 
 sources:
   - title: "A weighted L¹ lower bound for polynomials"
-    authors: []
-    id: "unpublished manuscript dated November 30, 2026 (TeX file main.tex, 1989 lines; sha256 dd7cf49e51fc3086dab743343ad0c4648a24d51e63edeb313957ba518fb06954)"
+    authors: ["Javier Gómez-Serrano", "Joaquim Ortega-Cerdà", "Zen Tamura"]
+    id: "manuscript, version of December 7, 2026 (TeX source 1857 lines; sha256 7c6b78cc9a0db74f22f4fb37838ab2d524d9a7f5202ac5e316c706bc61299371)"
     type: "article (manuscript)"
-    location: "Theorem 1.1, Corollary 1.2, Lemmas 2.1–2.3, Theorem 4.2–Corollary 4.7, Proposition 5.1, Lemma 6.1, Proposition 6.2, Lemma 7.1–Lemma 7.7, Appendices A and B"
+    location: "Theorems 1.2 and 1.3, Theorem 2.2–Proposition 2.10, Lemma 3.1–Lemma 3.7, Appendices A and B"
     relationship: "formalizes"
     note: >-
-      The manuscript has no author line. The source file is kept locally only (literature/, not
-      committed). Page and line references in the notebook are to this snapshot.
-    author_endorsement: "n/a"
+      The formalization was written from the version of November 30, 2026 (sha256
+      dd7cf49e51fc3086dab743343ad0c4648a24d51e63edeb313957ba518fb06954) and updated to the numbering
+      of the version of December 7, 2026, which reorders the material and has the same theorems
+      (blueprint/NUMBERING.md). The source files are kept locally only (literature/, not committed).
+      Statement, equation, page and line references in the repository are to the December 7 version.
+      The AI statement of the paper refers to this repository.
+    author_endorsement: "participated"
   - title: "Carathéodory–Fejér interpolation (Schur's criterion)"
     authors: ["D. Sarason", "J. Agler", "J. E. McCarthy"]
     id: "D. Sarason, Generalized interpolation in H^∞, Trans. Amer. Math. Soc. 127 (1967); J. Agler and J. E. McCarthy, Pick Interpolation and Hilbert Function Spaces, AMS 2002"
     type: "article / book"
-    location: "cited as Theorem 4.2 of the manuscript"
+    location: "cited as Theorem 2.2 of the manuscript"
     relationship: "independently-proves"
     note: "Cited without proof in the manuscript; proved in this project by the Schur algorithm (WeightedL1/CaratheodoryFejer.lean)."
     author_endorsement: "n/a"
@@ -63,51 +70,52 @@ classification:
 
 status:
   scope: >-
-    Everything numbered in §§1–7 and Appendices A–B of the manuscript, including the
-    Carathéodory–Fejér theorem it only cites. Not formalized: Remark 1.3 (Hardy's inequality and the
-    asymptotics ‖D_n‖_{L¹} = (4/π²) log n + O(1), quoted from the literature) and the historical
-    remarks of the introduction.
+    Every result of the paper (Theorems 1.2 and 1.3, everything numbered in §§2–3 and Appendices
+    A–B), including the Carathéodory–Fejér theorem it only cites and the statements it gives without
+    proof. Not formalized: the statements quoted from the literature in the introduction
+    (Conjecture 1.1, the inequality (1.2), Remark 1.4 with Hardy's inequality and the asymptotics
+    ‖D_n‖_{L¹} = (4/π²) log n + O(1)) and the historical remarks.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "WL1.theorem1_1"
+    - declaration: "WL1.theorem1_3"
       file: "WeightedL1/Arbitrary.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
-    - declaration: "WL1.theorem1_1_weighted"
+    - declaration: "WL1.theorem1_3_weighted"
       file: "WeightedL1/Arbitrary.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
-    - declaration: "WL1.theorem1_1_eq"
+    - declaration: "WL1.theorem1_3_eq"
       file: "WeightedL1/Arbitrary.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
-    - declaration: "WL1.corollary7_2"
+    - declaration: "WL1.corollary3_2"
       file: "WeightedL1/Dirichlet.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
-    - declaration: "WL1.corollary1_2_eq_iff"
+    - declaration: "WL1.theorem1_2_eq_iff"
       file: "WeightedL1/Equality/Corollary.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
-    - declaration: "WL1.corollary1_2_unique"
+    - declaration: "WL1.theorem1_2_unique"
       file: "WeightedL1/Equality/Corollary.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
-    - declaration: "WL1.theorem4_2"
+    - declaration: "WL1.theorem2_2"
       file: "WeightedL1/CaratheodoryFejer.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -139,11 +147,13 @@ automation:
         The user asked for a blueprint/scaffold separated in modules with detailed proofs, Lean
         statements and explicit dependencies; a git repository; review by independent agents;
         implementation by cheap agents; a notebook of mistakes, clarifications and simplifications;
-        a corrected TeX version with minimal changes and a red-marked version (only the clean PDF
-        committed); linter warnings fixed, not suppressed; comparator; formalization.yaml; a final pass
-        with the Tau Ceti quality filters; a private GitHub repository; the latest Lean version (v4.36.0,
-        the latest stable release). The user allowed the use of the Tau Ceti library; it was consulted
-        but nothing was vendored (Mathlib sufficed).
+        a corrected TeX version with minimal changes and a red-marked version (made from the
+        November 30 version; kept locally, superseded by the December 7 version of the paper); linter
+        warnings fixed, not suppressed; comparator; formalization.yaml; a final pass with the Tau Ceti
+        quality filters; a private GitHub repository; the latest Lean version (v4.36.0, the latest
+        stable release). The user allowed the use of the Tau Ceti library; it was consulted but nothing
+        was vendored (Mathlib sufficed). On 2026-12-07 the user supplied the December 7 version of the
+        paper (same theorems, new order) and asked to update the numbering and re-check the notebook.
   spend_usd: "not tracked (subscription usage)"
   notes: >-
     Process. The coordinator wrote Defs.lean, pinned the Lean statements of all 30 main results
@@ -155,54 +165,66 @@ automation:
     statement changed during implementation. The quality pass removed Mathlib and project duplicates,
     dropped derivable hypotheses from helper lemmas and split the three proofs over 50 lines; its
     statement changes (helpers only) are listed in scripts/check_statements.py (APPROVED). No main
-    statement changed after the freeze.
+    statement changed after the freeze. On 2026-12-07 the repository was moved to the numbering of
+    the paper's version of December 7, 2026 (blueprint/NUMBERING.md): declarations named after the
+    paper's numbers were renamed, docstrings, blueprint and notebook updated, the notebook re-audited
+    against the new text; names and docstrings only, no statement changed.
 
 fidelity:
   divergences: >-
-    Statements are at least as general as the paper's (the 30 main statements keep the paper's
-    hypotheses even where one is derivable from the others, NOTEBOOK N-75–N-77): Lemma 2.1(1) needs only real coefficients and
-    (3) holds for every R; Lemma 2.2 holds for every R of degree ≤ n; Lemma 2.3 holds for every nonzero
-    R (derivative Re β_j); Proposition 4.3/4.4 drop hypotheses implied by the others; Corollary 4.7 is
-    stated without σ̂(0) < 1; Lemma 7.4 assumes x < π/2 instead of x < π/4; Lemma B.5 is stated for
-    2π-periodic functions on ℝ. Conventions: β_j(R) is complex-valued as in (1.2) (Lemma 2.1 proves it
-    real) and "β_j ≥ 0" is ComplexOrder; R/|R| is ph ∘ R with ph 0 = 0; Taylor coefficients are
-    iteratedDeriv k F 0 / k!; σ is a measurable real function with |σ| ≤ 1 everywhere (not an L^∞
-    class). Proof routes: Herglotz integral for H_*; jets (big-O at 0) instead of power-series
-    composition; Schur algorithm for Carathéodory–Fejér; induction for Lemma 7.4. Errata, gaps and
-    simplifications found in the source are recorded in NOTEBOOK.md (77 entries, no erratum); a
-    corrected version of the paper is in fixed/weighted_l1_fixed.pdf.
+    Theorems 1.2 and 1.3 are formalized as printed. Statements of auxiliary results are at least as
+    general as the paper's (the 30 main statements keep the paper's hypotheses even where one is
+    derivable from the others, NOTEBOOK N-75–N-77): Lemma A.1(1) needs only real coefficients and (3)
+    holds for every R; Lemma A.2 holds for every R of degree ≤ n; Lemma A.3 holds for every nonzero R
+    (derivative Re β_j); Propositions 2.3 and 2.4 drop hypotheses implied by the others; Lemma 3.4
+    assumes x < π/2 instead of x < π/4; Lemma B.4 is stated for 2π-periodic functions on ℝ.
+    Conventions: β_j(R) is complex-valued as in (1.5) (Lemma A.1 proves it real) and "β_j ≥ 0" is
+    ComplexOrder; R/|R| is ph ∘ R with ph 0 = 0; Taylor coefficients are iteratedDeriv k F 0 / k!; σ is
+    a measurable real function with |σ| ≤ 1 everywhere (not an L^∞ class). Proof routes: Herglotz
+    integral for H_*; jets (big-O at 0) instead of power-series composition; Schur algorithm for
+    Carathéodory–Fejér; induction for Lemma 3.4. Proved here and not in the paper: Theorem 2.2
+    (cited), the conformal equivalence between the strip and the disc (used without proof),
+    Lemmas A.1, B.3 and B.4 (proofs omitted). All differences are recorded in NOTEBOOK.md (47
+    entries; no statement of the paper is false). The first edition of the notebook (77 entries on
+    the version of November 30, 2026) also listed gaps and typos; the version of December 7 adopts
+    25 of them and makes 9 moot.
 
 review:
   status: "agent-reviewed"
   reviewers:
     - "seven independent referee agents (Claude Opus 5.5) on the blueprint and scaffold (reviews/)"
-    - "an independent auditor agent on the corrected paper"
+    - "an independent auditor agent on the corrected version of the November 30 text (kept locally, superseded)"
     - "lake comparator (Lean kernel) on the 30 main results"
   notes: >-
     The main statements were written by the coordinator and checked for faithfulness by the referees
-    against the source TeX before the freeze; the Lean kernel checks the proofs. The formalization was
-    directed by J. Ortega-Cerdà; the manuscript snapshot has no author line, so its authorship is not
-    recorded here.
+    against the source TeX (version of November 30, 2026) before the freeze; the Lean kernel checks
+    the proofs. On 2026-12-07 the statements of the December 7 version were compared with those of
+    the November 30 version (identical in substance; Corollary 2.7 and Lemma A.3 were reworded along
+    the lines of the notebook) and every notebook entry was re-audited against the new text by three
+    independent agents. The formalization was directed by J. Ortega-Cerdà, one of the authors of the
+    paper.
 
 alignment:
   namespace: "WL1"
   statements:
-    - {source: "Theorem 1.1", lean: "WL1.theorem1_1, WL1.theorem1_1_weighted, WL1.theorem1_1_eq", module: "WeightedL1/Arbitrary.lean", status: "proved"}
-    - {source: "Corollary 1.2", lean: "WL1.corollary7_2, WL1.corollary1_2_eq_iff, WL1.corollary1_2_unique", module: "WeightedL1/Dirichlet.lean, WeightedL1/Equality/Corollary.lean", status: "proved"}
-    - {source: "Remark 1.3", lean: "", module: "", status: "not-formalized", note: "quoted from the literature"}
-    - {source: "Lemmas 2.1–2.3 (Appendix A)", lean: "WL1.lemma2_1_im, WL1.lemma2_1_symm, WL1.lemma2_1_norm_le, WL1.lemma2_2, WL1.lemma2_3", module: "WeightedL1/Weights.lean", status: "proved"}
-    - {source: "Definition 3.1, Definition 4.1", lean: "WL1.conjRecip, WL1.SchurClass", module: "WeightedL1/Defs.lean", status: "proved"}
-    - {source: "Theorem 4.2 (Carathéodory–Fejér)", lean: "WL1.theorem4_2", module: "WeightedL1/CaratheodoryFejer.lean", status: "proved", note: "cited in the paper; proved here by the Schur algorithm"}
-    - {source: "Proposition 4.3", lean: "WL1.proposition4_3", module: "WeightedL1/CaratheodoryFejer.lean", status: "proved"}
-    - {source: "Proposition 4.4, Lemmas 4.5, 4.6, Corollary 4.7", lean: "WL1.proposition4_4, WL1.lemma4_5, WL1.lemma4_6, WL1.corollary4_7", module: "WeightedL1/Herglotz/", status: "proved"}
-    - {source: "Proposition 5.1", lean: "WL1.proposition5_1", module: "WeightedL1/ConjRecip.lean", status: "proved"}
-    - {source: "Lemma 6.1, Proposition 6.2", lean: "WL1.lemma6_1, WL1.theorem1_1_weighted", module: "WeightedL1/Arbitrary.lean", status: "proved"}
-    - {source: "Lemma 7.1, Corollary 7.2", lean: "WL1.lemma7_1, WL1.lemma7_1_pos, WL1.corollary7_2", module: "WeightedL1/Dirichlet.lean", status: "proved"}
-    - {source: "Lemma 7.3", lean: "WL1.lemma7_3", module: "WeightedL1/Rigidity.lean", status: "proved"}
-    - {source: "Lemma 7.4", lean: "WL1.lemma7_4", module: "WeightedL1/TanSeries.lean", status: "proved"}
-    - {source: "Lemmas 7.5, 7.7", lean: "WL1.lemma7_5, WL1.lemma7_7", module: "WeightedL1/Equality/", status: "proved"}
-    - {source: "Lemma 7.6", lean: "WL1.lemma7_6", module: "WeightedL1/Toeplitz.lean", status: "proved"}
-    - {source: "Lemmas B.1–B.6", lean: "WL1.lemmaB_1 … WL1.lemmaB_6", module: "WeightedL1/Strip.lean, Jets.lean, Toeplitz.lean, Arbitrary.lean, Rigidity.lean, Weights.lean", status: "proved"}
+    - {source: "Theorem 1.2", lean: "WL1.corollary3_2, WL1.theorem1_2_eq_iff, WL1.theorem1_2_unique", module: "WeightedL1/Dirichlet.lean, WeightedL1/Equality/Corollary.lean", status: "proved"}
+    - {source: "Theorem 1.3", lean: "WL1.theorem1_3, WL1.theorem1_3_weighted, WL1.theorem1_3_eq", module: "WeightedL1/Arbitrary.lean", status: "proved"}
+    - {source: "Remark 1.4", lean: "", module: "", status: "not-formalized", note: "quoted from the literature"}
+    - {source: "Conjecture 1.1, inequality (1.2)", lean: "", module: "", status: "not-formalized", note: "statements of the literature (Littlewood's conjecture; Konyagin, McGehee–Pigno–Smith)"}
+    - {source: "the conjugate reciprocal p* (§1), Definition 2.1 (Schur class)", lean: "WL1.conjRecip, WL1.SchurClass", module: "WeightedL1/Defs.lean", status: "proved"}
+    - {source: "Theorem 2.2 (Carathéodory–Fejér)", lean: "WL1.theorem2_2", module: "WeightedL1/CaratheodoryFejer.lean", status: "proved", note: "cited in the paper; proved here by the Schur algorithm"}
+    - {source: "Proposition 2.3", lean: "WL1.proposition2_3", module: "WeightedL1/CaratheodoryFejer.lean", status: "proved"}
+    - {source: "Proposition 2.4, Lemmas 2.5, 2.6, Corollary 2.7", lean: "WL1.proposition2_4, WL1.lemma2_5, WL1.lemma2_6, WL1.corollary2_7", module: "WeightedL1/Herglotz/", status: "proved"}
+    - {source: "Proposition 2.8", lean: "WL1.proposition2_8", module: "WeightedL1/ConjRecip.lean", status: "proved"}
+    - {source: "Lemma 2.9, Proposition 2.10", lean: "WL1.lemma2_9, WL1.theorem1_3_weighted", module: "WeightedL1/Arbitrary.lean", status: "proved"}
+    - {source: "Lemma 3.1, Corollary 3.2", lean: "WL1.lemma3_1, WL1.lemma3_1_pos, WL1.corollary3_2", module: "WeightedL1/Dirichlet.lean", status: "proved"}
+    - {source: "Lemma 3.3", lean: "WL1.lemma3_3", module: "WeightedL1/Rigidity.lean", status: "proved"}
+    - {source: "Lemma 3.4", lean: "WL1.lemma3_4", module: "WeightedL1/TanSeries.lean", status: "proved"}
+    - {source: "Lemmas 3.5, 3.7", lean: "WL1.lemma3_5, WL1.lemma3_7", module: "WeightedL1/Equality/", status: "proved"}
+    - {source: "Lemma 3.6", lean: "WL1.lemma3_6", module: "WeightedL1/Toeplitz.lean", status: "proved"}
+    - {source: "Lemmas A.1–A.3 (Appendix A)", lean: "WL1.lemmaA_1_im, WL1.lemmaA_1_symm, WL1.lemmaA_1_norm_le, WL1.lemmaA_2, WL1.lemmaA_3", module: "WeightedL1/Weights.lean", status: "proved"}
+    - {source: "the conformal map Φ of §2.1.2, (2.5)", lean: "WL1.strip_conformal", module: "WeightedL1/Strip.lean", status: "proved", note: "used in the paper without proof"}
+    - {source: "Lemmas B.1–B.5", lean: "WL1.lemmaB_1 … WL1.lemmaB_5", module: "WeightedL1/Jets.lean, Toeplitz.lean, Arbitrary.lean, Rigidity.lean, Weights.lean", status: "proved"}
 
 acknowledgements: >-
   Mathlib. The Tau Ceti library (v4.36.0) was consulted for possibly reusable lemmas and supplied the

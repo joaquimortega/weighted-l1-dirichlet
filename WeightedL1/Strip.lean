@@ -10,13 +10,14 @@ public import WeightedL1.Defs
 /-!
 # M05. The strip and the disc
 
-Complex `tan` and `arctan` between the strip `|Re w| < 1` (rescaled) and the unit disc;
-Lemma B.1 (blueprint M05).
+Complex `tan` and `arctan` between the strip `|Re w| < 1` (rescaled) and the unit disc: the
+conformal equivalence `Φ(w) = tan(πw/4)` of (2.5), which the paper uses without proof (§2.1.2;
+blueprint M05).
 
 Mathlib defines `Complex.arctan z = -I/2 · log((1 + zI)/(1 - zI))` and proves `Complex.tan_arctan`
 and `Complex.arctan_tan`, but not the analyticity of `arctan`.  Here: `|tan w| < 1` for
 `|Re w| < π/4` (`≤` on the closed strip), `|Re arctan z| < π/4` for `|z| < 1`, analyticity of
-`arctan` on the unit disc, Lemma B.1, and the composition statements used in §4 and §7
+`arctan` on the unit disc, `strip_conformal`, and the composition statements used in §2.1 and §3
 (`tan_comp_of_abs_re_le`, `tan_comp_of_abs_re_lt`, `arctan_comp_of_norm_lt`).
 -/
 
@@ -136,7 +137,7 @@ theorem differentiableAt_arctan {z : ℂ} (hz : ‖z‖ < 1) :
 theorem differentiableOn_arctan_ball : DifferentiableOn ℂ Complex.arctan (Metric.ball 0 1) :=
   fun _ hz => (differentiableAt_arctan (mem_ball_zero_iff.mp hz)).differentiableWithinAt
 
-/-- `arctan` is analytic at every point of the unit disc (for `HasJet.comp` and `lemmaB_2` with
+/-- `arctan` is analytic at every point of the unit disc (for `HasJet.comp` and `lemmaB_1` with
 `ψ = arctan`). -/
 theorem analyticAt_arctan {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z :=
   differentiableOn_arctan_ball.analyticAt (isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hz))
@@ -161,7 +162,7 @@ theorem exists_abs_re_arctan_le {ρ : ℝ} (hρ : ρ < 1) :
   refine ⟨_, abs_re_arctan_lt ((mem_closedBall_zero_iff.mp hz₀).trans_lt hρ), fun z hz => ?_⟩
   exact hmax (mem_closedBall_zero_iff.mpr hz)
 
-/-! ### Lemma B.1 -/
+/-! ### The conformal equivalence of the strip and the disc -/
 
 /-- `Re (π w / 4) = π Re w / 4`. -/
 theorem re_pi_mul_div_four (w : ℂ) : (↑π * w / 4).re = π * w.re / 4 := by
@@ -194,10 +195,10 @@ private theorem abs_re_four_div_pi_arctan_lt {z : ℂ} (hz : ‖z‖ < 1) :
         mul_lt_mul_of_pos_left h (by positivity)
     _ = 1 := by field_simp
 
-/-- **Lemma B.1** (p. 25): `Φ(w) = tan(πw/4)` is analytic on the strip `A = {|Re w| < 1}` and
-maps it bijectively onto `𝔻`, with inverse `Φ⁻¹(z) = (4/π) arctan z` (principal branch),
-analytic on `𝔻`. -/
-theorem lemmaB_1 :
+/-- **The conformal map of §2.1.2** ((2.5), p. 6; used in the paper without proof):
+`Φ(w) = tan(πw/4)` is analytic on the strip `A = {|Re w| < 1}` and maps it bijectively onto `𝔻`,
+with inverse `Φ⁻¹(z) = (4/π) arctan z` (principal branch), analytic on `𝔻`. -/
+theorem strip_conformal :
     DifferentiableOn ℂ (fun w => Complex.tan (↑π * w / 4)) strip ∧
       Set.BijOn (fun w => Complex.tan (↑π * w / 4)) strip (Metric.ball 0 1) ∧
       DifferentiableOn ℂ (fun z => 4 / ↑π * Complex.arctan z) (Metric.ball 0 1) ∧
@@ -236,7 +237,7 @@ theorem lemmaB_1 :
 /-! ### Compositions -/
 
 /-- If `H` is analytic on `U` with `|Re H| ≤ 1` there, then `tan(π/4 · H)` is analytic on `U` with
-modulus `≤ 1` there (used for `G = Φ ∘ H_*` in Lemma 4.5). -/
+modulus `≤ 1` there (used for `G = Φ ∘ H_*` in Lemma 2.5). -/
 theorem tan_comp_of_abs_re_le {U : Set ℂ} {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H U)
     (hre : ∀ z ∈ U, |(H z).re| ≤ 1) :
     DifferentiableOn ℂ (fun z => Complex.tan (↑π / 4 * H z)) U ∧
@@ -264,7 +265,7 @@ theorem tan_comp_of_abs_re_lt {U : Set ℂ} {H : ℂ → ℂ} (hH : Differentiab
 
 /-- If `B` is analytic on `U` with `|B| < 1` there, then `(4/π) arctan B` is analytic on `U` with
 `|Re| < 1` there, and `tan(π/4 · (4/π) arctan B) = B` (used for `H = Φ⁻¹ ∘ B` in
-Proposition 4.4). -/
+Proposition 2.4). -/
 theorem arctan_comp_of_norm_lt {U : Set ℂ} {B : ℂ → ℂ} (hB : DifferentiableOn ℂ B U)
     (hn : ∀ z ∈ U, ‖B z‖ < 1) :
     DifferentiableOn ℂ (fun z => 4 / ↑π * Complex.arctan (B z)) U ∧

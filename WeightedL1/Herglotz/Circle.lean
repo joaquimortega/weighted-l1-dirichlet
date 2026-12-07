@@ -8,10 +8,10 @@ module
 public import WeightedL1.Fourier
 
 /-!
-# M08, part 3. Analytic functions on circles and the computation (4.17)
+# M08, part 3. Analytic functions on circles and the computation (2.17)
 
 Fourier coefficients of `t ↦ H(r e^{it})` for `H` analytic on `𝔻` and `0 < r < 1`, the pairing
-of a real trigonometric polynomial `T` with `Re H(r e^{it})` (the computation (4.17) of the
+of a real trigonometric polynomial `T` with `Re H(r e^{it})` (the computation (2.17) of the
 paper), and the passage `r → 1` with the phase choice `μ = σ̂(0) ph(ξ₀)`, `q_k = σ̂(k) ph(ξ_k)`
 (blueprint `M08_Herglotz.md`, §5).
 -/
@@ -149,7 +149,7 @@ theorem integral_realTrig_mul_circle {H : ℂ → ℂ} (hH : DifferentiableOn �
   rw [mul_add, Finset.mul_sum, Finset.sum_congr rfl hterm, ← hk0]
   ring
 
-/-- The computation (4.17): if `H` is analytic on `𝔻` with `H(z) = μ + 2 ∑_{k=1}^d q_k z^k +
+/-- The computation (2.17): if `H` is analytic on `𝔻` with `H(z) = μ + 2 ∑_{k=1}^d q_k z^k +
 O(z^{d+1})`, then `(2π)⁻¹ ∫ T(t) Re H(r e^{it}) dt = ξ₀ μ + 2 ∑_{k=1}^d Re(ξ_k conj q_k) r^k`. -/
 theorem integral_realTrig_mul_re_of_jet {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H (ball 0 1))
     {d : ℕ} {μ : ℝ} {q : ℕ → ℂ} (hH0 : taylorCoeff H 0 = μ)
@@ -227,7 +227,7 @@ theorem le_of_forall_Ioo_sum_pow_le {A C : ℝ} {b : ℕ → ℝ} {d : ℕ}
   refine le_of_tendsto htend ?_
   filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1)] with r hr using h r hr
 
-/-! ### The phase choice `μ = a₀ ph(ξ₀)`, `q_k = a_k ph(ξ_k)` (4.13) -/
+/-! ### The phase choice `μ = a₀ ph(ξ₀)`, `q_k = a_k ph(ξ_k)` (2.13) -/
 
 /-- For `a ≥ 0`, `a ph(x) = Re(a) · x/|x|` is real (`x` real; both sides vanish at `x = 0`). -/
 theorem phaseChoice_mu_eq {a : ℂ} (ha : 0 ≤ a) (x : ℝ) :
@@ -262,7 +262,7 @@ theorem phaseChoice_re_mul_conj (a w : ℂ) :
     (w * conj (a * ph w)).re = a.re * ‖w‖ := by
   rw [map_mul, mul_left_comm, mul_conj_ph]; simp [Complex.mul_re]
 
-/-- The common core of Corollary 4.7 and Lemma 7.3: if `H` is analytic on `𝔻` with
+/-- The common core of Corollary 2.7 and Lemma 3.3: if `H` is analytic on `𝔻` with
 `|Re H| ≤ M` and Taylor coefficients `μ = σ̂(0) ph(ξ₀)`, `2 q_k = 2 σ̂(k) ph(ξ_k)` (`k ≤ d`), then
 `σ̂(0)|ξ₀| + 2 ∑_{k=1}^d σ̂(k)|ξ_k| ≤ M ‖T‖_{L¹}` (pairing with `Re H(r e^{it})`, then `r → 1`). -/
 theorem weighted_sum_le_of_abs_re_le {σ : ℝ → ℝ} {d : ℕ} (ξ₀ : ℝ) (ξ : ℕ → ℂ) {H : ℂ → ℂ}

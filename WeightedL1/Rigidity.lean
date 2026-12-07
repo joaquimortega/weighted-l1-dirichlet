@@ -10,7 +10,7 @@ public import WeightedL1.Herglotz
 /-!
 # M12. Rigidity of the interpolation
 
-Lemma 7.3 (equality in Corollary 4.7 forces `‖T_d(η)‖ = 1`) and Lemma B.5 (equality in
+Lemma 3.3 (equality in Corollary 2.7 forces `‖T_d(η)‖ = 1`) and Lemma B.4 (equality in
 `∫ T g ≤ ‖T‖_{L¹}` forces `T g = |T|` a.e. and `T = 0` at the jumps of `g`)
 (blueprint `M12_Rigidity.md`).
 -/
@@ -22,10 +22,10 @@ open scoped ComplexConjugate ComplexOrder
 
 namespace WL1
 
-/-! ### Lemma 7.3 -/
+/-! ### Lemma 3.3 -/
 
-/-- First step of Lemma 7.3 (lines 1018–1019): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
-of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 4.5, 4.6, Proposition 4.3, Theorem 4.2). -/
+/-- First step of Lemma 3.3 (lines 996–997): `‖T_d(η)‖ ≤ 1` for the Taylor coefficients `η`
+of `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))` (Lemmas 2.5, 2.6, Proposition 2.3, Theorem 2.2). -/
 theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     {d : ℕ} {μ : ℝ} {q : ℕ → ℂ}
     (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
@@ -35,11 +35,11 @@ theorem opNorm_toeplitz_tan_le_one {σ : ℝ → ℝ} (hσm : Measurable σ) (h�
   have hG := schurClass_tan_herglotz hσm hσ
   have hc : ∀ k ≤ d, (‖taylorCoeff (fun z => Complex.tan (↑π / 4 * (↑μ + 2 *
       ∑ k ∈ Finset.Icc 1 d, q k * z ^ k))) k‖ : ℂ) ≤ taylorCoeff _ k :=
-    fun k hk => (lemma4_6 hσm hσ hμ hq k hk).2
-  obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc
-  exact (theorem4_2 d _).1 ⟨B, hB, hBk⟩
+    fun k hk => (lemma2_6 hσm hσ hμ hq k hk).2
+  obtain ⟨B, hB, hBk⟩ := proposition2_3 hG hc
+  exact (theorem2_2 d _).1 ⟨B, hB, hBk⟩
 
-/-- Scaled Carathéodory–Fejér (lines 1025–1036): if `‖T_d(c)‖ ≤ ρ`, there is `B` analytic on `𝔻`
+/-- Scaled Carathéodory–Fejér (lines 1003–1014): if `‖T_d(c)‖ ≤ ρ`, there is `B` analytic on `𝔻`
 with `|B| ≤ ρ` and Taylor coefficients `c_0, …, c_d` (`B = ρ F`, `F ∈ 𝒮` with coefficients `c/ρ`;
 `B = 0` if `ρ = 0`). -/
 theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ}
@@ -56,13 +56,13 @@ theorem exists_bounded_of_opNorm_le {d : ℕ} {c : ℕ → ℂ} {ρ : ℝ}
   have : opNorm (toeplitz d fun k => (↑ρ)⁻¹ * c k) ≤ 1 := by
     rw [opNorm_toeplitz_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
     rw [inv_mul_le_iff₀ hρ, mul_one]; exact hc
-  obtain ⟨F, hF, hFk⟩ := (theorem4_2 d _).2 this
+  obtain ⟨F, hF, hFk⟩ := (theorem2_2 d _).2 this
   refine ⟨fun z => ↑ρ * F z, hF.1.const_mul _, fun z hz => ?_, fun k hk => ?_⟩
   · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ]
     exact mul_le_of_le_one_right hρ.le (hF.2 z hz)
   · rw [taylorCoeff_const_mul, hFk k hk, mul_inv_cancel_left₀ hρ']
 
-/-- The strict version of Proposition 4.4 (lines 1021–1050): if `‖T_d(η)‖ < 1`, there is `H`
+/-- The strict version of Proposition 2.4 (lines 999–1028): if `‖T_d(η)‖ < 1`, there is `H`
 analytic on `𝔻` with `|Re H| ≤ M < 1` and Taylor coefficients `μ, 2q_1, …, 2q_d`. -/
 theorem exists_re_le_of_opNorm_lt_one {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → ℂ) {d : ℕ}
     (hlt : opNorm (toeplitz d (taylorCoeff
@@ -90,10 +90,10 @@ theorem exists_re_le_of_opNorm_lt_one {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → �
     gcongr
     exact hMb _ (hBρ z hz)
 
-/-- **Lemma 7.3** (p. 15): if `T = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` is nonzero and attains
-equality in Corollary 4.7, then `‖T_d(η)‖ = 1`, where `η_k` are the Taylor coefficients of
+/-- **Lemma 3.3** (p. 15): if `T = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` is nonzero and attains
+equality in Corollary 2.7, then `‖T_d(η)‖ = 1`, where `η_k` are the Taylor coefficients of
 `b(z) = tan((π/4)(μ + 2 ∑_{k=1}^d q_k z^k))`, `μ = σ̂(0) ph(ξ₀)`, `q_k = σ̂(k) ph(ξ_k)`. -/
-theorem lemma7_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+theorem lemma3_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1)
     (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ)
     (hT : ∃ t, realTrig d ξ₀ ξ t ≠ 0)
@@ -119,7 +119,7 @@ theorem lemma7_3 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| 
     mul_pos (by positivity) (integral_abs_realTrig_pos hT)
   nlinarith
 
-/-! ### Lemma B.5 -/
+/-! ### Lemma B.4 -/
 
 /-- A property that is `c`-periodic and holds a.e. on `(0, c]` holds a.e. on `ℝ`. -/
 theorem ae_of_ae_restrict_Ioc_of_periodic {P : ℝ → Prop} {c : ℝ} (hc : 0 < c)
@@ -150,7 +150,7 @@ theorem eqOn_Icc_of_ae_restrict_Ioo {f g : ℝ → ℝ} (hf : Continuous f) (hg 
     exact closure_minimal hU (isClosed_eq hf hg)
   exact fun t ht => hcl ht
 
-/-- First half of Lemma B.5 on `(0, 2π]`: `∫ T g = ∫ |T|` and `|g| ≤ 1` force `T g = |T|` a.e. -/
+/-- First half of Lemma B.4 on `(0, 2π]`: `∫ T g = ∫ |T|` and `|g| ≤ 1` force `T g = |T|` a.e. -/
 theorem ae_restrict_mul_eq_abs_of_integral_eq {T g : ℝ → ℝ} (hT : Continuous T)
     (hg : Measurable g) (hg1 : ∀ t, |g t| ≤ 1)
     (hTg : ∫ t in (0 : ℝ)..2 * π, T t * g t = ∫ t in (0 : ℝ)..2 * π, |T t|) :
@@ -172,7 +172,7 @@ theorem ae_restrict_mul_eq_abs_of_integral_eq {T g : ℝ → ℝ} (hT : Continuo
   simp only [Pi.zero_apply] at ht
   linarith [ht]
 
-/-- Second half of Lemma B.5: if `T g = |T|` a.e. and `g` jumps between `±1` at `t₀`, then
+/-- Second half of Lemma B.4: if `T g = |T|` a.e. and `g` jumps between `±1` at `t₀`, then
 `T(t₀) = 0`. -/
 theorem eq_zero_of_ae_mul_eq_abs {T g : ℝ → ℝ} (hT : Continuous T)
     (hTg : ∀ᵐ t, T t * g t = |T t|) {t₀ δ : ℝ} (hδ : 0 < δ)
@@ -204,10 +204,10 @@ theorem eq_zero_of_ae_mul_eq_abs {T g : ℝ → ℝ} (hT : Continuous T)
   · exact key 1 (-1) hl hr (Or.inl ⟨rfl, rfl⟩)
   · exact key (-1) 1 hl hr (Or.inr ⟨rfl, rfl⟩)
 
-/-- **Lemma B.5** (p. 28): let `T` be continuous, `g` measurable, both real and `2π`-periodic,
+/-- **Lemma B.4** (p. 27): let `T` be continuous, `g` measurable, both real and `2π`-periodic,
 `|g| ≤ 1`, with `(2π)⁻¹ ∫₀^{2π} T g = ‖T‖_{L¹}`.  Then `T g = |T|` a.e., and `T(t₀) = 0` at
 every point `t₀` where `g` jumps from `1` to `-1` or from `-1` to `1`. -/
-theorem lemmaB_5 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodic T (2 * π))
+theorem lemmaB_4 {T g : ℝ → ℝ} (hT : Continuous T) (hTp : Function.Periodic T (2 * π))
     (hg : Measurable g) (hgp : Function.Periodic g (2 * π)) (hg1 : ∀ t, |g t| ≤ 1)
     (hTg : ∫ t in (0 : ℝ)..2 * π, T t * g t = ∫ t in (0 : ℝ)..2 * π, |T t|) :
     (∀ᵐ t, T t * g t = |T t|) ∧

@@ -10,11 +10,11 @@ public import WeightedL1.Herglotz.Circle
 public import WeightedL1.CaratheodoryFejer
 
 /-!
-# M08, part 4. Proposition 4.4 and Corollary 4.7
+# M08, part 4. Proposition 2.4 and Corollary 2.7
 
 From `B ∈ 𝒮` with the Taylor coefficients of `b = tan(π/4 · h)` to `H = (4/π) arctan B` with
-`|Re H| < 1` and the jet of `h` (Proposition 4.4), and the lower bound for real trigonometric
-polynomials (Corollary 4.7), including the degenerate case `σ̂(0) = 1`
+`|Re H| < 1` and the jet of `h` (Proposition 2.4), and the lower bound for real trigonometric
+polynomials (Corollary 2.7), including the degenerate case `σ̂(0) = 1`
 (blueprint `M08_Herglotz.md`, §6).
 -/
 
@@ -73,7 +73,7 @@ private theorem norm_apply_zero_lt_one_of_taylorCoeff_eq {μ : ℝ} (hμ : |μ| 
 
 /-- If `B` is analytic at `0` with the Taylor coefficients of `b = tan(π/4 · h)` up to order `d`,
 `h = μ + 2 ∑_{j=1}^d q_j z^j`, `|μ| < 1`, then `(4/π) arctan B` has the Taylor coefficients
-`μ, 2q_1, …, 2q_d` of `h` (Lemma B.2 and `arctan ∘ tan = id` near `πμ/4`). -/
+`μ, 2q_1, …, 2q_d` of `h` (Lemma B.1 and `arctan ∘ tan = id` near `πμ/4`). -/
 theorem taylorCoeff_arctan_eq_of_taylorCoeff_eq {μ : ℝ} (hμ : |μ| < 1) (q : ℕ → ℂ) {d : ℕ}
     {B : ℂ → ℂ} (hB : AnalyticAt ℂ B 0)
     (hBk : ∀ k ≤ d, taylorCoeff B k =
@@ -85,7 +85,7 @@ theorem taylorCoeff_arctan_eq_of_taylorCoeff_eq {μ : ℝ} (hμ : |μ| < 1) (q :
   have h3 := norm_apply_zero_lt_one_of_taylorCoeff_eq hμ q hBk
   have hψ : AnalyticAt ℂ (fun w => 4 / (π : ℂ) * Complex.arctan w) (B 0) :=
     analyticAt_const.mul (analyticAt_arctan h3)
-  have h5 := lemmaB_2 hB hb hBk hψ
+  have h5 := lemmaB_1 hB hb hBk hψ
   have h6 := eventuallyEq_arctan_tan_jetPoly (by linarith [abs_nonneg μ]) q d
   have key : ∀ k ≤ d, taylorCoeff (fun z => 4 / ↑π * Complex.arctan (B z)) k =
       taylorCoeff (fun z => ↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j) k := fun k hk => by
@@ -116,13 +116,13 @@ theorem norm_lt_one_of_schurClass {B : ℂ → ℂ} (hB : SchurClass B) (h0 : �
   rw [this] at h0
   exact absurd h1 (ne_of_lt h0)
 
-/-! ### Proposition 4.4 -/
+/-! ### Proposition 2.4 -/
 
-/-- **Proposition 4.4** (p. 6): let `σ` be real, measurable, `|σ| ≤ 1`, with `σ̂(0) < 1`.  If
+/-- **Proposition 2.4** (p. 6): let `σ` be real, measurable, `|σ| ≤ 1`, with `σ̂(0) < 1`.  If
 `μ ∈ ℝ` and `q_1, …, q_d ∈ ℂ` satisfy `|μ| ≤ σ̂(0)` and `|q_k| ≤ σ̂(k)` (so `0 ≤ σ̂(0)` and
 `σ̂(k) ≥ 0`), there is `H` analytic on `𝔻` with `|Re H| < 1` and
 `H(z) = μ + 2 ∑_{k=1}^d q_k z^k + O(z^{d+1})`. -/
-theorem proposition4_4 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+theorem proposition2_4 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h1 : fourierCoeffR σ 0 < 1) {μ : ℝ} {q : ℕ → ℂ} (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
     (hq : ∀ k ∈ Finset.Icc 1 d, (‖q k‖ : ℂ) ≤ fourierCoeffR σ k) :
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H (Metric.ball 0 1) ∧
@@ -132,8 +132,8 @@ theorem proposition4_4 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |
   have hc : ∀ k ≤ d, (‖taylorCoeff
       (fun z => Complex.tan (↑π / 4 * (↑μ + 2 * ∑ j ∈ Finset.Icc 1 d, q j * z ^ j))) k‖ : ℂ) ≤
       taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k :=
-    fun k hk => (lemma4_6 hσm hσ hμ hq k hk).2
-  obtain ⟨B, hB, hBk⟩ := proposition4_3 hG hc
+    fun k hk => (lemma2_6 hσm hσ hμ hq k hk).2
+  obtain ⟨B, hB, hBk⟩ := proposition2_3 hG hc
   have hμ1 : |μ| < 1 := by
     have h2 : |μ| ≤ (fourierCoeffR σ 0).re := by simpa using (Complex.le_def.1 hμ).1
     have h3 : (fourierCoeffR σ 0).re < 1 := by simpa using (Complex.lt_def.1 h1).1
@@ -145,7 +145,7 @@ theorem proposition4_4 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |
   obtain ⟨hd, hre, -⟩ := arctan_comp_of_norm_lt hB.1 hB1
   exact ⟨_, hd, hre, hH0, hHk⟩
 
-/-! ### Corollary 4.7 -/
+/-! ### Corollary 2.7 -/
 
 /-- `|σ̂(k)| ≤ 1 - Re σ̂(0)` for `k ≠ 0` (`σ̂(k) = (2π)⁻¹ ∫ (σ - 1) e^{-ikt}`). -/
 theorem norm_fourierCoeffR_le_one_sub_re {σ : ℝ → ℝ} (hσm : Measurable σ)
@@ -195,8 +195,8 @@ theorem norm_fourierCoeffR_le_one_sub_re {σ : ℝ → ℝ} (hσm : Measurable �
         mul_le_mul_of_nonneg_left (h3.trans h4.le) hpi
     _ = 1 - (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, σ t := by field_simp
 
-/-- Corollary 4.7 in the degenerate case `σ̂(0) = 1` (then `σ̂(k) = 0` for `k ≠ 0`). -/
-theorem corollary4_7_of_eq_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+/-- Corollary 2.7 in the degenerate case `σ̂(0) = 1` (then `σ̂(k) = 0` for `k ≠ 0`). -/
+theorem corollary2_7_of_eq_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h1 : fourierCoeffR σ 0 = 1) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
       (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by
@@ -211,8 +211,8 @@ theorem corollary4_7_of_eq_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
   rw [Finset.sum_eq_zero hz, hre]
   simpa using abs_le_integral_abs_realTrig d ξ₀ ξ
 
-/-- Corollary 4.7 in the main case `σ̂(0) < 1` (the paper's proof). -/
-theorem corollary4_7_of_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+/-- Corollary 2.7 in the main case `σ̂(0) < 1` (the paper's proof). -/
+theorem corollary2_7_of_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1)
     (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ) (ξ : ℕ → ℂ) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
@@ -220,21 +220,22 @@ theorem corollary4_7_of_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
   have hμ := phaseChoice_abs_mu_le h0 ξ₀
   have hq : ∀ k ∈ Finset.Icc 1 d, (‖fourierCoeffR σ k * ph (ξ k)‖ : ℂ) ≤ fourierCoeffR σ k :=
     fun k hk' => phaseChoice_norm_q_le (hk k hk') (ξ k)
-  obtain ⟨H, hHd, hHre, hH0, hHk⟩ := proposition4_4 (μ := (fourierCoeffR σ 0).re * (ξ₀ / |ξ₀|))
+  obtain ⟨H, hHd, hHre, hH0, hHk⟩ := proposition2_4 (μ := (fourierCoeffR σ 0).re * (ξ₀ / |ξ₀|))
     (q := fun k => fourierCoeffR σ k * ph (ξ k)) hσm hσ h1 hμ hq
   simpa using weighted_sum_le_of_abs_re_le (σ := σ) (d := d) ξ₀ ξ hHd (M := 1)
     (fun z hz => (hHre z hz).le) hH0 hHk
 
-/-- **Corollary 4.7** (p. 8): under the hypotheses on `σ` of Proposition 4.4, every real
-trigonometric polynomial `T(t) = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}` satisfies
-`‖T‖_{L¹} ≥ σ̂(0)|ξ₀| + 2 ∑_{k=1}^d σ̂(k)|ξ_k|`.  (The hypothesis `σ̂(0) < 1` is not needed.) -/
-theorem corollary4_7 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+/-- **Corollary 2.7** (p. 9): let `σ` be real, measurable, `|σ| ≤ 1`, with `σ̂(k) ≥ 0` for
+`0 ≤ k ≤ d`.  Every real trigonometric polynomial `T(t) = ξ₀ + 2 Re ∑_{k=1}^d ξ_k e^{ikt}`
+satisfies `‖T‖_{L¹} ≥ σ̂(0)|ξ₀| + 2 ∑_{k=1}^d σ̂(k)|ξ_k|`.  (The paper's hypothesis `σ̂(0) ≤ 1`
+follows from `|σ| ≤ 1`.) -/
+theorem corollary2_7 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) (ξ₀ : ℝ)
     (ξ : ℕ → ℂ) :
     (fourierCoeffR σ 0).re * |ξ₀| + 2 * ∑ k ∈ Finset.Icc 1 d, (fourierCoeffR σ k).re * ‖ξ k‖ ≤
       (2 * π)⁻¹ * ∫ t in (0 : ℝ)..2 * π, |realTrig d ξ₀ ξ t| := by
   by_cases hc : fourierCoeffR σ 0 = 1
-  · exact corollary4_7_of_eq_one hσm hσ hc ξ₀ ξ
+  · exact corollary2_7_of_eq_one hσm hσ hc ξ₀ ξ
   · have hre1 : (fourierCoeffR σ 0).re ≤ 1 := by
       have := norm_fourierCoeffR_le hσ 0
       exact (Complex.re_le_norm _).trans this
@@ -244,6 +245,6 @@ theorem corollary4_7 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ
     have h1 : fourierCoeffR σ 0 < 1 := by
       rw [Complex.lt_def]
       exact ⟨by simpa using lt_of_le_of_ne hre1 hne, by simpa using him⟩
-    exact corollary4_7_of_lt_one hσm hσ h0 h1 hk ξ₀ ξ
+    exact corollary2_7_of_lt_one hσm hσ h0 h1 hk ξ₀ ξ
 
 end WL1

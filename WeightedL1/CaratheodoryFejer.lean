@@ -12,7 +12,7 @@ public import WeightedL1.CaratheodoryFejer.Schur
 /-!
 # M07. The Carathéodory–Fejér theorem
 
-Theorem 4.2 by the Schur algorithm, and Proposition 4.3 (blueprint M07).
+Theorem 2.2 by the Schur algorithm, and Proposition 2.3 (blueprint M07).
 
 Both directions are proved by induction on `d`.  If `|c_0| = 1`, both sides force
 `c_k = 0` for `1 ≤ k ≤ d` (maximum modulus, first column of `T_d(c)`).  If `|c_0| < 1`, the Schur
@@ -145,11 +145,11 @@ theorem exists_schurClass_of_opNorm_toeplitz_le_one (d : ℕ) {c : ℕ → ℂ}
     · exact exists_schurClass_const h
         (fun k h1 h2 => eq_zero_of_opNorm_toeplitz_le_one h heq h1 h2)
 
-/-! ### Theorem 4.2 and Proposition 4.3 -/
+/-! ### Theorem 2.2 and Proposition 2.3 -/
 
-/-- **Theorem 4.2** (Carathéodory–Fejér, p. 5): there is `F ∈ 𝒮` whose Taylor coefficients of
+/-- **Theorem 2.2** (Carathéodory–Fejér, p. 5): there is `F ∈ 𝒮` whose Taylor coefficients of
 order `≤ d` at `0` are `c_0, …, c_d` if and only if `‖T_d(c)‖ ≤ 1`. -/
-theorem theorem4_2 (d : ℕ) (c : ℕ → ℂ) :
+theorem theorem2_2 (d : ℕ) (c : ℕ → ℂ) :
     (∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k) ↔
       opNorm (toeplitz d c) ≤ 1 := by
   constructor
@@ -158,9 +158,9 @@ theorem theorem4_2 (d : ℕ) (c : ℕ → ℂ) :
     exact hF.opNorm_toeplitz_taylorCoeff_le_one d
   · exact exists_schurClass_of_opNorm_toeplitz_le_one d
 
-/-- **Proposition 4.3** (p. 5): if `G ∈ 𝒮` and `|c_j| ≤ φ_j` for its Taylor coefficients `φ_j`,
+/-- **Proposition 2.3** (p. 5): if `G ∈ 𝒮` and `|c_j| ≤ φ_j` for its Taylor coefficients `φ_j`,
 `j ≤ d` (so that `φ_j ≥ 0`), then some `B ∈ 𝒮` has Taylor coefficients `c_0, …, c_d`. -/
-theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
+theorem proposition2_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
     (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
     ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k := by
   exact exists_schurClass_of_opNorm_toeplitz_le_one d

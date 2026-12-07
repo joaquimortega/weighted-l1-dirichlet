@@ -15,9 +15,9 @@ public import WeightedL1.Equality.Corollary
 /-!
 # M13. The equality cases
 
-Lemmas 7.5 and 7.7 and Corollary 1.2 (blueprint M13).  The module is split into
-`Equality/Common.lean` (shared tools), `Equality/Even.lean` (Lemma 7.5), `Equality/Odd.lean`
-(Lemma 7.7) and `Equality/Corollary.lean` (Corollary 1.2).
+Lemmas 3.5 and 3.7 and Theorem 1.2 (blueprint M13).  The module is split into
+`Equality/Common.lean` (shared tools), `Equality/Even.lean` (Lemma 3.5), `Equality/Odd.lean`
+(Lemma 3.7) and `Equality/Corollary.lean` (Theorem 1.2).
 -/
 
 @[expose] public noncomputable section

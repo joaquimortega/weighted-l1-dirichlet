@@ -11,7 +11,7 @@ public import WeightedL1.Defs
 # M04. Jets of functions at the origin
 
 The relation `HasJet F d c` (`F = ∑_{k ≤ d} c_k z^k + O(z^{d+1})`), its calculus, Taylor
-coefficients of analytic functions, Lemma B.2 (blueprint M04).
+coefficients of analytic functions, Lemma B.1 (blueprint M04).
 
 Jets are manipulated as coefficient sequences `c : ℕ → ℂ`; products, inverses and compositions are
 computed in `PowerSeries ℂ` (a jet `c` is identified with `PowerSeries.mk c`), and only the
@@ -26,7 +26,7 @@ with a power series is `compJet c d w`.
 * `HasJet.comp`: the jet of `ψ ∘ F` for `ψ` analytic at `F 0`.
 * `AnalyticAt.hasJet_taylorCoeff`, `hasJet_iff_taylorCoeff`: jets of analytic functions are given
   by their Taylor coefficients.
-* `lemmaB_2`: Lemma B.2 of the paper.
+* `lemmaB_1`: Lemma B.1 of the paper.
 -/
 
 @[expose] public noncomputable section
@@ -548,10 +548,10 @@ theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (h
   · subst h0; simp
   · rw [Finset.sum_ite_eq]; simp [h0, Finset.mem_Icc]; omega
 
-/-- **Lemma B.2** (p. 26): if `F₁, F₂` are analytic at `0` with the same Taylor coefficients up
+/-- **Lemma B.1** (p. 25): if `F₁, F₂` are analytic at `0` with the same Taylor coefficients up
 to degree `d` and `ψ` is analytic at `F₁(0)`, then `ψ ∘ F₁` and `ψ ∘ F₂` have the same Taylor
 coefficients up to degree `d`. -/
-theorem lemmaB_2 {F₁ F₂ ψ : ℂ → ℂ} {d : ℕ} (h₁ : AnalyticAt ℂ F₁ 0) (h₂ : AnalyticAt ℂ F₂ 0)
+theorem lemmaB_1 {F₁ F₂ ψ : ℂ → ℂ} {d : ℕ} (h₁ : AnalyticAt ℂ F₁ 0) (h₂ : AnalyticAt ℂ F₂ 0)
     (h : ∀ k ≤ d, taylorCoeff F₁ k = taylorCoeff F₂ k) (hψ : AnalyticAt ℂ ψ (F₁ 0)) :
     ∀ k ≤ d, taylorCoeff (ψ ∘ F₁) k = taylorCoeff (ψ ∘ F₂) k := by
   have h0 : F₁ 0 = F₂ 0 := by

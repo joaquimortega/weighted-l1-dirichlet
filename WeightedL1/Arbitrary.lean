@@ -10,19 +10,20 @@ public import WeightedL1.ConjRecip
 /-!
 # M10. Arbitrary complex polynomials
 
-The conjugate reciprocal family `Q_θ`, Lemma 6.1, Lemma B.4, Proposition 6.2 and Theorem 1.1
-(blueprint M10, paper §6, TeX lines 720–874, and Appendix B, lines 1887–1914).
+The conjugate reciprocal family `Q_θ`, Lemma 2.9, Lemma B.3, Proposition 2.10 and Theorem 1.3
+(blueprint M10, paper §2.3, TeX lines 731–885, and Appendix B, lines 1801–1808; the paper states
+Lemma B.3 as "a direct computation", carried out here).
 
 ## Main declarations
 
-* `Qθ n p θ = (e^{-iθ/2} p + e^{iθ/2} p*) / 2` (6.1), with `conjRecip_Qθ`, `coeff_Qθ`,
+* `Qθ n p θ = (e^{-iθ/2} p + e^{iθ/2} p*) / 2` (2.26), with `conjRecip_Qθ`, `coeff_Qθ`,
   `norm_coeff_Qθ`, `continuous_l1Norm_Qθ`.
-* `lemmaB_4`: `(2π)⁻¹ ∫₀^{2π} |a + e^{iθ} conj b| dθ ≥ (2/π)(|a| + |b|)`, with equality iff
+* `lemmaB_3`: `(2π)⁻¹ ∫₀^{2π} |a + e^{iθ} conj b| dθ ≥ (2/π)(|a| + |b|)`, with equality iff
   `|a| = |b|`.
-* `lemma6_1`: `(2π)⁻¹ ∫₀^{2π} ‖Q_θ‖_{L¹} dθ = (2/π) ‖p‖_{L¹}`.
-* `theorem1_1_weighted` (= Proposition 6.2), `theorem1_1`, `theorem1_1_eq`: Theorem 1.1.
-* For Corollary 1.2 (module M13): `integral_weightedCoeff_Qθ_ge` (the chain (6.3)),
-  `l1Norm_Qθ_eq_weightedCoeff_of_eq` (equality in (1.3) propagates to every `Q_θ`),
+* `lemma2_9`: `(2π)⁻¹ ∫₀^{2π} ‖Q_θ‖_{L¹} dθ = (2/π) ‖p‖_{L¹}`.
+* `theorem1_3_weighted` (= Proposition 2.10), `theorem1_3`, `theorem1_3_eq`: Theorem 1.3.
+* For Theorem 1.2 (module M13): `integral_weightedCoeff_Qθ_ge` (the chain (2.28)),
+  `l1Norm_Qθ_eq_weightedCoeff_of_eq` (equality in (1.6) propagates to every `Q_θ`),
   `conjRecip_eq_of_Qθ_eq_zero`.
 -/
 
@@ -33,7 +34,7 @@ open scoped ComplexConjugate ComplexOrder
 
 namespace WL1
 
-/-- `Q_θ = (e^{-iθ/2} p + e^{iθ/2} p*) / 2` of (6.1). -/
+/-- `Q_θ = (e^{-iθ/2} p + e^{iθ/2} p*) / 2` of (2.26). -/
 def Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) : ℂ[X] :=
   C (exp (-(↑θ / 2 * I)) / 2) * p + C (exp (↑θ / 2 * I) / 2) * conjRecip n p
 
@@ -52,7 +53,7 @@ theorem coeff_Qθ_apply (n : ℕ) (p : ℂ[X]) (θ : ℝ) (j : ℕ) :
   rw [Qθ, coeff_add, coeff_C_mul, coeff_C_mul]
 
 /-- The coefficient of `z^j` in `Q_θ`, `(e^{-iθ/2} a_j + e^{iθ/2} conj a_{n-j}) / 2`, for
-`j ≤ n` (proof of Proposition 6.2). -/
+`j ≤ n` (proof of Proposition 2.10). -/
 theorem coeff_Qθ (n : ℕ) (p : ℂ[X]) (θ : ℝ) {j : ℕ} (hj : j ≤ n) :
     (Qθ n p θ).coeff j =
       exp (-(↑θ / 2 * I)) / 2 * p.coeff j + exp (↑θ / 2 * I) / 2 * conj (p.coeff (n - j)) := by
@@ -84,7 +85,7 @@ theorem natDegree_Qθ_le {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : �
   exact natDegree_add_le_of_degree_le ((natDegree_C_mul_le _ _).trans hp)
     ((natDegree_C_mul_le _ _).trans (natDegree_conjRecip_le n p))
 
-/-- `Q_θ* = Q_θ` (line 728). -/
+/-- `Q_θ* = Q_θ` (line 739). -/
 theorem conjRecip_Qθ {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ) :
     conjRecip n (Qθ n p θ) = Qθ n p θ := by
   have h1 : conj (exp (-(↑θ / 2 * I)) / 2) = exp (↑θ / 2 * I) / 2 := by
@@ -104,7 +105,7 @@ theorem Qθ_add_two_pi (n : ℕ) (p : ℂ[X]) (θ : ℝ) : Qθ n p (θ + 2 * π)
       Complex.exp_add, Complex.exp_pi_mul_I]; ring
   simp only [Qθ, h1, h2, neg_div, C_neg, neg_mul, neg_add]
 
-/-- (7.30) in the proof of Corollary 1.2: if `Q_{θ₀} = 0` then `p* = -e^{-iθ₀} p`. -/
+/-- (3.29) in the proof of Theorem 1.2: if `Q_{θ₀} = 0` then `p* = -e^{-iθ₀} p`. -/
 theorem conjRecip_eq_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h : Qθ n p θ₀ = 0) :
     conjRecip n p = C (-exp (-(↑θ₀ * I))) * p := by
   ext j
@@ -118,7 +119,7 @@ theorem conjRecip_eq_of_Qθ_eq_zero {n : ℕ} {p : ℂ[X]} {θ₀ : ℝ} (h : Q�
   linear_combination (2 * cexp (-(↑θ₀ / 2 * I))) * hj - (conjRecip n p).coeff j * hee' +
     p.coeff j * hE
 
-/-! ### Lemma B.4 -/
+/-! ### Lemma B.3 -/
 
 /-- `Re (a conj (e^{iθ} c)) = |a| |c| cos (θ + ψ)` with `ψ = arg (conj a · c)`. -/
 theorem re_mul_conj_exp_mul (a c : ℂ) (θ : ℝ) :
@@ -134,7 +135,8 @@ theorem re_mul_conj_exp_mul (a c : ℂ) (θ : ℝ) :
   rw [h1, Complex.conj_re, key, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, hu,
     norm_mul, Complex.norm_conj]
 
-/-- (B.8) squared: `|a + e^{iθ} c|² = (|a| + |c|)² cos² φ + (|a| - |c|)² sin² φ`,
+/-- The pointwise identity behind Lemma B.3:
+`|a + e^{iθ} c|² = (|a| + |c|)² cos² φ + (|a| - |c|)² sin² φ`,
 `φ = (θ + arg (conj a · c)) / 2`. -/
 theorem norm_add_exp_mul_sq (a c : ℂ) (θ : ℝ) :
     ‖a + exp (↑θ * I) * c‖ ^ 2 =
@@ -178,14 +180,14 @@ theorem integral_mul_abs_cos_half (K ψ : ℝ) :
     ∫ θ in (0 : ℝ)..2 * π, K * |Real.cos ((θ + ψ) / 2)| = 4 * K := by
   rw [intervalIntegral.integral_const_mul, integral_abs_cos_half]; ring
 
-/-- (B.8): `|a + e^{iθ} c| ≥ (|a| + |c|) |cos φ|`. -/
+/-- The pointwise inequality behind Lemma B.3: `|a + e^{iθ} c| ≥ (|a| + |c|) |cos φ|`. -/
 theorem norm_add_exp_mul_ge (a c : ℂ) (θ : ℝ) :
     (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| ≤ ‖a + exp (↑θ * I) * c‖ := by
   rw [← pow_le_pow_iff_left₀ (by positivity) (norm_nonneg _) two_ne_zero, mul_pow, sq_abs,
     norm_add_exp_mul_sq]
   nlinarith [sq_nonneg (‖a‖ - ‖c‖), sq_nonneg (Real.sin ((θ + arg (conj a * c)) / 2))]
 
-/-- Equality in (B.8) when `|a| = |c|`. -/
+/-- Equality in the pointwise inequality when `|a| = |c|`. -/
 theorem norm_add_exp_mul_eq_of_norm_eq {a c : ℂ} (h : ‖a‖ = ‖c‖) (θ : ℝ) :
     ‖a + exp (↑θ * I) * c‖ = (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)| := by
   refine (pow_left_inj₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
@@ -197,7 +199,7 @@ theorem continuous_norm_add_exp_mul (a c : ℂ) :
     Continuous fun θ : ℝ => ‖a + exp (↑θ * I) * c‖ := by
   fun_prop
 
-/-- (B.9): `∫₀^{2π} |a + e^{iθ} c| dθ ≥ 4 (|a| + |c|)`. -/
+/-- The integrated inequality of Lemma B.3: `∫₀^{2π} |a + e^{iθ} c| dθ ≥ 4 (|a| + |c|)`. -/
 theorem integral_norm_add_exp_mul_ge (a c : ℂ) :
     4 * (‖a‖ + ‖c‖) ≤ ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ := by
   rw [← integral_mul_abs_cos_half (‖a‖ + ‖c‖) (arg (conj a * c))]
@@ -206,14 +208,14 @@ theorem integral_norm_add_exp_mul_ge (a c : ℂ) :
       (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)|).intervalIntegrable _ _
   · exact (continuous_norm_add_exp_mul a c).intervalIntegrable _ _
 
-/-- Equality in (B.9) when `|a| = |c|`. -/
+/-- Equality in the integrated inequality when `|a| = |c|`. -/
 theorem integral_norm_add_exp_mul_of_norm_eq {a c : ℂ} (h : ‖a‖ = ‖c‖) :
     ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ = 4 * (‖a‖ + ‖c‖) := by
   rw [intervalIntegral.integral_congr (g := fun θ =>
     (‖a‖ + ‖c‖) * |Real.cos ((θ + arg (conj a * c)) / 2)|)
     fun θ _ => norm_add_exp_mul_eq_of_norm_eq h θ, integral_mul_abs_cos_half]
 
-/-- Strict inequality in (B.9) when `|a| ≠ |c|`. -/
+/-- Strict inequality in the integrated inequality when `|a| ≠ |c|`. -/
 theorem integral_norm_add_exp_mul_gt {a c : ℂ} (h : ‖a‖ ≠ ‖c‖) :
     4 * (‖a‖ + ‖c‖) < ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * c‖ := by
   rw [← integral_mul_abs_cos_half (‖a‖ + ‖c‖) (arg (conj a * c))]
@@ -237,9 +239,9 @@ theorem integral_norm_add_exp_mul_gt {a c : ℂ} (h : ‖a‖ ≠ ‖c‖) :
     simp only [hq, Real.cos_pi_div_two, abs_zero, mul_zero]
     exact hpos
 
-/-- **Lemma B.4** (p. 28): `(2π)⁻¹ ∫₀^{2π} |a + e^{iθ} conj b| dθ ≥ (2/π)(|a| + |b|)`, with
+/-- **Lemma B.3** (p. 27): `(2π)⁻¹ ∫₀^{2π} |a + e^{iθ} conj b| dθ ≥ (2/π)(|a| + |b|)`, with
 equality if and only if `|a| = |b|`. -/
-theorem lemmaB_4 (a b : ℂ) :
+theorem lemmaB_3 (a b : ℂ) :
     2 / π * (‖a‖ + ‖b‖) ≤ (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * conj b‖ ∧
       ((2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, ‖a + exp (↑θ * I) * conj b‖ =
           2 / π * (‖a‖ + ‖b‖) ↔ ‖a‖ = ‖b‖) := by
@@ -262,7 +264,7 @@ theorem lemmaB_4 (a b : ℂ) :
     · intro h
       rw [integral_norm_add_exp_mul_of_norm_eq (c := conj b) (by rwa [hc]), hc, ← hid, h]
 
-/-! ### Lemma 6.1 -/
+/-! ### Lemma 2.9 -/
 
 /-- `|Q_θ(e^{it})| = |p(e^{it}) + e^{iθ} conj (e^{-int} p(e^{it}))| / 2`. -/
 theorem norm_eval_Qθ_circle {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ t : ℝ) :
@@ -284,7 +286,7 @@ theorem norm_eval_Qθ_circle {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ
   rw [key, norm_mul, norm_div, hn, Complex.norm_two]
   ring
 
-/-- The inner integral of Lemma 6.1: `∫₀^{2π} |Q_θ(e^{it})| dθ = 4 |p(e^{it})|`. -/
+/-- The inner integral of Lemma 2.9: `∫₀^{2π} |Q_θ(e^{it})| dθ = 4 |p(e^{it})|`. -/
 theorem integral_norm_eval_Qθ_circle {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) (t : ℝ) :
     ∫ θ in (0 : ℝ)..2 * π, ‖(Qθ n p θ).eval (exp (↑t * I))‖ = 4 * ‖p.eval (exp (↑t * I))‖ := by
   have hc : ‖p.eval (exp (↑t * I))‖ =
@@ -301,7 +303,7 @@ theorem continuous_norm_eval_Qθ (n : ℕ) (p : ℂ[X]) :
     Continuous fun x : ℝ × ℝ => ‖(Qθ n p x.1).eval (exp (↑x.2 * I))‖ := by
   simp only [eval_Qθ]; fun_prop
 
-/-- `θ ↦ ‖Q_θ‖_{L¹}` is continuous (lines 1538–1550). -/
+/-- `θ ↦ ‖Q_θ‖_{L¹}` is continuous (lines 1527–1539). -/
 theorem continuous_l1Norm_Qθ (n : ℕ) (p : ℂ[X]) : Continuous fun θ : ℝ => l1Norm (Qθ n p θ) := by
   unfold l1Norm
   refine continuous_const.mul
@@ -318,9 +320,9 @@ theorem integral_integral_norm_eval_Qθ_swap (n : ℕ) (p : ℂ[X]) :
     (isCompact_uIcc.prod isCompact_uIcc)).mono_set
     (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
 
-/-- **Lemma 6.1** (p. 11): with `Q_θ = (e^{-iθ/2} p + e^{iθ/2} p*) / 2`,
+/-- **Lemma 2.9** (p. 11): with `Q_θ = (e^{-iθ/2} p + e^{iθ/2} p*) / 2`,
 `(2π)⁻¹ ∫₀^{2π} ‖Q_θ‖_{L¹} dθ = (2/π) ‖p‖_{L¹}`. -/
-theorem lemma6_1 {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
+theorem lemma2_9 {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π,
         l1Norm (C (exp (-(↑θ / 2 * I)) / 2) * p + C (exp (↑θ / 2 * I) / 2) * conjRecip n p) =
       2 / π * l1Norm p := by
@@ -333,20 +335,20 @@ theorem lemma6_1 {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
   field_simp
   ring
 
-/-! ### Proposition 6.2 -/
+/-! ### Proposition 2.10 -/
 
-/-- Proposition 5.1 applied to `Q_θ`: `‖Q_θ‖_{L¹} ≥ ∑_j β_j(R) |coeff_j Q_θ|` (line 818). -/
+/-- Proposition 2.8 applied to `Q_θ`: `‖Q_θ‖_{L¹} ≥ ∑_j β_j(R) |coeff_j Q_θ|` (line 829). -/
 theorem weightedCoeff_Qθ_le {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
     (hβ : ∀ j ≤ n, 0 ≤ beta R j) {p : ℂ[X]} (hp : p.natDegree ≤ n) (θ : ℝ) :
     ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖(Qθ n p θ).coeff j‖ ≤ l1Norm (Qθ n p θ) := by
-  exact proposition5_1 hR hβ (natDegree_Qθ_le hp θ) (conjRecip_Qθ hp θ)
+  exact proposition2_8 hR hβ (natDegree_Qθ_le hp θ) (conjRecip_Qθ hp θ)
 
 /-- `θ ↦ ∑_j w_j |coeff_j Q_θ|` is continuous. -/
 theorem continuous_weightedCoeff_Qθ (n : ℕ) (p : ℂ[X]) (w : ℕ → ℝ) :
     Continuous fun θ : ℝ => ∑ j ∈ Finset.range (n + 1), w j * ‖(Qθ n p θ).coeff j‖ := by
   simp only [coeff_Qθ_apply]; fun_prop
 
-/-- Lemma B.4 for one coefficient of `Q_θ`: `∫₀^{2π} |coeff_j Q_θ| dθ ≥ 2 (|a_j| + |a_{n-j}|)`. -/
+/-- Lemma B.3 for one coefficient of `Q_θ`: `∫₀^{2π} |coeff_j Q_θ| dθ ≥ 2 (|a_j| + |a_{n-j}|)`. -/
 theorem integral_norm_coeff_Qθ_ge {n : ℕ} (p : ℂ[X]) {j : ℕ} (hj : j ≤ n) :
     2 * (‖p.coeff j‖ + ‖p.coeff (n - j)‖) ≤ ∫ θ in (0 : ℝ)..2 * π, ‖(Qθ n p θ).coeff j‖ := by
   have hI := integral_norm_add_exp_mul_ge (p.coeff j) (conj (p.coeff (n - j)))
@@ -371,7 +373,7 @@ theorem sum_mul_norm_coeff_reflect {n : ℕ} {w : ℕ → ℝ} (hws : ∀ j ≤ 
   have := Finset.sum_range_reflect (fun j => w j * ‖p.coeff j‖) (n + 1)
   simpa only [add_tsub_cancel_right] using this
 
-/-- The chain (6.2)–(6.3) for nonnegative symmetric weights `w`:
+/-- The chain (2.27)–(2.28) for nonnegative symmetric weights `w`:
 `(2π)⁻¹ ∫₀^{2π} ∑_j w_j |coeff_j Q_θ| dθ ≥ (2/π) ∑_j w_j |a_j|`. -/
 theorem integral_weightedCoeff_Qθ_ge {n : ℕ} {w : ℕ → ℝ} (hw : ∀ j ≤ n, 0 ≤ w j)
     (hws : ∀ j ≤ n, w (n - j) = w j) (p : ℂ[X]) :
@@ -395,7 +397,7 @@ theorem integral_weightedCoeff_Qθ_ge {n : ℕ} {w : ℕ → ℝ} (hw : ∀ j �
         · exact hw j (by simp at hj; omega)
         · exact integral_norm_coeff_Qθ_ge p (by simp at hj; omega)
 
-/-- The integrated form of `weightedCoeff_Qθ_le` (first inequality of (6.3)). -/
+/-- The integrated form of `weightedCoeff_Qθ_le` (first inequality of (2.28)). -/
 theorem integral_weightedCoeff_Qθ_le {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
     (hβ : ∀ j ≤ n, 0 ≤ beta R j) {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     ∫ θ in (0 : ℝ)..2 * π, ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖(Qθ n p θ).coeff j‖ ≤
@@ -405,10 +407,10 @@ theorem integral_weightedCoeff_Qθ_le {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R
   · exact (continuous_weightedCoeff_Qθ n p _).intervalIntegrable _ _
   · exact (continuous_l1Norm_Qθ n p).intervalIntegrable _ _
 
-/-- **Theorem 1.1** (p. 1), the weighted inequality (1.3), which is also **Proposition 6.2**
+/-- **Theorem 1.3** (p. 2), the weighted inequality (1.6), which is also **Proposition 2.10**
 (p. 12): if `β_j(R) ≥ 0` for `0 ≤ j ≤ n`, then `‖p‖_{L¹} ≥ ∑_{j=0}^n β_j(R)|a_j|` for every
 polynomial `p` of degree at most `n`. -/
-theorem theorem1_1_weighted {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
+theorem theorem1_3_weighted {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
     (hβ : ∀ j ≤ n, 0 ≤ beta R j) {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖p.coeff j‖ ≤ l1Norm p := by
   have hw : ∀ j ≤ n, 0 ≤ (beta R j).re := fun j hj => (Complex.nonneg_iff.1 (hβ j hj)).1
@@ -418,11 +420,11 @@ theorem theorem1_1_weighted {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
   have h2 := mul_le_mul_of_nonneg_left (integral_weightedCoeff_Qθ_le hR hβ hp)
     (inv_nonneg.2 two_pi_pos.le)
   have h3 : (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 2 / π * l1Norm p :=
-    lemma6_1 hp
+    lemma2_9 hp
   have hpos : (0 : ℝ) < 2 / π := by positivity
   exact le_of_mul_le_mul_left (by linarith) hpos
 
-/-! ### Equality in (1.3) (used for Corollary 1.2) -/
+/-! ### Equality in (1.6) (used for Theorem 1.2) -/
 
 /-- A continuous, nonnegative, `2π`-periodic function with nonpositive integral over `[0, 2π]`
 vanishes identically. -/
@@ -437,8 +439,8 @@ private theorem eq_zero_of_periodic_of_integral_nonpos {E : ℝ → ℝ} (hc : C
     ⟨y, Set.Ico_subset_Icc_self hy, hpos⟩
   linarith
 
-/-- If `p` attains equality in (1.3), then every `Q_θ` attains equality in Proposition 5.1
-(`E(θ) = 0` in the proof of Corollary 1.2, lines 1531–1552). -/
+/-- If `p` attains equality in (1.6), then every `Q_θ` attains equality in Proposition 2.8
+(`E(θ) = 0` in the proof of Theorem 1.2, lines 1520–1541). -/
 theorem l1Norm_Qθ_eq_weightedCoeff_of_eq {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
     (hβ : ∀ j ≤ n, 0 ≤ beta R j) {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (heq : l1Norm p = ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖p.coeff j‖) (θ : ℝ) :
@@ -453,7 +455,7 @@ theorem l1Norm_Qθ_eq_weightedCoeff_of_eq {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly
   have hint : ∫ θ in (0 : ℝ)..2 * π, (l1Norm (Qθ n p θ) - S θ) ≤ 0 := by
     rw [intervalIntegral.integral_sub (hLc.intervalIntegrable _ _) (hSc.intervalIntegrable _ _)]
     have h1 : (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, l1Norm (Qθ n p θ) = 2 / π * l1Norm p :=
-      lemma6_1 hp
+      lemma2_9 hp
     have h2 := integral_weightedCoeff_Qθ_ge hw hws p
     rw [← heq] at h2
     by_contra hlt
@@ -467,12 +469,12 @@ theorem l1Norm_Qθ_eq_weightedCoeff_of_eq {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly
     (fun θ => sub_nonneg.2 (weightedCoeff_Qθ_le hR hβ hp θ)) hint θ
   exact sub_eq_zero.1 hz
 
-/-! ### Theorem 1.1 -/
+/-! ### Theorem 1.3 -/
 
-/-- **Theorem 1.1** (p. 2): equality holds in (1.3) when `p = R`. -/
-theorem theorem1_1_eq {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) (hb : ∀ j, 0 ≤ R.coeff j) :
+/-- **Theorem 1.3** (p. 2): equality holds in (1.6) when `p = R`. -/
+theorem theorem1_3_eq {n : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ n) (hb : ∀ j, 0 ≤ R.coeff j) :
     l1Norm R = ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖R.coeff j‖ := by
-  have h := congrArg Complex.re (lemma2_2 hdeg)
+  have h := congrArg Complex.re (lemmaA_2 hdeg)
   rw [Complex.ofReal_re, Complex.re_sum] at h
   rw [h]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -485,7 +487,7 @@ theorem natDegree_add_C_mul_X_pow_le {n j : ℕ} {R : ℂ[X]} (hR : R.natDegree 
     (ε : ℂ) : (R + C ε * X ^ j).natDegree ≤ n := by
   exact natDegree_add_le_of_degree_le hR ((natDegree_C_mul_X_pow_le ε j).trans hj)
 
-/-- `|b_i| ≤ |coeff_i (R + ε z^j)|` for `b_i ≥ 0` and `ε ≥ 0` (proof of Theorem 1.1, line 850). -/
+/-- `|b_i| ≤ |coeff_i (R + ε z^j)|` for `b_i ≥ 0` and `ε ≥ 0` (proof of Theorem 1.3, line 862). -/
 theorem norm_coeff_le_norm_coeff_add_C_mul_X_pow {R : ℂ[X]} (hb : ∀ i, 0 ≤ R.coeff i) {ε : ℝ}
     (hε : 0 ≤ ε) (j i : ℕ) : ‖R.coeff i‖ ≤ ‖(R + C (ε : ℂ) * X ^ j).coeff i‖ := by
   rw [coeff_add, coeff_C_mul_X_pow]
@@ -506,32 +508,32 @@ private theorem nonneg_of_hasDerivAt_of_forall_le {f : ℝ → ℝ} {f' : ℝ} (
   rw [zero_add, smul_eq_mul]
   exact mul_nonneg (inv_nonneg.2 ht.le) (sub_nonneg.2 (h t ht))
 
-/-- Condition (2) of Theorem 1.1 implies `Re β_j(R) ≥ 0` (lines 847–855). -/
+/-- Condition (2) of Theorem 1.3 implies `Re β_j(R) ≥ 0` (lines 862–870). -/
 theorem re_beta_nonneg_of_forall_le {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R)
     (h : ∀ p : ℂ[X], p.natDegree ≤ n → (∀ j ≤ n, ‖R.coeff j‖ ≤ ‖p.coeff j‖) →
       l1Norm R ≤ l1Norm p) {j : ℕ} (hj : j ≤ n) : 0 ≤ (beta R j).re := by
-  refine nonneg_of_hasDerivAt_of_forall_le (lemma2_3 hR.ne_zero j) fun ε hε => ?_
+  refine nonneg_of_hasDerivAt_of_forall_le (lemmaA_3 hR.ne_zero j) fun ε hε => ?_
   simp only [Complex.ofReal_zero, map_zero, zero_mul, add_zero]
   exact h _ (natDegree_add_C_mul_X_pow_le hR.natDegree_le hj _) fun i _ =>
     norm_coeff_le_norm_coeff_add_C_mul_X_pow hR.coeff_nonneg hε.le j i
 
-/-- **Theorem 1.1** (p. 1), the equivalence: `β_j(R) ≥ 0` for all `0 ≤ j ≤ n` if and only if
+/-- **Theorem 1.3** (p. 2), the equivalence: `β_j(R) ≥ 0` for all `0 ≤ j ≤ n` if and only if
 every polynomial `p = ∑_{j=0}^n a_j z^j` with `|a_j| ≥ b_j` satisfies `‖p‖_{L¹} ≥ ‖R‖_{L¹}`. -/
-theorem theorem1_1 {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R) :
+theorem theorem1_3 {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R) :
     (∀ j ≤ n, 0 ≤ beta R j) ↔
       ∀ p : ℂ[X], p.natDegree ≤ n → (∀ j ≤ n, ‖R.coeff j‖ ≤ ‖p.coeff j‖) →
         l1Norm R ≤ l1Norm p := by
   constructor
   · intro hβ p hp hab
     calc l1Norm R = ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖R.coeff j‖ :=
-          theorem1_1_eq hR.natDegree_le hR.coeff_nonneg
+          theorem1_3_eq hR.natDegree_le hR.coeff_nonneg
       _ ≤ ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖p.coeff j‖ :=
           Finset.sum_le_sum fun j hj =>
             mul_le_mul_of_nonneg_left (hab j (by simp at hj; omega))
               (Complex.nonneg_iff.1 (hβ j (by simp at hj; omega))).1
-      _ ≤ l1Norm p := theorem1_1_weighted hR hβ hp
+      _ ≤ l1Norm p := theorem1_3_weighted hR hβ hp
   · intro h j hj
     exact Complex.nonneg_iff.2 ⟨re_beta_nonneg_of_forall_le hR h hj,
-      (lemma2_1_im hR.im_coeff j).symm⟩
+      (lemmaA_1_im hR.im_coeff j).symm⟩
 
 end WL1

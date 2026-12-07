@@ -1,9 +1,9 @@
 # M04 — Jets of functions at the origin (`WeightedL1/Jets.lean`)
 
-**Paper.** Lemma B.2 (p. 26, TeX 1771–1820).  The jet calculus also replaces the term-by-term
-series manipulations of Lemma 4.6 (p. 7, TeX 445–499), of the end of the proof of Proposition 4.4
-(TeX 517–526: "`arctan ∘ B` and `arctan ∘ b` share the first `d+1` Taylor coefficients") and of
-the truncation steps in Lemmas 7.5 / 7.7 (TeX 1221–1225, 1442–1446).
+**Paper.** Lemma B.1 (pp. 25–26, TeX 1684–1734).  The jet calculus also replaces the term-by-term
+series manipulations of Lemma 2.6 (p. 7, TeX 457–511), of the end of the proof of Proposition 2.4
+(TeX 529–538: "`arctan ∘ B` and `arctan ∘ b` share the first `d+1` Taylor coefficients") and of
+the truncation steps in Lemmas 3.5 / 3.7 (TeX 1208–1212, 1430–1435).
 
 **Depends on.** M00 (`Defs.lean`: `taylorCoeff`).  Mathlib only otherwise.
 
@@ -21,7 +21,7 @@ the truncation steps in Lemmas 7.5 / 7.7 (TeX 1221–1225, 1442–1446).
 | **`HasJet.add`**, **`HasJet.sub`**, **`HasJet.const_mul`**, `HasJet.sum`, **`HasJet.mul`**, `HasJet.pow`, `HasJet.sub_const`, **`HasJet.inv`**, `HasJet.div`, **`HasJet.mul_X`**, `HasJet.of_mul_X` | calculus |
 | `HasJet.compJet_sub`, `exists_taylor_shift`, `HasJet.isBigO_comp_sub_taylor`, **`HasJet.comp`** | composition |
 | `taylorCoeff_zero`, `taylorCoeff_congr`, **`AnalyticAt.hasJet_taylorCoeff`**, **`hasJet_iff_taylorCoeff`** | Taylor coefficients |
-| **`lemmaB_2`** | pinned main result |
+| **`lemmaB_1`** | pinned main result |
 
 Auxiliary (also public): `isBigO_pow_pow_of_le`, `isBigO_eval_of_coeff_eq_zero`,
 `isBigO_sum_monomial_of_le`, `eq_zero_of_isBigO_monomial`, `eq_zero_of_isBigO_sum`,
@@ -61,10 +61,11 @@ lemma gives `AnalyticAt.hasJet_taylorCoeff`.  Uniqueness of jets is proved eleme
 monomial `a z^j` that is `O(z^{j+1})` vanishes) and *before* the Taylor bridge, so that
 `hasJet_iff_taylorCoeff` is not circular.
 
-**Differences from the paper.**  Lemma B.2 is proved as a corollary of `HasJet.comp` and uniqueness
+**Differences from the paper.**  Lemma B.1 is proved as a corollary of `HasJet.comp` and uniqueness
 (both compositions have the same computable jet), instead of the factorization
-`ψ(F₁) − ψ(F₂) = (F₁ − F₂) A(z)` of TeX 1788–1798 (whose analyticity claim for `A` is not proved in
-the paper; see NOTEBOOK candidate N04-1).
+`ψ(F₁) − ψ(F₂) = (F₁ − F₂) A(z)` of TeX 1701–1711 (whose analyticity claim for `A` was not proved in
+the November 30 version; the December 7 version adds the M-test argument, TeX 1719; see NOTEBOOK
+candidate N04-1).
 
 ## Detailed proofs
 
@@ -460,7 +461,7 @@ linters):
 `(→)`: `HasJet.unique h (AnalyticAt.hasJet_taylorCoeff hF d)` gives `c k = taylorCoeff F k`;
 `symm`.  `(←)`: `(AnalyticAt.hasJet_taylorCoeff hF d).congr_coeff hc`.
 
-### 35. `lemmaB_2` (pinned)
+### 35. `lemmaB_1` (pinned)
 
 1. `h0 : F₁ 0 = F₂ 0` from `h 0 (Nat.zero_le d)` and `taylorCoeff_zero`.
 2. `J₁ := AnalyticAt.hasJet_taylorCoeff h₁ d : HasJet F₁ d (taylorCoeff F₁)`;
@@ -674,21 +675,22 @@ theorem hasJet_iff_taylorCoeff {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) {d : 
 theorem taylorCoeff_const_add_sum_pow (x : ℂ) (c : ℕ → ℂ) {N k : ℕ} (hk : k ≤ N) :
     taylorCoeff (fun z => x + ∑ i ∈ Finset.Icc 1 N, c i * z ^ i) k = if k = 0 then x else c k := …
 
-/-- **Lemma B.2** (p. 26): if `F₁, F₂` are analytic at `0` with the same Taylor coefficients up
+/-- **Lemma B.1** (p. 25): if `F₁, F₂` are analytic at `0` with the same Taylor coefficients up
 to degree `d` and `ψ` is analytic at `F₁(0)`, then `ψ ∘ F₁` and `ψ ∘ F₂` have the same Taylor
 coefficients up to degree `d`. -/
-theorem lemmaB_2 {F₁ F₂ ψ : ℂ → ℂ} {d : ℕ} (h₁ : AnalyticAt ℂ F₁ 0) (h₂ : AnalyticAt ℂ F₂ 0)
+theorem lemmaB_1 {F₁ F₂ ψ : ℂ → ℂ} {d : ℕ} (h₁ : AnalyticAt ℂ F₁ 0) (h₂ : AnalyticAt ℂ F₂ 0)
     (h : ∀ k ≤ d, taylorCoeff F₁ k = taylorCoeff F₂ k) (hψ : AnalyticAt ℂ ψ (F₁ 0)) :
     ∀ k ≤ d, taylorCoeff (ψ ∘ F₁) k = taylorCoeff (ψ ∘ F₂) k := …
 ```
 
 ## NOTEBOOK candidates
 
-* **N04-1 (G), Lemma B.2, TeX 1788–1817 (p. 26).** *Printed:* "We claim `A(z)` is analytic near
-  0" (TeX 1801), followed only by the bound `|A(z)| ≤ ∑ n|c_n|ρ^{n−1} < ∞`; and later "where
-  `C(z)` is analytic near 0 … Since `C(z) A(z)` is analytic near 0" (TeX 1811, 1815).
+* **N04-1 (G), Lemma B.1, TeX 1701–1731 (pp. 25–26).** *Printed:* "We claim `A(z)` is analytic near
+  0" (TeX 1714), followed in the November 30 version only by the bound
+  `|A(z)| ≤ ∑ n|c_n|ρ^{n−1} < ∞`; and later "where
+  `C(z)` is analytic near 0 … Since `C(z) A(z)` is analytic near 0" (TeX 1725, 1729).
   *Correct:* the claim is true, but its justification is left implicit.  The printed estimate
-  (TeX 1804) is termwise: `|c_n ∑_{j<n} (F₁ − α₀)^{n−1−j}(F₂ − α₀)^j| ≤ n|c_n|ρ^{n−1}` with
+  (TeX 1717) is termwise: `|c_n ∑_{j<n} (F₁ − α₀)^{n−1−j}(F₂ − α₀)^j| ≤ n|c_n|ρ^{n−1}` with
   `∑ n|c_n|ρ^{n−1} < ∞`.  By the Weierstrass M-test the series defining `A` converges uniformly
   near `0`; each term is analytic, so `A` is analytic (Weierstrass's theorem on uniform limits).
   The unstated step is this M-test/uniform-limit argument (the display reads as if only
@@ -696,9 +698,10 @@ theorem lemmaB_2 {F₁ F₂ ψ : ℂ → ℂ} {d : ℕ} (h₁ : AnalyticAt ℂ F
   `ψ(F₁) − ψ(F₂) = (F₁ − F₂)A = O(|z|^{d+1})`, and an analytic function that is `O(|z|^{d+1})` at
   `0` has vanishing Taylor coefficients of order `≤ d`.  *Why:* implicit step.  *Status:* M04,
   confirmed G by rv3 (text corrected after rv3; the same correction applies to coordinator item
-  C-9).  The formalization proves Lemma B.2 from the jet calculus instead (both compositions have
-  the computable jet `HasJet.comp`; route D, see N04-2).
-* **N04-2 (S/D), composition of jets, used in TeX 445–499, 517–526, 1221–1225, 1442–1446.**
+  C-9).  The formalization proves Lemma B.1 from the jet calculus instead (both compositions have
+  the computable jet `HasJet.comp`; route D, see N04-2).  The December 7 version adds the
+  M-test/uniform-limit argument (TeX 1719).
+* **N04-2 (S/D), composition of jets, used in TeX 457–511, 529–538, 1208–1212, 1430–1435.**
   The formalization never composes power series: the jet of `ψ ∘ F` of order `d` is the finite
   sum `∑_{r ≤ d} ψ^{(r)}(F(0))/r! · (f − F(0))^r` (`HasJet.comp`), obtained from Taylor's formula
   for `ψ` at `F(0)` with remainder `w^{d+1}Φ(w)`.  *Status:* M04, D (formalization divergence).

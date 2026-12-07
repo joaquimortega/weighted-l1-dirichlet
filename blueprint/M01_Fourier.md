@@ -1,13 +1,13 @@
 # M01 — Circle integrals and polynomials on the circle (`WeightedL1/Fourier.lean`)
 
 **Owner:** blueprint author A.  **Paper:** no single statement; the tools used in §1 (p. 1–2,
-TeX 66–80: normalized `L¹` norm, Fourier coefficients), §3 (p. 4, TeX 187–245: (3.1)–(3.3),
-the orthogonality computation TeX 227–233), Corollary 4.7 (p. 8–9, TeX 532–585: (4.17) at
-TeX 566–579), §5–6 (p. 9–12, TeX 607–790: `‖V‖ = ‖p‖` TeX 663–667, `β_j = σ̂_n(n - 2j)`
-TeX 676–683, `p*` on the circle TeX 737), Lemma 7.1 (p. 13–14, TeX 902–966: integrals
-of `e^{iqt}` with half-integer `q`), Lemmas 7.5/7.7 (p. 17–21, TeX 1176–1488: shifts
-`σ(t + θ)`, "Fourier orthogonality"), proof of Corollary 1.2 (p. 22–23, TeX 1494–1616: `‖p*‖ = ‖p‖` and
-continuity of `θ ↦ ‖Q_θ‖` TeX 1538–1550, rotation invariance TeX 1603).
+TeX 106–131: normalized `L¹` norm, Fourier coefficients), §1 "Main ideas of the proof" (p. 3,
+TeX 183–235: (1.8)–(1.10), the orthogonality computation TeX 220–226), Corollary 2.7 (p. 9–10,
+TeX 547–609: (2.17) at TeX 590–604), §§2.2–2.3 (p. 10–12, TeX 630–801: `‖V‖ = ‖p‖` TeX 674–678,
+`β_j = σ̂_n(n - 2j)` TeX 687–694, `p*` on the circle TeX 748), Lemma 3.1 (p. 13–14, TeX 914–943:
+integrals of `e^{iqt}` with half-integer `q`), Lemmas 3.5/3.7 (p. 17–22, TeX 1164–1477: shifts
+`σ(t + θ)`, "Fourier orthogonality"), proof of Theorem 1.2 (p. 22–24, TeX 1484–1604: `‖p*‖ = ‖p‖` and
+continuity of `θ ↦ ‖Q_θ‖` TeX 1527–1539, rotation invariance TeX 1591).
 
 **Depends on:** M00 (`Defs.lean`: `ph`, `l1Norm`, `IsRefPoly`, `conjRecip`, `fourierCoeffR`,
 `realTrig`).  Nothing else.
@@ -50,7 +50,7 @@ Design choices (no route changes relative to the paper; the paper uses these fac
   M09/M12/M13 to sign functions (`intervalIntegrable_of_abs_le` converts `Measurable` + bound).
 * **Phase API.**  README §5 assigns `ph` lemmas to nobody; M02 needs them and D/E/F will too, so
   they live here.
-* **Real frequencies.**  Lemma 7.1 integrates `e^{iqt}`, `q ∈ ½ℤ`, over subintervals
+* **Real frequencies.**  Lemma 3.1 integrates `e^{iqt}`, `q ∈ ½ℤ`, over subintervals
   `[2πk/N, 2π(k+1)/N]`; `integral_exp_ofReal_mul` gives the antiderivative on any interval.
 
 **General hints for implementers.**  With `open Complex Real`, unqualified `exp_add`, `exp_neg`,
@@ -201,7 +201,7 @@ exact mul_le_mul_of_nonneg_right (hσ t) (abs_nonneg _)
 ```
 (`intervalIntegral.norm_integral_le_of_norm_le (hab : a ≤ b) (h : ∀ᵐ t ∂μ, t ∈ Ioc a b →
 ‖f t‖ ≤ g t) (hbound : IntervalIntegrable g μ a b)` needs integrability only of the bound.)
-Used with `M = 1` (§3 sketch, Corollary 4.7) and `M = M_ρ < 1` (Lemma 7.3).
+Used with `M = 1` (§1 sketch, Corollary 2.7) and `M = M_ρ < 1` (Lemma 3.3).
 
 **`integral_comp_add_of_periodic (hf : Periodic f (2π)) θ`.**
 `intervalIntegral.integral_comp_add_right f θ : ∫ x in 0..2π, f (x + θ) = ∫ x in 0 + θ..2π + θ, f x`;
@@ -221,7 +221,7 @@ norm_num
 ```
 (`Function.Periodic.intervalIntegrable₀ (hT : T ≠ 0) (h : IntervalIntegrable f volume 0 T) a₁ a₂`
 gives integrability on every interval, as required by `intervalIntegral_add_zsmul_eq`.)  Used by
-M09 for `‖V‖_{L¹} = ‖p‖_{L¹}` (TeX 663–667) and `β_j(R) = σ̂_n(n - 2j)` (TeX 676–683).
+M09 for `‖V‖_{L¹} = ‖p‖_{L¹}` (TeX 674–678) and `β_j(R) = σ̂_n(n - 2j)` (TeX 687–694).
 
 ### 2.4 Polynomials on the circle
 
@@ -340,7 +340,7 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
 * **`l1Norm_eq_of_eval_eq (h : ∀ z, p.eval z = c * q.eval (exp (↑τ * I) * z))`**:
   `p = C c * q.comp (C (exp (↑τ * I)) * X)` by `Polynomial.funext` (`ℂ` is infinite) and
   `eval_mul`, `eval_C`, `eval_comp_rotate`; then `l1Norm_C_mul` and `l1Norm_comp_rotate`.
-  Used by M13 for the converse of Corollary 1.2 (TeX 1601–1605).
+  Used by M13 for the converse of Theorem 1.2 (TeX 1591–1593).
 
 ### 2.6 Conjugate reciprocals
 
@@ -517,7 +517,7 @@ so it is interval integrable on every interval (`Continuous.intervalIntegrable`)
   `T t₀ = T y`, so `T y ≠ 0`.  Apply `intervalIntegral.integral_pos two_pi_pos
   (hfc : ContinuousOn f (Icc a b)) (hle : ∀ x ∈ Ioc a b, 0 ≤ f x) (hlt : ∃ c ∈ Icc a b, 0 < f c)`
   with `f = |T|` (`(continuous_realTrig ..).abs.continuousOn`, `abs_nonneg`,
-  `⟨y, Ico_subset_Icc_self hy, abs_pos.mpr ..⟩`).  Used by M12 (Lemma 7.3: `‖T‖_{L¹} > 0`).
+  `⟨y, Ico_subset_Icc_self hy, abs_pos.mpr ..⟩`).  Used by M12 (Lemma 3.3: `‖T‖_{L¹} > 0`).
 
 ## 3. Lean statements
 
@@ -831,32 +831,34 @@ theorem exists_realTrig_ne_zero_of_l1Norm_eq {d : ℕ} {ξ₀ : ℝ} {ξ : ℕ �
 
 ## 4. NOTEBOOK candidates
 
-- **M01-1 (G; route S).** Corollary 4.7, (4.17) (TeX 566–579, p. 9): "By orthogonality, …"
+- **M01-1 (G; route S).** Corollary 2.7, (2.17) (TeX 590–604, p. 9–10): "By orthogonality, …"
   integrates the product of `T` with the *infinite* series `Re ∑_{k ≥ d+1} δ_k r^k e^{ikt}` term
-  by term ("Any term with … vanishes", TeX 576); this needs uniform convergence on
-  `|z| = r < 1`, which is not mentioned.  The formalization proves the orthogonality once for an
+  by term ("Any term with … vanishes", TeX 576 of the November 30 version); this needs uniform
+  convergence on `|z| = r < 1`, which was not mentioned there (the December 7 version adds it,
+  TeX 601).  The formalization proves the orthogonality once for an
   arbitrary integrable real `σ`
   (`integral_realTrig_mul`: `(2π)⁻¹ ∫ T σ = ξ₀ Re σ̂(0) + 2 ∑_{k ≤ d} Re(ξ_k conj σ̂(k))`), so only
   the Fourier coefficients `Û_r(k)`, `0 ≤ k ≤ d`, of `U_r = Re H(re^{it})` are needed (M08,
-  `circleCoeff_eq_taylorCoeff`); the tail never appears.  The same lemma covers the §3 sketch
-  (TeX 227–233), (7.2) in Lemma 7.3 (TeX 1057–1060) and (7.9), (7.15) in Lemmas 7.5, 7.7
-  (TeX 1238–1247, 1459–1462).
-- **M01-2 (G, minor).** Lemma 7.5 (TeX 1234–1237, p. 18) and Lemma 7.7 (TeX 1455–1458, p. 21):
+  `circleCoeff_eq_taylorCoeff`); the tail never appears.  The same lemma covers the §1 sketch
+  (TeX 220–226), (3.4) in Lemma 3.3 (TeX 1035–1038) and (3.17), (3.24) in Lemmas 3.5, 3.7
+  (TeX 1226–1235, 1448–1451).
+- **M01-2 (G, minor).** Lemma 3.5 (TeX 1221–1224, p. 19) and Lemma 3.7 (TeX 1444–1447, p. 22):
   "By a change of variables `u = t + θ`, `ĝ(k) = e^{ikθ} σ̂_*(k)`" also uses the
   `2π`-periodicity of `σ_*` (resp. `σ_n`) to move `[θ, 2π + θ]` back to `[0, 2π]`; true
   because these are functions of `e^{it}` (resp. `e^{2it}` and `e^{-int}` with `n` integer).
-  Moreover (7.9) (TeX 1241–1242) also uses the case `k = 0`, `(2π)⁻¹ ∫ g = σ̂_*(0) = β_m(D_{2m})`,
-  while the shift formula is stated only for `1 ≤ k ≤ m` (TeX 1234–1236); the same periodicity
+  Moreover (3.17) (TeX 1229–1230) also uses the case `k = 0`, `(2π)⁻¹ ∫ g = σ̂_*(0) = β_m(D_{2m})`,
+  while the shift formula is stated only for `1 ≤ k ≤ m` (TeX 1221–1223); the same periodicity
   argument applies.  `fourierCoeffR_shift` has the periodicity hypothesis and covers every
-  `k : ℤ`, including `k = 0`.
+  `k : ℤ`, including `k = 0`.  (Both points refer to the November 30 version; the December 7
+  version mentions the periodicity, TeX 1221 and 1444, and states the case `k = 0`, TeX 1225.)
 - **M01-4 (D).** `ph 0 = 0` is used everywhere (Defs); the identities `z · conj(ph z) = |z|` and
-  `|z| ph z = z` hold for all `z`, so integrands such as `R conj(R)/|R|` (Lemma 2.2,
-  TeX 1663) are defined and equal to `|R|` everywhere, not only off the zero set of `R`.
+  `|z| ph z = z` hold for all `z`, so integrands such as `R conj(R)/|R|` (Lemma A.2,
+  TeX 1634) are defined and equal to `|R|` everywhere, not only off the zero set of `R`.
 
 (M01-3 and M01-5 of the first version were rejected by the referee (rv1) and withdrawn: the
-positivity `‖T‖_{L¹} > 0` at TeX 1073 is standard (formalized by `integral_abs_realTrig_pos`;
+positivity `‖T‖_{L¹} > 0` at TeX 1051 is standard (formalized by `integral_abs_realTrig_pos`;
 the coefficient argument remains a remark for `l1Norm_pos`), and `deg p ≤ n` is part of
-Definition 3.1, TeX 192–198.)
+the definition of `p*` (§1, "Main ideas of the proof", TeX 186–191).)
 
 ## 5. Requests
 

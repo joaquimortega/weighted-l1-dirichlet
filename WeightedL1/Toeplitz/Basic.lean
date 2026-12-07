@@ -392,7 +392,7 @@ theorem opNorm_toeplitz_succ_of_eq_zero {d : ℕ} {e : ℕ → ℂ} (he : e 0 = 
     rw [h1]
     simpa [h6, h7] using h5
 
-/-- **Domination** (Proposition 4.3, lines 346–362): if `|c_k| ≤ a_k` for `k ≤ d` (in
+/-- **Domination** (Proposition 2.3, lines 359–375): if `|c_k| ≤ a_k` for `k ≤ d` (in
 `ComplexOrder`, so `a_k` is real), then `‖T_d(c)‖ ≤ ‖T_d(a)‖`. -/
 theorem opNorm_toeplitz_le_of_norm_le {d : ℕ} {c a : ℕ → ℂ} (h : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ a k) :
     opNorm (toeplitz d c) ≤ opNorm (toeplitz d a) := by

@@ -9,10 +9,10 @@ public import WeightedL1.Herglotz.Basic
 public import WeightedL1.TanSeries
 
 /-!
-# M08, part 2. Jets of `tan(π/4 · H_*)` and Lemma 4.6
+# M08, part 2. Jets of `tan(π/4 · H_*)` and Lemma 2.6
 
 The coefficientwise majorization of the jets of `b = tan(π/4 · h)` by those of
-`G = tan(π/4 · H_*)` (Lemma 4.6) and the positivity of the coefficients of `G`
+`G = tan(π/4 · H_*)` (Lemma 2.6) and the positivity of the coefficients of `G`
 (blueprint `M08_Herglotz.md`, §4).
 -/
 
@@ -23,7 +23,7 @@ open scoped ComplexConjugate ComplexOrder
 
 namespace WL1
 
-/-- Jet majorization for `tan` (the core of Lemma 4.6, around the constant terms): if `F`, `G`
+/-- Jet majorization for `tan` (the core of Lemma 2.6, around the constant terms): if `F`, `G`
 have jets `c`, `a` with real constant terms `|c₀| ≤ a₀ = y < π/2` and `|c_k| ≤ a_k` for
 `1 ≤ k ≤ d`, then `tan ∘ F` and `tan ∘ G` have jets `e₁`, `e₂` with `|e₁ k| ≤ e₂ k` for `k ≤ d`,
 and `e₂ k ≥ (1 + tan² y) a_k` for `1 ≤ k ≤ d` (the contribution of the linear term). -/
@@ -99,10 +99,10 @@ theorem analyticAt_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ :
     nlinarith [Real.pi_pos]
   exact analyticAt_tan_comp_of_cos_ne_zero hA hc
 
-/-- **Lemma 4.6** (p. 7): with `α_k`, `η_k` the Taylor coefficients of `G = tan(π/4 · H_*)` and
+/-- **Lemma 2.6** (p. 7): with `α_k`, `η_k` the Taylor coefficients of `G = tan(π/4 · H_*)` and
 `b = tan(π/4 · (μ + 2 ∑_{k=1}^d q_k z^k))`, `α_k ≥ 0` and `|η_k| ≤ α_k` for `k ≤ d`.  (The
 hypothesis `σ̂(0) < 1` of the paper is not needed: `σ̂(0) ≤ 1` follows from `|σ| ≤ 1`.) -/
-theorem lemma4_6 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ} {μ : ℝ}
+theorem lemma2_6 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ} {μ : ℝ}
     {q : ℕ → ℂ} (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
     (hq : ∀ k ∈ Finset.Icc 1 d, (‖q k‖ : ℂ) ≤ fourierCoeffR σ k) :
     ∀ k ≤ d, 0 ≤ taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k ∧
@@ -168,10 +168,10 @@ theorem taylorCoeff_tan_herglotz_zero_pos {σ : ℝ → ℝ} (hσ : ∀ t, |σ t
   exact Complex.zero_lt_real.2 (Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity)
     (by nlinarith [Real.pi_pos, (abs_le.1 ha).2]))
 
-/-- Positivity of the coefficients of `G` (used in Lemmas 7.5 and 7.7; TeX lines 1197 and 1430):
+/-- Positivity of the coefficients of `G` (used in Lemmas 3.5 and 3.7; TeX lines 1184 and 1418):
 if `σ̂(0) ≥ 0` and `σ̂(j) ≥ 0` for `1 ≤ j ≤ d`, then `α_k > 0` for every `k ≤ d` with `σ̂(k) > 0`
 (for `k = 0`, `α_0 = tan(π σ̂(0)/4)`). -/
-theorem lemma4_6_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
+theorem lemma2_6_pos {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) {d : ℕ}
     (h0 : 0 ≤ fourierCoeffR σ 0) (hk : ∀ k ∈ Finset.Icc 1 d, 0 ≤ fourierCoeffR σ k) {k : ℕ}
     (hkd : k ≤ d) (hpos : 0 < fourierCoeffR σ k) :
     0 < taylorCoeff (fun z => Complex.tan (↑π / 4 * herglotz σ z)) k := by

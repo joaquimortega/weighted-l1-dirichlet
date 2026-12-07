@@ -1,15 +1,15 @@
 # M07 — The Carathéodory–Fejér theorem (`WeightedL1/CaratheodoryFejer.lean`)
 
-**Paper.** §4.2, p. 5, TeX lines 292–365: Definition 4.1 (Schur class), Theorem 4.2
-(Carathéodory–Fejér, **cited without proof in the paper, proved here**), Proposition 4.3.  Main
-results: `theorem4_2`, `proposition4_3`.
+**Paper.** §2.1.1, p. 5, TeX lines 305–378: Definition 2.1 (Schur class), Theorem 2.2
+(Carathéodory–Fejér, **cited without proof in the paper, proved here**), Proposition 2.3.  Main
+results: `theorem2_2`, `proposition2_3`.
 
 **Files.**
 
 | file | content |
 |---|---|
 | `WeightedL1/CaratheodoryFejer/Schur.lean` | Möbius maps of the disc, Schur class basics, `taylorCoeff` facts, maximum modulus, Schwarz step, `schurMobius`, `schurInv`, the jet bridge, `schurSeries` (§1–§5) |
-| `WeightedL1/CaratheodoryFejer.lean` | module file: forward and backward induction, `theorem4_2`, `proposition4_3` (§6–§8) |
+| `WeightedL1/CaratheodoryFejer.lean` | module file: forward and backward induction, `theorem2_2`, `proposition2_3` (§6–§8) |
 
 **Depends on.**
 * M00 (`Defs`): `SchurClass`, `taylorCoeff`, `toeplitz`, `opNorm`.
@@ -27,7 +27,7 @@ results: `theorem4_2`, `proposition4_3`.
   `HasJet.mul_X`.  `HasJet.inv` and `hasJet_iff_taylorCoeff` are **not** needed.
 
 **Provides.**
-* **`theorem4_2`**, **`proposition4_3`** (pinned).
+* **`theorem2_2`**, **`proposition2_3`** (pinned).
 * **`SchurClass.mul_const`**, `SchurClass.const_mul`, `SchurClass.const`,
   `SchurClass.analyticAt`, `SchurClass.norm_apply_zero_le_one`, `taylorCoeff_const_mul` (scaling
   helpers, README §5).
@@ -37,7 +37,7 @@ results: `theorem4_2`, `proposition4_3`.
 
 ## 0. Overview: the Schur algorithm
 
-Both directions of Theorem 4.2 are proved by induction on `d`, with the case split on `|c_0|`:
+Both directions of Theorem 2.2 are proved by induction on `d`, with the case split on `|c_0|`:
 * `|c_0| > 1`: both sides are false (`|c_0| = |F(0)| ≤ 1`; `|c_0| ≤ ‖T_d(c)‖`, first column).
 * `|c_0| = 1` (no induction needed): if `F ∈ 𝒮` and `|F(0)| = 1` then `F` is constant
   (maximum modulus), so `T_d(F) = c_0 I` has norm `1`; conversely `‖T_d(c)‖ ≤ 1` and `|c_0| = 1`
@@ -341,14 +341,14 @@ fun k hk => ?_⟩`; `rw [taylorCoeff_const_fun]`; `split_ifs with hk0`; `subst h
   `exact cf_backward_step (fun c' hc' => ih hc') hlt h`;
   `exact exists_schurClass_const h (fun k h1 h2 => eq_zero_of_opNorm_toeplitz_le_one h heq h1 h2)`.
 
-## 8. `CaratheodoryFejer.lean`: Theorem 4.2 and Proposition 4.3
+## 8. `CaratheodoryFejer.lean`: Theorem 2.2 and Proposition 2.3
 
-### 8.1 `theorem4_2`
+### 8.1 `theorem2_2`
 `constructor`.  (⇒) `rintro ⟨F, hF, hFc⟩; rw [← opNorm_toeplitz_congr hFc];
 exact hF.opNorm_toeplitz_taylorCoeff_le_one d` (`opNorm_toeplitz_congr hFc : opNorm (toeplitz d
 (taylorCoeff F)) = opNorm (toeplitz d c)`).  (⇐) `exists_schurClass_of_opNorm_toeplitz_le_one d`.
 
-### 8.2 `proposition4_3` (paper lines 341–365)
+### 8.2 `proposition2_3` (paper lines 354–378)
 `exists_schurClass_of_opNorm_toeplitz_le_one d ((opNorm_toeplitz_le_of_norm_le hc).trans
 (hG.opNorm_toeplitz_taylorCoeff_le_one d))`.
 
@@ -528,15 +528,15 @@ theorem exists_schurClass_of_opNorm_toeplitz_le_one (d : ℕ) {c : ℕ → ℂ}
     (h : opNorm (toeplitz d c) ≤ 1) :
     ∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k := …
 
-/-- **Theorem 4.2** (Carathéodory–Fejér, p. 5): there is `F ∈ 𝒮` whose Taylor coefficients of
+/-- **Theorem 2.2** (Carathéodory–Fejér, p. 5): there is `F ∈ 𝒮` whose Taylor coefficients of
 order `≤ d` at `0` are `c_0, …, c_d` if and only if `‖T_d(c)‖ ≤ 1`. -/
-theorem theorem4_2 (d : ℕ) (c : ℕ → ℂ) :
+theorem theorem2_2 (d : ℕ) (c : ℕ → ℂ) :
     (∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k) ↔
       opNorm (toeplitz d c) ≤ 1 := …
 
-/-- **Proposition 4.3** (p. 5): if `G ∈ 𝒮` and `|c_j| ≤ φ_j` for its Taylor coefficients `φ_j`,
+/-- **Proposition 2.3** (p. 5): if `G ∈ 𝒮` and `|c_j| ≤ φ_j` for its Taylor coefficients `φ_j`,
 `j ≤ d` (so that `φ_j ≥ 0`), then some `B ∈ 𝒮` has Taylor coefficients `c_0, …, c_d`. -/
-theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
+theorem proposition2_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
     (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
     ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k := …
 ```
@@ -545,19 +545,19 @@ theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ 
 
 (Verdicts of the referee report `reviews/rv2_M03-M07.md` applied.)
 
-- **CF-1 (G)** = coordinator C-1, Theorem 4.2, lines 314–323: cited from [sarason1967,
+- **CF-1 (G)** = coordinator C-1, Theorem 2.2, lines 327–336: cited from [sarason1967,
   AglerMcCarthy2002] without proof.  The formalization proves it by the Schur algorithm
   (induction on `d`, both directions together, §0 above); ingredients: Toeplitz matrices as a
   ring homomorphism from power series, the Möbius lemma `‖(1+āX)u‖² − ‖(X+a)u‖² =
   (1−|a|²)(‖u‖² − ‖Xu‖²)`, the shift lemma, Schwarz's lemma and maximum modulus.
-- **CF-2 (D)**, Definition 4.1, line 297: `𝒮` consists of functions `𝔻 → ℂ`; in the
+- **CF-2 (D)**, Definition 2.1, line 310: `𝒮` consists of functions `𝔻 → ℂ`; in the
   formalization `SchurClass F` constrains `F : ℂ → ℂ` only on `ball 0 1` (Defs).  Taylor
   coefficients only depend on the germ at `0` (M04 `taylorCoeff_congr`).
-- **CF-3 (S)** = coordinator C-7 (merged with M03's former 43-1), Proposition 4.3, line 332:
+- **CF-3 (S)** = coordinator C-7 (merged with M03's former 43-1), Proposition 2.3, line 345:
   "`φ_j ≥ 0`" follows from `|c_j| ≤ φ_j`; the pinned statement has the single hypothesis
   `(‖c k‖ : ℂ) ≤ taylorCoeff G k`, and the domination lemma `opNorm_toeplitz_le_of_norm_le` (M03)
   the single hypothesis `(‖c k‖ : ℂ) ≤ a k`.
-- Rejected by rv2 and dropped: CF-4 (the scaling by `ρ` in Lemma 7.3 is fully justified in the
+- Rejected by rv2 and dropped: CF-4 (the scaling by `ρ` in Lemma 3.3 is fully justified in the
   paper), CF-5 (a remark on Mathlib's Schwarz lemma, moved to §12).
 
 ## 11. Requests
@@ -586,16 +586,16 @@ theorem proposition4_3 {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ 
   not have.  (Earlier drafts of M07 also had copies of M04's `taylorCoeff_zero`,
   `taylorCoeff_congr`; they were removed.)
 - **To M12 (owner D)**: `exists_bounded_of_opNorm_le` (in `Rigidity.lean`) is a corollary of M07:
-  with `F ∈ 𝒮` realizing `fun k => (ρ : ℂ)⁻¹ * c k` (`theorem4_2`, after
+  with `F ∈ 𝒮` realizing `fun k => (ρ : ℂ)⁻¹ * c k` (`theorem2_2`, after
   `opNorm_toeplitz_smul d (ρ : ℂ)⁻¹ c = ρ⁻¹ * opNorm (toeplitz d c) ≤ 1`), take
   `B = fun z => (ρ : ℂ) * F z`; `hF.1.const_mul`, `‖B z‖ = ρ ‖F z‖ ≤ ρ`, and
   `taylorCoeff_const_mul` + `mul_inv_cancel_left₀`.  (It could equally live in M07; coordinator's
   choice.)  The forward direction for the Taylor coefficients of a Schur function is
-  `SchurClass.opNorm_toeplitz_taylorCoeff_le_one` (or `(theorem4_2 d η).1`).
+  `SchurClass.opNorm_toeplitz_taylorCoeff_le_one` (or `(theorem2_2 d η).1`).
 - **To M13 (owner F)**: `norm_eq_of_opNorm_toeplitz` (in `Equality/Common.lean`) follows from M03:
   `opNorm_toeplitz_le_of_norm_le hle` gives `1 = ‖T(η)‖ ≤ ‖T(α)‖ ≤ 1`, then
   `norm_eq_of_opNorm_toeplitz_eq hpos hle (h : opNorm (toeplitz d α) = opNorm (toeplitz d η))`
-  (Lemma B.3 for Toeplitz matrices).  The odd version: `lemma7_6` for `α` and `η` reduces to
+  (Lemma B.2 for Toeplitz matrices).  The odd version: `lemma3_6` for `α` and `η` reduces to
   `toeplitz m (fun k => _ (2 * k + 1))`, then the same.
 - **Tau Ceti** (coordinator message): examined, nothing vendored, not needed for M07.  The
   scalar Möbius facts (`TauCeti/Analysis/Complex/Conformal/Moebius.lean`:
@@ -747,7 +747,7 @@ example (d : ℕ) {c : ℕ → ℂ} (h : opNorm (toeplitz d c) ≤ 1) :
     · exact exists_schurClass_const h
         (fun k h1 h2 => eq_zero_of_opNorm_toeplitz_le_one h heq h1 h2)
 
--- proof of `theorem4_2`
+-- proof of `theorem2_2`
 example (d : ℕ) (c : ℕ → ℂ) :
     (∃ F : ℂ → ℂ, SchurClass F ∧ ∀ k ≤ d, taylorCoeff F k = c k) ↔
       opNorm (toeplitz d c) ≤ 1 := by
@@ -757,7 +757,7 @@ example (d : ℕ) (c : ℕ → ℂ) :
     exact hF.opNorm_toeplitz_taylorCoeff_le_one d
   · exact exists_schurClass_of_opNorm_toeplitz_le_one d
 
--- proof of `proposition4_3`
+-- proof of `proposition2_3`
 example {G : ℂ → ℂ} (hG : SchurClass G) {d : ℕ} {c : ℕ → ℂ}
     (hc : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ taylorCoeff G k) :
     ∃ B : ℂ → ℂ, SchurClass B ∧ ∀ k ≤ d, taylorCoeff B k = c k :=

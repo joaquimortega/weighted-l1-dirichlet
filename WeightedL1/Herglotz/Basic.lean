@@ -11,12 +11,12 @@ public import WeightedL1.Strip
 public import WeightedL1.TanSeries
 
 /-!
-# M08, part 1. The Herglotz integral `H_*` and Lemma 4.5
+# M08, part 1. The Herglotz integral `H_*` and Lemma 2.5
 
-The Herglotz integral `herglotz σ` of a bounded measurable real function `σ` (paper (4.6), where it
+The Herglotz integral `herglotz σ` of a bounded measurable real function `σ` (paper (2.6), where it
 is written as the power series `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k`): its finite expansion with an
 explicit remainder, its jet at `0`, its analyticity on `𝔻`, the bound `|Re H_*| < 1`, the Schur
-class property of `tan(π/4 · H_*)` and Lemma 4.5 (blueprint `M08_Herglotz.md`, §3).
+class property of `tan(π/4 · H_*)` and Lemma 2.5 (blueprint `M08_Herglotz.md`, §3).
 -/
 
 @[expose] public noncomputable section
@@ -27,7 +27,7 @@ open scoped ComplexConjugate ComplexOrder
 namespace WL1
 
 /-- The Herglotz integral `H_*(z) = (2π)⁻¹ ∫₀^{2π} σ(t) (e^{it} + z) / (e^{it} - z) dt`, equal
-on `𝔻` to `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k` of (4.6). -/
+on `𝔻` to `σ̂(0) + 2 ∑_{k ≥ 1} σ̂(k) z^k` of (2.6). -/
 def herglotz (σ : ℝ → ℝ) (z : ℂ) : ℂ :=
   (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π, (σ t : ℂ) * ((exp (↑t * I) + z) / (exp (↑t * I) - z))
 
@@ -264,7 +264,7 @@ theorem taylorCoeff_jetPoly (a : ℂ) (q : ℕ → ℂ) (d : ℕ) {k : ℕ} (hk 
   simp only [mul_assoc, ← Finset.mul_sum] at h
   exact h
 
-/-- **Lemma 4.5 (1)**: `H_*` is analytic on `𝔻`. -/
+/-- **Lemma 2.5 (1)**: `H_*` is analytic on `𝔻`. -/
 theorem differentiableOn_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
     DifferentiableOn ℂ (herglotz σ) (ball 0 1) := by
   intro z₀ hz₀
@@ -314,7 +314,7 @@ theorem differentiableOn_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ
     field_simp
     ring
 
-/-- The Taylor coefficients of `H_*`: `σ̂(0)` and `2σ̂(k)` for `k ≥ 1` (the expansion (4.6)). -/
+/-- The Taylor coefficients of `H_*`: `σ̂(0)` and `2σ̂(k)` for `k ≥ 1` (the expansion (2.6)). -/
 theorem taylorCoeff_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) (k : ℕ) :
     taylorCoeff (herglotz σ) k = if k = 0 then fourierCoeffR σ 0 else 2 * fourierCoeffR σ k := by
   have hA := (differentiableOn_herglotz hσm hσ).analyticAt (Metric.ball_mem_nhds 0 one_pos)
@@ -404,7 +404,7 @@ theorem le_one_add_re_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : 
   rw [fourierCoeffR_neg_fun, herglotz_neg_fun] at h
   simpa using h
 
-/-- **Lemma 4.5 (2)**: `|Re H_*| < 1` on `𝔻` when `0 ≤ σ̂(0) < 1`. -/
+/-- **Lemma 2.5 (2)**: `|Re H_*| < 1` on `𝔻` when `0 ≤ σ̂(0) < 1`. -/
 theorem abs_re_herglotz_lt_one {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     (h0 : 0 ≤ fourierCoeffR σ 0) (h1 : fourierCoeffR σ 0 < 1) :
     ∀ z ∈ ball (0 : ℂ) 1, |(herglotz σ z).re| < 1 := by
@@ -439,13 +439,13 @@ theorem analyticAt_tan_comp_of_cos_ne_zero {f : ℂ → ℂ} {z₀ : ℂ} (hf : 
     (hc : Complex.cos (f z₀) ≠ 0) : AnalyticAt ℂ (fun z => Complex.tan (f z)) z₀ := by
   exact (analyticAt_tan hc).comp hf
 
-/-- **Lemma 4.5 (4)**: `G = tan(π/4 · H_*)` belongs to the Schur class (the hypothesis
+/-- **Lemma 2.5 (4)**: `G = tan(π/4 · H_*)` belongs to the Schur class (the hypothesis
 `0 ≤ σ̂(0) < 1` of the paper is not needed: `|Re H_*| ≤ 1` gives `|G| ≤ 1`). -/
 theorem schurClass_tan_herglotz {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1) :
     SchurClass (fun z => Complex.tan (↑π / 4 * herglotz σ z)) :=
   tan_comp_of_abs_re_le (differentiableOn_herglotz hσm hσ) (abs_re_herglotz_le_one hσm hσ)
 
-/-- **Lemma 4.5 (3)**: `b = tan(π/4 · h)`, `h = μ + 2 ∑_{k=1}^d q_k z^k`, is analytic at `0` (it
+/-- **Lemma 2.5 (3)**: `b = tan(π/4 · h)`, `h = μ + 2 ∑_{k=1}^d q_k z^k`, is analytic at `0` (it
 suffices that `|μ| < 2`). -/
 theorem analyticAt_tan_jetPoly {μ : ℝ} (hμ : |μ| < 2) (q : ℕ → ℂ) (d : ℕ) :
     AnalyticAt ℂ
@@ -465,11 +465,11 @@ theorem analyticAt_tan_jetPoly {μ : ℝ} (hμ : |μ| < 2) (q : ℕ → ℂ) (d 
     nlinarith [Real.pi_pos]
   exact analyticAt_tan_comp_of_cos_ne_zero hf hc
 
-/-- **Lemma 4.5** (p. 6): under the hypotheses of Proposition 4.4, (1) `H_*` is analytic on
+/-- **Lemma 2.5** (p. 6): under the hypotheses of Proposition 2.4, (1) `H_*` is analytic on
 `𝔻`, (2) `|Re H_*| < 1` on `𝔻`, (3) `b = tan(π/4 · (μ + 2 ∑ q_k z^k))` is analytic near `0`,
 (4) `G = tan(π/4 · H_*)` is in the Schur class.  (The hypotheses `σ̂(k) ≥ 0`, `|q_k| ≤ σ̂(k)` of
 the paper are not needed here.) -/
-theorem lemma4_5 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
+theorem lemma2_5 {σ : ℝ → ℝ} (hσm : Measurable σ) (hσ : ∀ t, |σ t| ≤ 1)
     (h1 : fourierCoeffR σ 0 < 1) {μ : ℝ} (hμ : ((|μ| : ℝ) : ℂ) ≤ fourierCoeffR σ 0)
     (q : ℕ → ℂ) (d : ℕ) :
     DifferentiableOn ℂ (herglotz σ) (ball 0 1) ∧

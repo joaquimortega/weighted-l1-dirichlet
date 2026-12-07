@@ -6,9 +6,8 @@
 literature/
 *.pdf
 
-# Corrected paper: only the clean PDF is committed; TeX sources and the red-marked version stay local.
-fixed/*
-!fixed/weighted_l1_fixed.pdf
+# Corrected version of the November 30 manuscript (TeX, PDF, red-marked version, change list): local only.
+fixed/
 
 # Scratch files
 scratch/

@@ -11,7 +11,7 @@ public import WeightedL1.Jets
 # M06. Taylor coefficients of the tangent
 
 The derivative polynomials of `tan`, positivity of Taylor coefficients, jet majorization (core of
-Lemma 4.6) and Lemma 7.4 (blueprint M06).
+Lemma 2.6) and Lemma 3.4 (blueprint M06).
 
 * `tanPoly r` is the polynomial with `tan^{(r)} = tanPoly r ∘ tan` (`iteratedDeriv_tan`); it has
   natural coefficients, only in degrees `j ≡ r + 1 (mod 2)`, `j ≤ r + 1`, all positive there.
@@ -19,7 +19,7 @@ Lemma 4.6) and Lemma 7.4 (blueprint M06).
   is the jet of `tan ∘ F` when `F` has the jet `x + w` (`hasJet_tan_comp`).
 * `JetMajorized d a b`: `|a_k| ≤ b_k` for `k ≤ d` (`b_k` real); closed under sums, products and
   `tanJet` (`tanJet_majorized`).
-* `lemma7_4`: phase rigidity, via the algebraic `phase_rigidity_series`.
+* `lemma3_4`: phase rigidity, via the algebraic `phase_rigidity_series`.
 -/
 
 @[expose] public noncomputable section
@@ -423,7 +423,7 @@ theorem jetMajorized_compJet {d n : ℕ} {a b : PowerSeries ℂ} (h : JetMajoriz
   refine JetMajorized.sum _ fun r hr => ?_
   exact (jetMajorized_C (hc r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr))) d).mul (h.pow r)
 
-/-- **Majorization of tangent jets** (core of Lemma 4.6): if `|x| ≤ y < π/2` and `u` is
+/-- **Majorization of tangent jets** (core of Lemma 2.6): if `|x| ≤ y < π/2` and `u` is
 majorized by `w`, then `tanJet n x u` is majorized by `tanJet n y w`. -/
 theorem tanJet_majorized {d n : ℕ} {x y : ℝ} (hxy : |x| ≤ y) (hy : y < π / 2)
     {u w : PowerSeries ℂ} (h : JetMajorized d u w) :
@@ -584,7 +584,7 @@ theorem rescale_incrSeries (a : ℂ) (N : ℕ) (u : ℕ → ℂ) :
   rw [PowerSeries.coeff_rescale, coeff_incrSeries, coeff_incrSeries]
   split_ifs <;> simp
 
-/-! ### Lemma 7.4 -/
+/-! ### Lemma 3.4 -/
 
 /-- Equality in the triangle inequality against a positive real. -/
 theorem eq_norm_of_norm_add_ofReal {a : ℂ} {ρ : ℝ} (hρ : 0 < ρ) (h : ‖a + ρ‖ = ‖a‖ + ρ) :
@@ -758,11 +758,11 @@ theorem phase_rigidity_series {N : ℕ} {c : ℕ → ℝ} (hc : ∀ r, 0 ≤ c r
       _ = Complex.exp (↑k * ↑θ * I) * (e ^ k * u k) := by ring
       _ = v k * Complex.exp (↑k * ↑θ * I) := by rw [hk']; ring
 
-/-- **Lemma 7.4** (phase rigidity, p. 16), with `0 ≤ x < π/2` (the paper assumes `x < π/4`):
+/-- **Lemma 3.4** (phase rigidity, p. 16), with `0 ≤ x < π/2` (the paper assumes `x < π/4`):
 if `|u_k| ≤ v_k`, `v_1 > 0`, `v_k = 0` for even `k` when `x = 0`, and the Taylor coefficients of
 `tan(x + ∑ u_k z^k)` and `tan(x + ∑ v_k z^k)` satisfy `|η_k| = α_k` for `1 ≤ k ≤ N`, then
 `u_k = v_k e^{ikθ}` for some `θ ∈ ℝ`. -/
-theorem lemma7_4 {N : ℕ} {x : ℝ} (hx0 : 0 ≤ x) (hx : x < π / 2) {u : ℕ → ℂ} {v : ℕ → ℝ}
+theorem lemma3_4 {N : ℕ} {x : ℝ} (hx0 : 0 ≤ x) (hx : x < π / 2) {u : ℕ → ℂ} {v : ℕ → ℝ}
     (huv : ∀ k ∈ Finset.Icc 1 N, ‖u k‖ ≤ v k) (hv1 : 0 < v 1)
     (hpar : x = 0 → ∀ k ∈ Finset.Icc 1 N, Even k → v k = 0)
     (heq : ∀ k ∈ Finset.Icc 1 N,

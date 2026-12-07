@@ -12,12 +12,12 @@ public import WeightedL1.Toeplitz.Basic
 /-!
 # M03. Lower triangular Toeplitz matrices
 
-Toeplitz matrices of power series, contractions, Lemmas B.3 and 7.6 (blueprint M03).
+Toeplitz matrices of power series, contractions, Lemmas B.2 and 3.6 (blueprint M03).
 
 The general operator-norm facts are in `WeightedL1.Toeplitz.OpNorm`, the algebra and norm
 estimates of Toeplitz matrices in `WeightedL1.Toeplitz.Basic`.  This file proves the equality
-case of entrywise domination (Lemma B.3, with its Toeplitz form
-`norm_eq_of_opNorm_toeplitz_eq`) and the parity reduction (Lemma 7.6).
+case of entrywise domination (Lemma B.2, with its Toeplitz form
+`norm_eq_of_opNorm_toeplitz_eq`) and the parity reduction (Lemma 3.6).
 -/
 
 @[expose] public noncomputable section
@@ -27,7 +27,7 @@ open scoped ComplexConjugate ComplexOrder Matrix
 
 namespace WL1
 
-/-! ### Lemma B.3 -/
+/-! ### Lemma B.2 -/
 
 /-- Equality in a weighted triangle inequality: if `‖∑_j b_j x_j‖ = ∑_j a_j ‖x_j‖`, `‖b_j‖ ≤ a_j`
 and every `x_j ≠ 0`, then `‖b_j‖ = a_j` for every `j`. -/
@@ -51,7 +51,7 @@ theorem norm_eq_of_norm_sum_mul_eq {κ : Type*} [Fintype κ] {b x : κ → ℂ} 
   · linarith
   · exact absurd h6 (hx j).ne'
 
-/-- First half of Lemma B.3 (lines 1840–1856): if `|B_ij| ≤ A_ij`, `‖A‖ = ‖B‖` and `x` is a unit
+/-- First half of Lemma B.2 (lines 1754–1770): if `|B_ij| ≤ A_ij`, `‖A‖ = ‖B‖` and `x` is a unit
 vector at which `B` attains its norm, then with `y = |x|` all the inequalities
 `|(Bx)_i| ≤ ∑_j A_ij |x_j| = (Ay)_i` are equalities, and `A` attains its norm at `y`. -/
 theorem norm_mulVec_eq_sum_of_opNorm_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -87,7 +87,7 @@ theorem norm_mulVec_eq_sum_of_opNorm_eq {ι : Type*} [Fintype ι] [DecidableEq �
   rw [← hAy i]
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h2
 
-/-- Positivity (lines 1861–1873): for a lower triangular `A` with positive entries on and below
+/-- Positivity (lines 1775–1787): for a lower triangular `A` with positive entries on and below
 the diagonal and a nonzero `y ≥ 0`, every coordinate of `Aᴴ A y` is positive. -/
 theorem conjTranspose_mulVec_mulVec_pos {d : ℕ} {A : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
     (hA : ∀ i j, j ≤ i → 0 < A i j) (hAu : ∀ i j, i < j → A i j = 0) {y : Fin (d + 1) → ℂ}
@@ -111,9 +111,9 @@ theorem conjTranspose_mulVec_mulVec_pos {d : ℕ} {A : Matrix (Fin (d + 1)) (Fin
   refine Finset.sum_pos' (fun k _ => mul_nonneg (hA0 k i) (hz k)) ⟨Fin.last d,
     Finset.mem_univ _, mul_pos (hA _ _ (Fin.le_last i)) hlast⟩
 
-/-- **Lemma B.3** (p. 27): if `A, B` are lower triangular, `A_{ij} > 0` and `|B_{ij}| ≤ A_{ij}`
+/-- **Lemma B.2** (p. 26): if `A, B` are lower triangular, `A_{ij} > 0` and `|B_{ij}| ≤ A_{ij}`
 for `j ≤ i`, and `‖A‖ = ‖B‖`, then `|B_{ij}| = A_{ij}` for `j ≤ i`. -/
-theorem lemmaB_3 {d : ℕ} {A B : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
+theorem lemmaB_2 {d : ℕ} {A B : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
     (hA : ∀ i j, j ≤ i → 0 < A i j) (hAu : ∀ i j, i < j → A i j = 0)
     (hBu : ∀ i j, i < j → B i j = 0) (hBA : ∀ i j, j ≤ i → (‖B i j‖ : ℂ) ≤ A i j)
     (hnorm : opNorm A = opNorm B) :
@@ -146,12 +146,12 @@ theorem lemmaB_3 {d : ℕ} {A B : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ}
   have him : (A i j).im = 0 := by have := (Complex.le_def.1 (hdom i j)).2; simpa using this.symm
   apply Complex.ext <;> simp [this, him]
 
-/-- Lemma B.3 for Toeplitz matrices: if `0 < a_k`, `|c_k| ≤ a_k` for `k ≤ d` and
+/-- Lemma B.2 for Toeplitz matrices: if `0 < a_k`, `|c_k| ≤ a_k` for `k ≤ d` and
 `‖T_d(a)‖ = ‖T_d(c)‖`, then `|c_k| = a_k` for `k ≤ d`. -/
 theorem norm_eq_of_opNorm_toeplitz_eq {d : ℕ} {a c : ℕ → ℂ} (ha : ∀ k ≤ d, 0 < a k)
     (hca : ∀ k ≤ d, (‖c k‖ : ℂ) ≤ a k) (h : opNorm (toeplitz d a) = opNorm (toeplitz d c)) :
     ∀ k ≤ d, (‖c k‖ : ℂ) = a k := by
-  have hB := lemmaB_3 (A := toeplitz d a) (B := toeplitz d c)
+  have hB := lemmaB_2 (A := toeplitz d a) (B := toeplitz d c)
     (fun i j hji => by
       simp only [toeplitz_apply, show (j : ℕ) ≤ i from hji, ↓reduceIte]
       exact ha _ ((Nat.sub_le _ _).trans (Fin.is_le i)))
@@ -163,7 +163,7 @@ theorem norm_eq_of_opNorm_toeplitz_eq {d : ℕ} {a c : ℕ → ℂ} (ha : ∀ k 
   have := hB ⟨k, by omega⟩ 0 (Fin.zero_le _)
   simpa [toeplitz_apply] using this
 
-/-! ### Lemma 7.6 -/
+/-! ### Lemma 3.6 -/
 
 /-- Splitting a sum over `range (2n)` into even and odd indices. -/
 theorem sum_range_two_mul {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
@@ -223,7 +223,7 @@ theorem tconv_two_mul_add_two (c x : ℕ → ℂ) (r : ℕ) :
   simp only [Nat.sub_self, mul_zero]
   ring
 
-/-- Lemma 7.6, upper bound: `‖T_{2m+1}(c)‖ ≤ ‖T_m(c_1, c_3, …, c_{2m+1})‖` when `c_{2j} = 0`
+/-- Lemma 3.6, upper bound: `‖T_{2m+1}(c)‖ ≤ ‖T_m(c_1, c_3, …, c_{2m+1})‖` when `c_{2j} = 0`
 for `j ≤ m`. -/
 theorem opNorm_toeplitz_two_mul_add_one_le {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
     opNorm (toeplitz (2 * m + 1) c) ≤ opNorm (toeplitz m fun k => c (2 * k + 1)) := by
@@ -261,7 +261,7 @@ theorem opNorm_toeplitz_two_mul_add_one_le {m : ℕ} {c : ℕ → ℂ} (hc : ∀
   simp only [sq] at hE hO ⊢
   nlinarith [hE, hO]
 
-/-- Lemma 7.6, lower bound (no hypothesis: `T_m(c_1, c_3, …)` is the submatrix of `T_{2m+1}(c)`
+/-- Lemma 3.6, lower bound (no hypothesis: `T_m(c_1, c_3, …)` is the submatrix of `T_{2m+1}(c)`
 with odd rows and even columns): `‖T_m(c_1, c_3, …, c_{2m+1})‖ ≤ ‖T_{2m+1}(c)‖`. -/
 theorem opNorm_toeplitz_odd_le (m : ℕ) (c : ℕ → ℂ) :
     opNorm (toeplitz m fun k => c (2 * k + 1)) ≤ opNorm (toeplitz (2 * m + 1) c) := by
@@ -280,9 +280,9 @@ theorem opNorm_toeplitz_odd_le (m : ℕ) (c : ℕ → ℂ) :
   refine le_trans ?_ h2
   exact Finset.sum_le_sum fun r _ => le_add_of_nonneg_left (sq_nonneg _)
 
-/-- **Lemma 7.6** (p. 19): if `c_{2j} = 0` for `0 ≤ j ≤ m`, then
+/-- **Lemma 3.6** (p. 19): if `c_{2j} = 0` for `0 ≤ j ≤ m`, then
 `‖T_{2m+1}(c)‖ = ‖T_m(c_1, c_3, …, c_{2m+1})‖`. -/
-theorem lemma7_6 {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
+theorem lemma3_6 {m : ℕ} {c : ℕ → ℂ} (hc : ∀ j ≤ m, c (2 * j) = 0) :
     opNorm (toeplitz (2 * m + 1) c) = opNorm (toeplitz m fun k => c (2 * k + 1)) :=
   le_antisymm (opNorm_toeplitz_two_mul_add_one_le hc) (opNorm_toeplitz_odd_le m c)
 

@@ -8,12 +8,12 @@ module
 public import WeightedL1.Equality.Common
 
 /-!
-# M13, part 2. The even case: Lemma 7.5
+# M13, part 2. The even case: Lemma 3.5
 
-Equality in Proposition 5.1 for `R = D_{2m}`, `m ≥ 1`, and a conjugate reciprocal `p` forces
+Equality in Proposition 2.8 for `R = D_{2m}`, `m ≥ 1`, and a conjugate reciprocal `p` forces
 `p = c D_{2m}(e^{iθ} z)` (blueprint M13, §8).  Throughout, `σ = sigmaEven m (dirichlet (2 * m))`
-is the sign `σ_*` of (4.2), `ξ₀ = Re a_m`, `ξ_k = a_{m+k}` and `T = realTrig m ξ₀ ξ` is the
-centred trigonometric polynomial (3.1) `e^{-imt} p(e^{it})`.
+is the sign `σ_*` of (2.2), `ξ₀ = Re a_m`, `ξ_k = a_{m+k}` and `T = realTrig m ξ₀ ξ` is the
+centred trigonometric polynomial (1.8) `e^{-imt} p(e^{it})`.
 -/
 
 @[expose] public noncomputable section
@@ -25,23 +25,23 @@ namespace WL1
 
 /-! ### The sign `σ_*` of `D_{2m}` -/
 
-/-- `σ̂_*(k) = β_{m+k}(D_{2m})` for `0 ≤ k ≤ m` ((4.3) with `R = D_{2m}`). -/
+/-- `σ̂_*(k) = β_{m+k}(D_{2m})` for `0 ≤ k ≤ m` ((2.3) with `R = D_{2m}`). -/
 theorem fourierCoeffR_sigmaEven_dirichlet {m k : ℕ} (hk : k ≤ m) :
     fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k = beta (dirichlet (2 * m)) (m + k) := by
   exact fourierCoeffR_sigmaEven (natDegree_dirichlet_le _) (isRefPoly_dirichlet _).im_coeff
     (isRefPoly_dirichlet _).coeff_symm hk
 
-/-- `σ̂_*(k) > 0` for `0 ≤ k ≤ m` (Lemma 7.1; TeX line 1192). -/
+/-- `σ̂_*(k) > 0` for `0 ≤ k ≤ m` (Lemma 3.1; TeX line 1179). -/
 theorem fourierCoeffR_sigmaEven_dirichlet_pos {m k : ℕ} (hk : k ≤ m) :
     0 < fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k := by
   rw [fourierCoeffR_sigmaEven_dirichlet hk]
-  exact lemma7_1_pos (by omega)
+  exact lemma3_1_pos (by omega)
 
-/-- `σ̂_*(0) = 1/(2m+1) < 1` for `m ≥ 1` (TeX line 1192). -/
+/-- `σ̂_*(0) = 1/(2m+1) < 1` for `m ≥ 1` (TeX line 1179). -/
 theorem fourierCoeffR_sigmaEven_dirichlet_lt_one {m : ℕ} (hm : 1 ≤ m) :
     fourierCoeffR (sigmaEven m (dirichlet (2 * m))) 0 < 1 := by
   rw [fourierCoeffR_sigmaEven_zero (natDegree_dirichlet_le _) (isRefPoly_dirichlet _).im_coeff
-    (isRefPoly_dirichlet _).coeff_symm, lemma7_1 (by omega : m ≤ 2 * m)]
+    (isRefPoly_dirichlet _).coeff_symm, lemma3_1 (by omega : m ≤ 2 * m)]
   simp only [↓reduceIte]
   rw [← Complex.ofReal_one, Complex.real_lt_real]
   apply inv_lt_one_of_one_lt₀
@@ -49,14 +49,14 @@ theorem fourierCoeffR_sigmaEven_dirichlet_lt_one {m : ℕ} (hm : 1 ≤ m) :
   push_cast
   linarith
 
-/-- Nonnegativity of the Fourier coefficients of `σ_*`, in the form used by Lemma 7.3. -/
+/-- Nonnegativity of the Fourier coefficients of `σ_*`, in the form used by Lemma 3.3. -/
 private theorem even_hkn {m : ℕ} : ∀ k ∈ Finset.Icc 1 m,
     0 ≤ fourierCoeffR (sigmaEven m (dirichlet (2 * m))) k :=
   fun _ hk => (fourierCoeffR_sigmaEven_dirichlet_pos (Finset.mem_Icc.mp hk).2).le
 
 /-! ### The centred polynomial `T` -/
 
-/-- `‖(π/2) (s ph w)‖ ≤ (π/2) Re s` for `s ≥ 0` (the bound `|u_k| ≤ v_k` of Lemma 7.4). -/
+/-- `‖(π/2) (s ph w)‖ ≤ (π/2) Re s` for `s ≥ 0` (the bound `|u_k| ≤ v_k` of Lemma 3.4). -/
 private theorem norm_pi_div_two_mul_ph_le {s : ℂ} (hs : 0 ≤ s) (w : ℂ) :
     ‖(π : ℂ) / 2 * (s * ph w)‖ ≤ π / 2 * s.re := by
   rw [norm_mul, norm_mul, (Complex.re_eq_norm.mpr hs).symm, show ‖(π : ℂ) / 2‖ = π / 2 by
@@ -64,7 +64,7 @@ private theorem norm_pi_div_two_mul_ph_le {s : ℂ} (hs : 0 ≤ s) (w : ℂ) :
   exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (Complex.nonneg_iff.mp hs).1
     (norm_ph_le_one _)) (by positivity)
 
-/-- The weighted sum of Proposition 5.1 in centred form (TeX lines 1182–1185):
+/-- The weighted sum of Proposition 2.8 in centred form (TeX lines 1169–1172):
 `∑_j β_j |a_j| = σ̂_*(0)|a_m| + 2 ∑_{k=1}^m σ̂_*(k)|a_{m+k}|`. -/
 theorem sum_beta_dirichlet_even {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m) p = p) :
     ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖ =
@@ -74,9 +74,9 @@ theorem sum_beta_dirichlet_even {m : ℕ} {p : ℂ[X]} (hpc : conjRecip (2 * m) 
   exact sum_beta_mul_norm_eq_even (natDegree_dirichlet_le _) (isRefPoly_dirichlet _).im_coeff
     (isRefPoly_dirichlet _).coeff_symm hpc
 
-/-! ### The proof of Lemma 7.5 -/
+/-! ### The proof of Lemma 3.5 -/
 
-/-- Equality in Proposition 5.1 transferred to the centred polynomial `T` (7.13). -/
+/-- Equality in Proposition 2.8 transferred to the centred polynomial `T` (3.12). -/
 private theorem even_integral_eq {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
@@ -90,7 +90,7 @@ private theorem even_integral_eq {m : ℕ} {p : ℂ[X]}
   rw [← l1Norm_eq_integral_abs_realTrig_even hp hpc, heq, sum_beta_dirichlet_even hpc]
 
 
-/-- The claim `|η_k| = α_k`, `0 ≤ k ≤ m` (7.16) (TeX lines 1206–1213). -/
+/-- The claim `|η_k| = α_k`, `0 ≤ k ≤ m` (3.15) (TeX lines 1193–1200). -/
 theorem even_norm_eta_eq_alpha {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
@@ -109,12 +109,12 @@ theorem even_norm_eta_eq_alpha {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p �
   obtain ⟨hη, hα, hle⟩ := alpha_eta_of_equality hσm hσ h0 h1 hk' _ _
     (exists_realTrig_ne_zero_of_l1Norm_eq hp0 (l1Norm_eq_integral_abs_realTrig_even hp hpc)) heq'
   have hpos : ∀ j ≤ m, 0 < taylorCoeff (tanHerglotz (sigmaEven m (dirichlet (2 * m)))) j :=
-    fun j hj => lemma4_6_pos hσm hσ h0 hk' hj
+    fun j hj => lemma2_6_pos hσm hσ h0 hk' hj
       (fourierCoeffR_sigmaEven_dirichlet_pos hj)
   have hle' := opNorm_toeplitz_le_of_norm_le (d := m) hle
   exact norm_eq_of_opNorm_toeplitz_eq hpos hle (le_antisymm (hα.trans hη.ge) hle') k hk
 
-/-- `a_m ≠ 0` (TeX line 1215). -/
+/-- `a_m ≠ 0` (TeX line 1202). -/
 theorem even_coeff_ne_zero {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
@@ -124,7 +124,7 @@ theorem even_coeff_ne_zero {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
   have h := even_norm_eta_eq_alpha hm hp0 hpc heq (Nat.zero_le m)
   have hk' := even_hkn (m := m)
   have hpos : 0 < taylorCoeff (tanHerglotz (sigmaEven m (dirichlet (2 * m)))) 0 :=
-    lemma4_6_pos (measurable_sigmaEven m (dirichlet (2 * m)))
+    lemma2_6_pos (measurable_sigmaEven m (dirichlet (2 * m)))
     (abs_sigmaEven_le m (dirichlet (2 * m)))
     (fourierCoeffR_sigmaEven_dirichlet_pos (m := m) (Nat.zero_le m)).le hk' (Nat.zero_le m)
     (fourierCoeffR_sigmaEven_dirichlet_pos (k := 0) (Nat.zero_le m))
@@ -143,8 +143,8 @@ theorem even_coeff_ne_zero {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
   rw [← h] at hpos
   exact lt_irrefl _ hpos
 
-/-- The phases (7.17) (TeX lines 1217–1232): if moreover `a_m > 0`, then
-`σ̂_*(k) ph(a_{m+k}) = σ̂_*(k) e^{ikθ}`, `1 ≤ k ≤ m`, for some `θ` (Lemma 7.4). -/
+/-- The phases (3.16) (TeX lines 1204–1219): if moreover `a_m > 0`, then
+`σ̂_*(k) ph(a_{m+k}) = σ̂_*(k) e^{ikθ}`, `1 ≤ k ≤ m`, for some `θ` (Lemma 3.4). -/
 theorem even_phase {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
@@ -176,7 +176,7 @@ theorem even_phase {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
   have hv1 : 0 < π / 2 * (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) ((1 : ℕ) : ℤ)).re := by
     have := (Complex.pos_iff.mp (fourierCoeffR_sigmaEven_dirichlet_pos (k := 1) hm)).1
     positivity
-  obtain ⟨θ, hθ⟩ := lemma7_4 (N := m) (x := x)
+  obtain ⟨θ, hθ⟩ := lemma3_4 (N := m) (x := x)
     (u := fun i => (π : ℂ) / 2 * (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) i *
       ph (p.coeff (m + i))))
     (v := fun i => π / 2 * (fourierCoeffR (sigmaEven m (dirichlet (2 * m))) i).re)
@@ -194,7 +194,7 @@ theorem even_phase {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
   rw [← hrk]
   ring
 
-/-- The zeros (TeX lines 1234–1260): with the phases of `even_phase`, `p` vanishes at
+/-- The zeros (TeX lines 1221–1248): with the phases of `even_phase`, `p` vanishes at
 `e^{i(2πj/(2m+1) - θ)}`, `1 ≤ j ≤ 2m`. -/
 theorem even_roots {m : ℕ} {p : ℂ[X]}
     (hpc : conjRecip (2 * m) p = p)
@@ -227,8 +227,8 @@ theorem even_roots {m : ℕ} {p : ℂ[X]}
   push_cast
   ring
 
-/-- Lemma 7.5 when `a_m > 0` (the paper's normalization, TeX line 1215). -/
-theorem lemma7_5_of_pos {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
+/-- Lemma 3.5 when `a_m > 0` (the paper's normalization, TeX line 1202). -/
+theorem lemma3_5_of_pos {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (hp : p.natDegree ≤ 2 * m) (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖)
@@ -240,9 +240,9 @@ theorem lemma7_5_of_pos {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0)
     (fun j hj => even_roots hpc heq hpos.le hθ hj)
   exact ⟨c, hc, θ, h⟩
 
-/-- **Lemma 7.5** (p. 17): a nonzero conjugate reciprocal `p` of degree at most `2m`, `m ≥ 1`,
-attaining equality in Proposition 5.1 for `R = D_{2m}` is `c D_{2m}(e^{iθ} z)`, `c ≠ 0`. -/
-theorem lemma7_5 {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m)
+/-- **Lemma 3.5** (p. 17): a nonzero conjugate reciprocal `p` of degree at most `2m`, `m ≥ 1`,
+attaining equality in Proposition 2.8 for `R = D_{2m}` is `c D_{2m}(e^{iθ} z)`, `c ≠ 0`. -/
+theorem lemma3_5 {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.natDegree ≤ 2 * m)
     (hpc : conjRecip (2 * m) p = p)
     (heq : l1Norm p =
       ∑ j ∈ Finset.range (2 * m + 1), (beta (dirichlet (2 * m)) j).re * ‖p.coeff j‖) :
@@ -256,7 +256,7 @@ theorem lemma7_5 {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.n
   · have hpc' : conjRecip (2 * m) (-p) = -p := by
       have := conjRecip_C_mul (2 * m) (-1) p
       simpa [hpc] using this
-    obtain ⟨c, hc, θ, hθ⟩ := lemma7_5_of_pos hm (neg_ne_zero.mpr hp0)
+    obtain ⟨c, hc, θ, hθ⟩ := lemma3_5_of_pos hm (neg_ne_zero.mpr hp0)
       (by rwa [Polynomial.natDegree_neg]) hpc' (by simpa [l1Norm_neg] using heq)
       (by simpa using h)
     refine ⟨-c, neg_ne_zero.mpr hc, θ, fun z => ?_⟩
@@ -264,6 +264,6 @@ theorem lemma7_5 {m : ℕ} (hm : 1 ≤ m) {p : ℂ[X]} (hp0 : p ≠ 0) (hp : p.n
     simp only [Polynomial.eval_neg] at this
     linear_combination -this
   · exact absurd (Complex.ext h hre) (even_coeff_ne_zero hm hp0 hpc heq)
-  · exact lemma7_5_of_pos hm hp0 hp hpc heq h
+  · exact lemma3_5_of_pos hm hp0 hp hpc heq h
 
 end WL1

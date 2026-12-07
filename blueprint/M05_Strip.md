@@ -1,7 +1,9 @@
 # M05 — The strip and the disc (`WeightedL1/Strip.lean`)
 
-**Paper.** Lemma B.1 (p. 25, TeX 1709–1768); used in Lemma 4.5 (3)–(4) (TeX 440–442), the proof
-of Proposition 4.4 (TeX 502–526), Lemma 7.3 (TeX ~989–1078, the bound `M_ρ < 1`).
+**Paper.** The conformal map `Φ(w) = tan(πw/4)` of §2.1.2, (2.5) (p. 6, TeX 382–385), used there
+without proof (it was Lemma B.1 of the November 30 version, proved at TeX 1709–1768 of that file,
+p. 25); used in Lemma 2.5 (3)–(4) (TeX 452–454), the proof of Proposition 2.4 (TeX 514–538),
+Lemma 3.3 (TeX ~967–1056, the bound `M_ρ < 1`).
 
 **Depends on.** M00 (`Defs.lean`: `strip`).  Mathlib only otherwise.
 
@@ -20,18 +22,18 @@ of Proposition 4.4 (TeX 502–526), Lemma 7.3 (TeX ~989–1078, the bound `M_ρ 
 | `tan_arctan_eq` | `‖z‖ < 1 → tan (arctan z) = z` |
 | **`exists_abs_re_arctan_le`** | `ρ < 1 → ∃ M < π/4, ∀ z, ‖z‖ ≤ ρ → |Re arctan z| ≤ M` |
 | `re_pi_mul_div_four`, `re_pi_div_four_mul`, `re_four_div_pi_mul` | real parts of real multiples |
-| **`lemmaB_1`** | pinned main result |
+| **`strip_conformal`** | pinned main result |
 | `tan_comp_of_abs_re_lt` | `H` holomorphic on `U`, `|Re H| < 1` ⇒ `tan(π/4 · H)` holomorphic, `‖·‖ < 1` |
 | `arctan_comp_of_norm_lt` | `B` holomorphic on `U`, `‖B‖ < 1` ⇒ `(4/π) arctan B` holomorphic, `|Re| < 1`, and `tan(π/4 · (4/π) arctan B) = B` |
 
 **Usage notes.**  Statements write `Complex.tan`, `Complex.arctan` explicitly (the file opens both
-`Complex` and `Real`).  The pinned `lemmaB_1` uses the shape `↑π * w / 4`, while Lemma 7.3 and
+`Complex` and `Real`).  The pinned `strip_conformal` uses the shape `↑π * w / 4`, while Lemma 3.3 and
 the Herglotz module use `↑π / 4 * H z`; the two composition lemmas are stated in the latter
 shape.  For `U = Metric.ball 0 1` they give `SchurClass (fun z => Complex.tan (↑π / 4 * H z))`
-directly (`⟨h.1, fun z hz => (h.2 z hz).le⟩`).  For Proposition 4.4, `arctan_tan_eq` gives
+directly (`⟨h.1, fun z hz => (h.2 z hz).le⟩`).  For Proposition 2.4, `arctan_tan_eq` gives
 `arctan (tan (π/4 · h z)) = π/4 · h z` near `0` (where `|Re(π/4 · h)| < π/2`).
-For `HasJet.comp` / `lemmaB_2` with `ψ = arctan` (Proposition 4.4, TeX 517–523, in M08; Lemma 7.3,
-TeX 1047–1049, in M12) use `analyticAt_arctan (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z`;
+For `HasJet.comp` / `lemmaB_1` with `ψ = arctan` (Proposition 2.4, TeX 529–535, in M08; Lemma 3.3,
+TeX 1025–1027, in M12) use `analyticAt_arctan (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z`;
 for `ψ = fun w => 4 / ↑π * Complex.arctan w`, `analyticAt_const.mul (analyticAt_arctan hz)`.
 
 ## Overview
@@ -43,12 +45,14 @@ Mathlib (`Mathlib/Analysis/SpecialFunctions/Complex/Arctan.lean`) defines
 arctan (tan z) = z`, but nothing on the derivative of `Complex.arctan`.  We prove:
 
 * `‖tan w‖ < 1` for `|Re w| < π/4`, from the identity `‖cos w‖² − ‖sin w‖² = cos(2 Re w)` (the
-  paper uses the equivalent `|tan(u+iv)|² = (cosh 2v − cos 2u)/(cosh 2v + cos 2u)`, TeX 1728);
+  November 30 version, in its Lemma B.1 on `Φ`, used the equivalent
+  `|tan(u+iv)|² = (cosh 2v − cos 2u)/(cosh 2v + cos 2u)`, TeX 1728 of that file; the December 7
+  version has no proof);
 * `Re arctan z = arg W / 2`, `W = (1 + zI)/(1 − zI)`, `Re W = (1 − ‖z‖²)/‖1 − zI‖² > 0` on `𝔻`, so
-  `|Re arctan z| < π/4` (paper: TeX 1750–1762);
+  `|Re arctan z| < π/4` (November 30 version: TeX 1750–1762);
 * holomorphy of `arctan` on `𝔻` via `DifferentiableAt.clog` (`W ∈ slitPlane` since `Re W > 0`);
 * injectivity of `Φ(w) = tan(πw/4)` on the strip from `arctan ∘ tan = id` (instead of the
-  periodicity argument of TeX 1764–1765);
+  periodicity argument of the November 30 version, TeX 1764–1765);
 * the uniform bound `exists_abs_re_arctan_le` by compactness of the closed disc.
 
 ## Detailed proofs
@@ -187,7 +191,7 @@ theorem analyticAt_arctan {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.
 ```
 
 (`DifferentiableOn.analyticAt (hd : DifferentiableOn ℂ f s) (hz : s ∈ 𝓝 z)`, `isOpen_ball`,
-`IsOpen.mem_nhds`.)  Uses: `HasJet.comp` and `lemmaB_2` with `ψ = arctan` (M08, M12).
+`IsOpen.mem_nhds`.)  Uses: `HasJet.comp` and `lemmaB_1` with `ψ = arctan` (M08, M12).
 
 ### 11. `tan_arctan_eq`
 
@@ -229,7 +233,7 @@ Write the real factor as a cast: `(↑π / 4 : ℂ) = ((π / 4 : ℝ) : ℂ)` an
 r * z.re`.  For `↑π * w / 4`: `Complex.div_ofNat_re` (or `mul_div_right_comm` to reduce to the
 previous form) and `Complex.re_ofReal_mul`.  `simp` + `ring` should do all three.
 
-### 14. `lemmaB_1` (pinned)
+### 14. `strip_conformal` (pinned)
 
 Auxiliary fact (inline `have`): for `w ∈ strip`, `|(↑π * w / 4).re| < π / 4`: by
 `re_pi_mul_div_four`, `abs_div`, `abs_mul`, `abs_of_pos Real.pi_pos`, `abs_of_pos four_pos`:
@@ -322,7 +326,7 @@ theorem differentiableAt_arctan {z : ℂ} (hz : ‖z‖ < 1) :
 /-- `arctan` is analytic (complex differentiable) on the unit disc. -/
 theorem differentiableOn_arctan_ball : DifferentiableOn ℂ Complex.arctan (Metric.ball 0 1) := …
 
-/-- `arctan` is analytic at every point of the unit disc (for `HasJet.comp` and `lemmaB_2` with
+/-- `arctan` is analytic at every point of the unit disc (for `HasJet.comp` and `lemmaB_1` with
 `ψ = arctan`). -/
 theorem analyticAt_arctan {z : ℂ} (hz : ‖z‖ < 1) : AnalyticAt ℂ Complex.arctan z := …
 
@@ -350,10 +354,10 @@ private theorem abs_re_pi_mul_div_four_lt {w : ℂ} (hw : w ∈ strip) :
 private theorem abs_re_four_div_pi_arctan_lt {z : ℂ} (hz : ‖z‖ < 1) :
     |(4 / ↑π * Complex.arctan z).re| < 1 := …
 
-/-- **Lemma B.1** (p. 25): `Φ(w) = tan(πw/4)` is analytic on the strip `A = {|Re w| < 1}` and
-maps it bijectively onto `𝔻`, with inverse `Φ⁻¹(z) = (4/π) arctan z` (principal branch),
-analytic on `𝔻`. -/
-theorem lemmaB_1 :
+/-- **The conformal map of §2.1.2** ((2.5), p. 6; used in the paper without proof):
+`Φ(w) = tan(πw/4)` is analytic on the strip `A = {|Re w| < 1}` and maps it bijectively onto `𝔻`,
+with inverse `Φ⁻¹(z) = (4/π) arctan z` (principal branch), analytic on `𝔻`. -/
+theorem strip_conformal :
     DifferentiableOn ℂ (fun w => Complex.tan (↑π * w / 4)) strip ∧
       Set.BijOn (fun w => Complex.tan (↑π * w / 4)) strip (Metric.ball 0 1) ∧
       DifferentiableOn ℂ (fun z => 4 / ↑π * Complex.arctan z) (Metric.ball 0 1) ∧
@@ -361,7 +365,7 @@ theorem lemmaB_1 :
         Complex.tan (↑π * (4 / ↑π * Complex.arctan z) / 4) = z := …
 
 /-- If `H` is analytic on `U` with `|Re H| ≤ 1` there, then `tan(π/4 · H)` is analytic on `U` with
-modulus `≤ 1` there (used for `G = Φ ∘ H_*` in Lemma 4.5). -/
+modulus `≤ 1` there (used for `G = Φ ∘ H_*` in Lemma 2.5). -/
 theorem tan_comp_of_abs_re_le {U : Set ℂ} {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H U)
     (hre : ∀ z ∈ U, |(H z).re| ≤ 1) :
     DifferentiableOn ℂ (fun z => Complex.tan (↑π / 4 * H z)) U ∧
@@ -376,7 +380,7 @@ theorem tan_comp_of_abs_re_lt {U : Set ℂ} {H : ℂ → ℂ} (hH : Differentiab
 
 /-- If `B` is analytic on `U` with `|B| < 1` there, then `(4/π) arctan B` is analytic on `U` with
 `|Re| < 1` there, and `tan(π/4 · (4/π) arctan B) = B` (used for `H = Φ⁻¹ ∘ B` in
-Proposition 4.4). -/
+Proposition 2.4). -/
 theorem arctan_comp_of_norm_lt {U : Set ℂ} {B : ℂ → ℂ} (hB : DifferentiableOn ℂ B U)
     (hn : ∀ z ∈ U, ‖B z‖ < 1) :
     DifferentiableOn ℂ (fun z => 4 / ↑π * Complex.arctan (B z)) U ∧
@@ -386,43 +390,51 @@ theorem arctan_comp_of_norm_lt {U : Set ℂ} {B : ℂ → ℂ} (hB : Differentia
 
 ## NOTEBOOK candidates
 
-* **N05-1 (G), Lemma B.1, TeX 1745–1767 (p. 25–26).** *Printed:* "`Φ : A → 𝔻` is conformal with
-  inverse `Φ⁻¹(z) = Ψ(z) = (4/π) arctan z`" (TeX 1767).  The proof shows analyticity of `Φ`,
+* **N05-1 (G), the conformal map `Φ` (Lemma B.1 of the November 30 version), TeX 1745–1767 of
+  that version (pp. 25–26); the December 7 version states the fact without proof (§2.1.2,
+  TeX 382–385, p. 6).** *Printed:* "`Φ : A → 𝔻` is conformal with
+  inverse `Φ⁻¹(z) = Ψ(z) = (4/π) arctan z`" (TeX 1767 of the November 30 version).  The proof shows analyticity of `Φ`,
   `Φ(A) ⊂ 𝔻`, surjectivity and injectivity, but never that `Ψ` is analytic on `𝔻` (which the
-  statement "conformal … with inverse" and its use in Proposition 4.4, TeX 512–516, require).
+  statement "conformal … with inverse" and its use in Proposition 2.4, TeX 524–527, require).
   *Correct:* `Ψ(z) = (2/(πi)) log W(z)` with `W = (1 + iz)/(1 − iz)` analytic on `𝔻`
-  (`1 − iz ≠ 0`) and `Re W > 0` there (TeX 1756), and the principal `log` is analytic on the
+  (`1 − iz ≠ 0`) and `Re W > 0` there (TeX 1756 of the November 30 version), and the principal `log` is analytic on the
   right half-plane; so `Ψ` is analytic on `𝔻`.  *Why:* missing step (one line).  *Status:* M05
   (`differentiableAt_arctan`).
-* **N05-2 (G), Lemma B.1 injectivity, TeX 1764–1765.** *Printed:* "`Φ(w₁)=Φ(w₂)`. This implies,
+* **N05-2 (G), injectivity of `Φ` (Lemma B.1 of the November 30 version), TeX 1764–1765 of that
+  version (no longer in the December 7 version).** *Printed:* "`Φ(w₁)=Φ(w₂)`. This implies,
   `w₁ − w₂ = 4k` for `k ∈ ℤ`."  *Correct:* needs: if `cos a, cos b ≠ 0` and `tan a = tan b` then
   `sin(a − b) = sin a cos b − cos a sin b = 0`, hence `a − b ∈ πℤ` (the complex zeros of `sin` are
   real); with `a = πw₁/4`, `b = πw₂/4` this gives `w₁ − w₂ ∈ 4ℤ`.  *Why:* the step from equal
   tangents to `πℤ`-congruence is not stated (and uses that `sin` has only real zeros).
   *Status:* M05 (the formalization uses instead `arctan (tan w) = w` for `|Re w| < π/2`, Mathlib
   `Complex.arctan_tan`: classification S).
-* **N05-3 (S), Lemma B.1, TeX 1725.** "The denominator vanishes when `w = 2 + 4k`" uses that all
+* **N05-3 (S), Lemma B.1 of the November 30 version, TeX 1725 of that version (no longer in the
+  December 7 version).** "The denominator vanishes when `w = 2 + 4k`" uses that all
   complex zeros of `cos` are real (`Complex.cos_eq_zero_iff`); correct but implicit.
   *Status:* M05 (`cos_ne_zero_of_abs_re_lt`).
-* **N05-4 (S), `|Φ| < 1`, TeX 1727–1739.** The identity `|tan(u+iv)|² = (cosh 2v − cos 2u)/
+* **N05-4 (S), `|Φ| < 1`, TeX 1727–1739 of the November 30 version (no longer in the December 7
+  version).** The identity `|tan(u+iv)|² = (cosh 2v − cos 2u)/
   (cosh 2v + cos 2u)` is equivalent to `|cos w|² − |sin w|² = cos(2 Re w)` (with
   `|cos w|² + |sin w|² = cosh(2 Im w)`); the formalization uses the latter, which needs no
   division.  *Status:* M05.
-* **N05-5 (G), Lemma 7.3, TeX 1042–1045 (p. 15)** (from rv3).  *Printed:* "Since
+* **N05-5 (G), Lemma 3.3, TeX 1020–1023 (p. 15)** (from rv3).  *Printed* (November 30 version,
+  TeX 1042–1045): "Since
   `|B_ρ(z)| ≤ ρ < 1`, there exists a constant `M_ρ < 1` such that `|Re H(z)| ≤ M_ρ`."
   *Correct:* `z ↦ |Re (4/π) arctan z|` is continuous on the compact disc `|z| ≤ ρ` and `< 1` at
-  each point (Lemma B.1), so its maximum `M_ρ` is `< 1`.  Explicitly `M_ρ = (4/π) arctan ρ`: the
+  each point (the conformal map `Φ` of §2.1.2, `strip_conformal`), so its maximum `M_ρ` is `< 1`.  Explicitly `M_ρ = (4/π) arctan ρ`: the
   disc `|z| ≤ ρ` lies in the lens bounded by the circles through `±i` and `±ρ`, which are the
   `tan`-images of the lines `Re w = ±arctan ρ`.  *Why:* the existence of `M_ρ` is asserted without
   argument.  *Status:* rv3; formalized in M05 as `exists_abs_re_arctan_le` (compactness), used by
-  M12 (see also N12-1 in the M12 doc).
-* **N05-6 (G), Proposition 4.4 TeX 523 and Lemma 7.3 TeX 1047–1049** (from rv3).  *Printed:*
-  `(4/π) arctan b(z) = h(z)` (TeX 523), and "`H(z)` and the polynomial `h(z)` … have the same
-  first `d+1` Taylor coefficients" (TeX 1047–1049).  *Correct:* both use `arctan(tan w) = w` for
+  M12 (see also N12-1 in the M12 doc).  The December 7 version adds the compactness argument
+  (TeX 1020).
+* **N05-6 (G), Proposition 2.4 TeX 535 and Lemma 3.3 TeX 1025–1027** (from rv3).  *Printed*
+  (November 30 version): `(4/π) arctan b(z) = h(z)` (TeX 523 of that file), and "`H(z)` and the
+  polynomial `h(z)` … have the same first `d+1` Taylor coefficients" (TeX 1047–1049 of that file).  *Correct:* both use `arctan(tan w) = w` for
   `w = πh(z)/4`; this holds because `|Re(πh(z)/4)| < π/2` near `0` (`h(0) = μ ∈ (−1, 1)` real) and
   `arctan ∘ tan = id` on the strip `|Re w| < π/2` (it fails outside it).  *Why:* the inverse
   relation is used implicitly.  *Status:* rv3; formalized in M05 as `arctan_tan_eq`, used by M08
-  (`eventuallyEq_arctan_tan_jetPoly`) and M12.
+  (`eventuallyEq_arctan_tan_jetPoly`) and M12.  The December 7 version states the inverse
+  relation (TeX 533 and 1026).
 
 ## Requests
 

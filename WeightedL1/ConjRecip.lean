@@ -11,22 +11,22 @@ public import WeightedL1.Herglotz
 /-!
 # M09. Conjugate reciprocal polynomials
 
-The sign functions `σ_*`, `σ_n`, centred trigonometric polynomials and Proposition 5.1
-(blueprint M09, paper §§3–5, TeX lines 187–290 and 587–719).
+The sign functions `σ_*`, `σ_n`, centred trigonometric polynomials and Proposition 2.8
+(blueprint M09, paper §1, §2.1 and §2.2, TeX lines 186–303 and 612–729).
 
 ## Main declarations
 
-* `sigmaEven m R` (`σ_*` of (4.2)) and `sigmaOdd n R` (`σ_n` of (5.4)): measurable, bounded by
+* `sigmaEven m R` (`σ_*` of (2.2)) and `sigmaOdd n R` (`σ_n` of (2.21)): measurable, bounded by
   `1`, `2π`-periodic; `σ_n` is `π`-antiperiodic for odd `n`.
 * `beta_eq_fourierCoeffR_sigmaEven`, `fourierCoeffR_sigmaEven`: `σ̂_*(k) = β_{m+k}(R)`, and
   `beta_eq_fourierCoeffR_sigmaOdd`, `fourierCoeffR_sigmaOdd`: `σ̂_n(k) = β_{(n+k)/2}(R)` for odd
-  `k ≤ n`, `0` for even `k` ((4.3) and (5.7)).
+  `k ≤ n`, `0` for even `k` ((2.3) and (2.24)).
 * `realTrig_centeredEven`, `realTrig_centeredOdd`: the centred trigonometric polynomials `T`
-  of (3.1) and `V` of (5.2) as `realTrig`, with the `L¹` identities
+  of (1.8) and `V` of (2.19) as `realTrig`, with the `L¹` identities
   `l1Norm_eq_integral_abs_realTrig_even`, `l1Norm_eq_integral_abs_realTrig_odd`.
 * `sum_beta_mul_norm_eq_even`, `sum_beta_mul_norm_eq_odd`: the weighted coefficient sum in the
-  form of Corollary 4.7.
-* `proposition5_1`: the weighted inequality for conjugate reciprocal polynomials.
+  form of Corollary 2.7.
+* `proposition2_8`: the weighted inequality for conjugate reciprocal polynomials.
 -/
 
 @[expose] public noncomputable section
@@ -36,15 +36,15 @@ open scoped ComplexConjugate ComplexOrder
 
 namespace WL1
 
-/-- `σ_*(t) = sgn(e^{-imt} R(e^{it}))` of (4.2) (for `n = 2m`). -/
+/-- `σ_*(t) = sgn(e^{-imt} R(e^{it}))` of (2.2) (for `n = 2m`). -/
 def sigmaEven (m : ℕ) (R : ℂ[X]) (t : ℝ) : ℝ :=
   Real.sign (exp (-(↑m * ↑t * I)) * R.eval (exp (↑t * I))).re
 
-/-- `σ_n(t) = sgn(e^{-int} R(e^{2it}))` of (5.4). -/
+/-- `σ_n(t) = sgn(e^{-int} R(e^{2it}))` of (2.21). -/
 def sigmaOdd (n : ℕ) (R : ℂ[X]) (t : ℝ) : ℝ :=
   Real.sign (exp (-(↑n * ↑t * I)) * R.eval (exp (2 * ↑t * I))).re
 
-/-- The coefficients `ξ_k` of the centred odd trigonometric polynomial `V` of (5.2):
+/-- The coefficients `ξ_k` of the centred odd trigonometric polynomial `V` of (2.19):
 `ξ_k = a_{(n+k)/2}` for odd `k` and `ξ_k = 0` for even `k`. -/
 def oddCoeff (n : ℕ) (p : ℂ[X]) (k : ℕ) : ℂ :=
   if Odd k then p.coeff ((n + k) / 2) else 0
@@ -153,7 +153,7 @@ theorem sigmaOdd_periodic (n : ℕ) (R : ℂ[X]) : Function.Periodic (sigmaOdd n
       Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
   rw [h1, h2]
 
-/-- (5.6): `σ_n(t + π) = -σ_n(t)` for odd `n`. -/
+/-- (2.23): `σ_n(t + π) = -σ_n(t)` for odd `n`. -/
 theorem sigmaOdd_antiperiodic {n : ℕ} (hn : Odd n) (R : ℂ[X]) :
     Function.Antiperiodic (sigmaOdd n R) π := by
   obtain ⟨k, rfl⟩ := hn
@@ -190,7 +190,7 @@ theorem centeredEven_eq_sum {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m) 
     rw [← Complex.exp_add]; push_cast [Nat.cast_sub hkm]; ring_nf
   rw [mul_left_comm, e1, mul_left_comm, e2]
 
-/-- (3.1): for a conjugate reciprocal `p` of degree at most `2m`, `T(t) = e^{-imt} p(e^{it})` is
+/-- (1.8): for a conjugate reciprocal `p` of degree at most `2m`, `T(t) = e^{-imt} p(e^{it})` is
 the real trigonometric polynomial `a_m + 2 Re ∑_{k=1}^m a_{m+k} e^{ikt}`. -/
 theorem realTrig_centeredEven {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
     (hpc : conjRecip (2 * m) p = p) (t : ℝ) :
@@ -238,7 +238,7 @@ theorem oddCoeff_two_mul_add_one (m l : ℕ) (p : ℂ[X]) :
   rw [oddCoeff, ite_eq_left_iff.2 (fun h => absurd (odd_two_mul_add_one l) h)]
   congr 1; omega
 
-/-- (5.2): for odd `n` and a conjugate reciprocal `p` of degree at most `n`,
+/-- (2.19): for odd `n` and a conjugate reciprocal `p` of degree at most `n`,
 `V(t) = e^{-int} p(e^{2it})` is the real trigonometric polynomial
 `2 Re ∑_{k ≤ n odd} a_{(n+k)/2} e^{ikt}`. -/
 theorem realTrig_centeredOdd {n : ℕ} (hn : Odd n) {p : ℂ[X]} (hp : p.natDegree ≤ n)
@@ -259,7 +259,7 @@ theorem realTrig_centeredOdd {n : ℕ} (hn : Odd n) {p : ℂ[X]} (hp : p.natDegr
   · intro k hk
     simp [oddCoeff, Nat.not_odd_iff_even.2 hk]
 
-/-- (3.2): `‖p‖_{L¹} = ‖T‖_{L¹}` for a conjugate reciprocal `p` of degree at most `2m`. -/
+/-- (1.9): `‖p‖_{L¹} = ‖T‖_{L¹}` for a conjugate reciprocal `p` of degree at most `2m`. -/
 theorem l1Norm_eq_integral_abs_realTrig_even {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
     (hpc : conjRecip (2 * m) p = p) :
     l1Norm p = (2 * π)⁻¹ *
@@ -271,7 +271,7 @@ theorem l1Norm_eq_integral_abs_realTrig_even {m : ℕ} {p : ℂ[X]} (hp : p.natD
   rw [← Real.norm_eq_abs, ← Complex.norm_real, realTrig_centeredEven hp hpc t, norm_mul, h1,
     one_mul]
 
-/-- (5.3): `‖p‖_{L¹} = ‖V‖_{L¹}` for odd `n` and a conjugate reciprocal `p` of degree at most
+/-- (2.20): `‖p‖_{L¹} = ‖V‖_{L¹}` for odd `n` and a conjugate reciprocal `p` of degree at most
 `n`. -/
 theorem l1Norm_eq_integral_abs_realTrig_odd {n : ℕ} (hn : Odd n) {p : ℂ[X]}
     (hp : p.natDegree ≤ n) (hpc : conjRecip n p = p) :
@@ -313,7 +313,7 @@ theorem ph_eval_circle_eq_sigmaEven {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree �
     exact Complex.norm_exp_ofReal_mul_I _
   rw [h1, ph_mul_of_norm_eq_one h3, ph_ofReal, h2]
 
-/-- (5.4): `R(e^{2it}) / |R(e^{2it})| = e^{int} σ_n(t)` everywhere, for odd `n` and `R`
+/-- (2.21): `R(e^{2it}) / |R(e^{2it})| = e^{int} σ_n(t)` everywhere, for odd `n` and `R`
 palindromic of degree at most `n` with real coefficients. -/
 theorem ph_eval_circle_eq_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.natDegree ≤ n)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ n, R.coeff (n - j) = R.coeff j) (t : ℝ) :
@@ -332,7 +332,7 @@ theorem ph_eval_circle_eq_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R
 
 /-! ### Fourier coefficients of `σ_*` and `σ_n` -/
 
-/-- `β_j(R) = σ̂_*(m - j)` for every `j` (the identity before (4.3)). -/
+/-- `β_j(R) = σ̂_*(m - j)` for every `j` (the identity before (2.3)). -/
 theorem beta_eq_fourierCoeffR_sigmaEven {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ 2 * m)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ 2 * m, R.coeff (2 * m - j) = R.coeff j)
     (j : ℕ) :
@@ -348,13 +348,13 @@ theorem beta_eq_fourierCoeffR_sigmaEven {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegr
   rw [ph_eval_circle_eq_sigmaEven hdeg hR hsymm t, map_mul, Complex.conj_ofReal, hconj, ← e]
   ring
 
-/-- (4.3): `σ̂_*(k) = β_{m+k}(R)` for `0 ≤ k ≤ m`. -/
+/-- (2.3): `σ̂_*(k) = β_{m+k}(R)` for `0 ≤ k ≤ m`. -/
 theorem fourierCoeffR_sigmaEven {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ 2 * m)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ 2 * m, R.coeff (2 * m - j) = R.coeff j)
     {k : ℕ} (hk : k ≤ m) :
     fourierCoeffR (sigmaEven m R) k = beta R (m + k) := by
   have h1 := beta_eq_fourierCoeffR_sigmaEven hdeg hR hsymm (m - k)
-  have h2 := lemma2_1_symm hdeg hR hsymm (j := m - k) (by omega)
+  have h2 := lemmaA_1_symm hdeg hR hsymm (j := m - k) (by omega)
   rw [show 2 * m - (m - k) = m + k by omega] at h2
   rw [show ((m : ℤ) - ((m - k : ℕ) : ℤ)) = (k : ℤ) by omega] at h1
   rw [← h1, h2]
@@ -365,7 +365,7 @@ theorem fourierCoeffR_sigmaEven_zero {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree 
     fourierCoeffR (sigmaEven m R) 0 = beta R m := by
   simpa using fourierCoeffR_sigmaEven hdeg hR hsymm (Nat.zero_le m)
 
-/-- `β_j(R) = σ̂_n(n - 2j)` for every `j` (the identity before (5.5)). -/
+/-- `β_j(R) = σ̂_n(n - 2j)` for every `j` (the identity before (2.22)). -/
 theorem beta_eq_fourierCoeffR_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]}
     (hdeg : R.natDegree ≤ n) (hR : ∀ j, (R.coeff j).im = 0)
     (hsymm : ∀ j ≤ n, R.coeff (n - j) = R.coeff j) (j : ℕ) :
@@ -396,7 +396,7 @@ theorem beta_eq_fourierCoeffR_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]}
   rw [ph_eval_circle_eq_sigmaOdd hn hdeg hR hsymm t, map_mul, Complex.conj_ofReal, hconj, ← e]
   ring
 
-/-- `σ̂_n(k) = 0` for even `k` and odd `n` (consequence of (5.6)). -/
+/-- `σ̂_n(k) = 0` for even `k` and odd `n` (consequence of (2.23)). -/
 theorem fourierCoeffR_sigmaOdd_of_even {n : ℕ} (hn : Odd n) (R : ℂ[X]) {k : ℤ} (hk : Even k) :
     fourierCoeffR (sigmaOdd n R) k = 0 := by
   obtain ⟨l, rfl⟩ := hk
@@ -410,7 +410,7 @@ theorem fourierCoeffR_sigmaOdd_of_even {n : ℕ} (hn : Odd n) (R : ℂ[X]) {k : 
   rw [he, one_mul] at h
   linear_combination (-1 / 2 : ℂ) * h
 
-/-- (5.7), odd `k`: `σ̂_n(k) = β_{(n+k)/2}(R)` for odd `k ≤ n`. -/
+/-- (2.24), odd `k`: `σ̂_n(k) = β_{(n+k)/2}(R)` for odd `k ≤ n`. -/
 theorem fourierCoeffR_sigmaOdd_of_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]}
     (hdeg : R.natDegree ≤ n) (hR : ∀ j, (R.coeff j).im = 0)
     (hsymm : ∀ j ≤ n, R.coeff (n - j) = R.coeff j) {k : ℕ} (hk : Odd k) (hkn : k ≤ n) :
@@ -419,11 +419,11 @@ theorem fourierCoeffR_sigmaOdd_of_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]}
   have h2 : 2 * ((n - k) / 2) = n - k := Nat.two_mul_div_two_of_even hev
   have h1 := beta_eq_fourierCoeffR_sigmaOdd hn hdeg hR hsymm ((n - k) / 2)
   rw [show ((n : ℤ) - 2 * (((n - k) / 2 : ℕ) : ℤ)) = (k : ℤ) by omega] at h1
-  have h3 := lemma2_1_symm hdeg hR hsymm (j := (n - k) / 2) (by omega)
+  have h3 := lemmaA_1_symm hdeg hR hsymm (j := (n - k) / 2) (by omega)
   rw [show n - (n - k) / 2 = (n + k) / 2 by omega] at h3
   rw [← h1, h3]
 
-/-- (5.7): `σ̂_n(k) = β_{(n+k)/2}(R)` for odd `k` and `0` for even `k`, `0 ≤ k ≤ n`. -/
+/-- (2.24): `σ̂_n(k) = β_{(n+k)/2}(R)` for odd `k` and `0` for even `k`, `0 ≤ k ≤ n`. -/
 theorem fourierCoeffR_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.natDegree ≤ n)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ n, R.coeff (n - j) = R.coeff j) {k : ℕ}
     (hkn : k ≤ n) :
@@ -435,7 +435,7 @@ theorem fourierCoeffR_sigmaOdd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.nat
 /-! ### The weighted coefficient sums -/
 
 /-- The weighted sum of a conjugate reciprocal `p` of degree at most `2m` in the form of
-Corollary 4.7 for `T` and `σ_*` (the last equality of (5.1)). -/
+Corollary 2.7 for `T` and `σ_*` (the last equality of (2.18)). -/
 theorem sum_beta_mul_norm_eq_even {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤ 2 * m)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ 2 * m, R.coeff (2 * m - j) = R.coeff j)
     {p : ℂ[X]} (hpc : conjRecip (2 * m) p = p) :
@@ -453,7 +453,7 @@ theorem sum_beta_mul_norm_eq_even {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤
   refine congrArg (_ + ·) (Finset.sum_congr rfl fun k hk => ?_)
   have hkm : k ≤ m := (Finset.mem_Icc.1 hk).2
   rw [fourierCoeffR_sigmaEven hdeg hR hsymm hkm]
-  have hb := lemma2_1_symm hdeg hR hsymm (j := m + k) (by omega)
+  have hb := lemmaA_1_symm hdeg hR hsymm (j := m + k) (by omega)
   rw [show 2 * m - (m + k) = m - k by omega] at hb
   have hc := coeff_reflect_of_conjRecip_eq hpc (j := m + k) (by omega)
   rw [show 2 * m - (m + k) = m - k by omega] at hc
@@ -461,7 +461,7 @@ theorem sum_beta_mul_norm_eq_even {m : ℕ} {R : ℂ[X]} (hdeg : R.natDegree ≤
   ring
 
 /-- The weighted sum of a conjugate reciprocal `p` of odd degree bound `n` in the form of
-Corollary 4.7 for `V` and `σ_n` (the last equalities of (5.8)). -/
+Corollary 2.7 for `V` and `σ_n` (the last equalities of (2.25)). -/
 theorem sum_beta_mul_norm_eq_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.natDegree ≤ n)
     (hR : ∀ j, (R.coeff j).im = 0) (hsymm : ∀ j ≤ n, R.coeff (n - j) = R.coeff j) {p : ℂ[X]}
     (hpc : conjRecip n p = p) :
@@ -480,7 +480,7 @@ theorem sum_beta_mul_norm_eq_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.n
     have ho := oddCoeff_two_mul_add_one m l p
     rw [fourierCoeffR_sigmaOdd_of_odd hn' hdeg hR hsymm (odd_two_mul_add_one l) (by omega), ho,
       show (2 * m + 1 + (2 * l + 1)) / 2 = m + 1 + l by omega]
-    have hb := lemma2_1_symm hdeg hR hsymm (j := m + 1 + l) (by omega)
+    have hb := lemmaA_1_symm hdeg hR hsymm (j := m + 1 + l) (by omega)
     rw [show 2 * m + 1 - (m + 1 + l) = m - l by omega] at hb
     have hc := coeff_reflect_of_conjRecip_eq hpc (j := m + 1 + l) (by omega)
     rw [show 2 * m + 1 - (m + 1 + l) = m - l by omega] at hc
@@ -489,10 +489,10 @@ theorem sum_beta_mul_norm_eq_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hdeg : R.n
   · intro k hk
     simp [oddCoeff, Nat.not_odd_iff_even.2 hk]
 
-/-! ### Proposition 5.1 -/
+/-! ### Proposition 2.8 -/
 
-/-- Proposition 5.1, even case `n = 2m` (including `m = 0`), (5.1). -/
-theorem proposition5_1_even {m : ℕ} {R : ℂ[X]} (hR : IsRefPoly (2 * m) R)
+/-- Proposition 2.8, even case `n = 2m` (including `m = 0`), (2.18). -/
+theorem proposition2_8_even {m : ℕ} {R : ℂ[X]} (hR : IsRefPoly (2 * m) R)
     (hβ : ∀ j ≤ 2 * m, 0 ≤ beta R j) {p : ℂ[X]} (hp : p.natDegree ≤ 2 * m)
     (hpc : conjRecip (2 * m) p = p) :
     ∑ j ∈ Finset.range (2 * m + 1), (beta R j).re * ‖p.coeff j‖ ≤ l1Norm p := by
@@ -505,14 +505,14 @@ theorem proposition5_1_even {m : ℕ} {R : ℂ[X]} (hR : IsRefPoly (2 * m) R)
     have hkm : k ≤ m := (Finset.mem_Icc.1 hk).2
     rw [fourierCoeffR_sigmaEven hR.natDegree_le hRim hR.coeff_symm hkm]
     exact hβ (m + k) (by omega)
-  have := corollary4_7 (measurable_sigmaEven m R) (abs_sigmaEven_le m R) h0 hk
+  have := corollary2_7 (measurable_sigmaEven m R) (abs_sigmaEven_le m R) h0 hk
     (p.coeff m).re (fun k => p.coeff (m + k))
   rw [sum_beta_mul_norm_eq_even hR.natDegree_le hRim hR.coeff_symm hpc,
     l1Norm_eq_integral_abs_realTrig_even hp hpc]
   exact this
 
-/-- Proposition 5.1, odd case, (5.8). -/
-theorem proposition5_1_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hR : IsRefPoly n R)
+/-- Proposition 2.8, odd case, (2.25). -/
+theorem proposition2_8_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hR : IsRefPoly n R)
     (hβ : ∀ j ≤ n, 0 ≤ beta R j) {p : ℂ[X]} (hp : p.natDegree ≤ n) (hpc : conjRecip n p = p) :
     ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖p.coeff j‖ ≤ l1Norm p := by
   have hRim := hR.im_coeff
@@ -525,18 +525,18 @@ theorem proposition5_1_odd {n : ℕ} (hn : Odd n) {R : ℂ[X]} (hR : IsRefPoly n
     split_ifs
     · exact hβ _ (by omega)
     · exact le_refl 0
-  have := corollary4_7 (measurable_sigmaOdd n R) (abs_sigmaOdd_le n R) h0 hk 0 (oddCoeff n p)
+  have := corollary2_7 (measurable_sigmaOdd n R) (abs_sigmaOdd_le n R) h0 hk 0 (oddCoeff n p)
   rw [sum_beta_mul_norm_eq_odd hn hR.natDegree_le hRim hR.coeff_symm hpc,
     l1Norm_eq_integral_abs_realTrig_odd hn hp hpc]
   exact this
 
-/-- **Proposition 5.1** (p. 9): if `β_j(R) ≥ 0` for `j ≤ n`, every conjugate reciprocal `p` of
+/-- **Proposition 2.8** (p. 10): if `β_j(R) ≥ 0` for `j ≤ n`, every conjugate reciprocal `p` of
 degree at most `n` satisfies `‖p‖_{L¹} ≥ ∑_{j=0}^n β_j(R)|a_j|`. -/
-theorem proposition5_1 {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R) (hβ : ∀ j ≤ n, 0 ≤ beta R j)
+theorem proposition2_8 {n : ℕ} {R : ℂ[X]} (hR : IsRefPoly n R) (hβ : ∀ j ≤ n, 0 ≤ beta R j)
     {p : ℂ[X]} (hp : p.natDegree ≤ n) (hpc : conjRecip n p = p) :
     ∑ j ∈ Finset.range (n + 1), (beta R j).re * ‖p.coeff j‖ ≤ l1Norm p := by
   rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · exact proposition5_1_even hR hβ hp hpc
-  · exact proposition5_1_odd (odd_two_mul_add_one m) hR hβ hp hpc
+  · exact proposition2_8_even hR hβ hp hpc
+  · exact proposition2_8_odd (odd_two_mul_add_one m) hR hβ hp hpc
 
 end WL1

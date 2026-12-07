@@ -10,6 +10,10 @@ present at REF, the statement (text from the keyword to the first top-level `:=`
 `|`, whitespace-normalised, comments removed) must be identical in TARGET_DIR.  New declarations
 are allowed; a declaration moved to another file with the same statement is accepted; removed or
 changed ones are reported.  Exit code 1 if anything changed.
+
+The declarations named after the paper's numbering were renamed when the paper was renumbered
+(version of December 7, 2026); `RENAMED` maps the names at REF (numbering of the November 30
+version) to the current ones, and statements are compared after this renaming.
 """
 import pathlib, re, subprocess, sys
 
@@ -54,6 +58,29 @@ def files_at_ref():
             yield path, txt
 
 
+# Old name prefix (numbering of the November 30 version, used at REF) -> current name prefix
+# (numbering of the December 7 version).  The strip-map lemma (old Lemma B.1) has no number in the
+# December 7 version, hence its descriptive name.
+RENAMED: dict[str, str] = {
+    "theorem1_1": "theorem1_3", "corollary1_2": "theorem1_2",
+    "lemma2_1": "lemmaA_1", "lemma2_2": "lemmaA_2", "lemma2_3": "lemmaA_3",
+    "theorem4_2": "theorem2_2", "proposition4_3": "proposition2_3", "proposition4_4": "proposition2_4",
+    "lemma4_5": "lemma2_5", "lemma4_6": "lemma2_6", "corollary4_7": "corollary2_7",
+    "proposition5_1": "proposition2_8", "lemma6_1": "lemma2_9",
+    "lemma7_1": "lemma3_1", "corollary7_2": "corollary3_2", "lemma7_3": "lemma3_3",
+    "lemma7_4": "lemma3_4", "lemma7_5": "lemma3_5", "lemma7_6": "lemma3_6", "lemma7_7": "lemma3_7",
+    "lemmaB_1": "strip_conformal", "lemmaB_2": "lemmaB_1", "lemmaB_3": "lemmaB_2",
+    "lemmaB_4": "lemmaB_3", "lemmaB_5": "lemmaB_4", "lemmaB_6": "lemmaB_5",
+}
+_renamed_re = re.compile(r"(?<![A-Za-z0-9_'])(" + "|".join(sorted(RENAMED, key=len, reverse=True))
+                         + r")(?![0-9])")
+
+
+def rename(s: str) -> str:
+    """Apply `RENAMED` (in one pass) to a name or a statement of the reference tree."""
+    return _renamed_re.sub(lambda m: RENAMED[m.group(1)], s)
+
+
 # Approved removals/changes of non-main helper statements: those found false during implementation
 # (recorded in NOTEBOOK.md) and those of the quality pass (duplicates removed, hypotheses dropped;
 # recorded in blueprint/QUALITY_PASS.md).
@@ -65,8 +92,8 @@ APPROVED: dict[str, str] = {
     "fourierCoeffR_fun_neg": "Q2: private copy of Fourier's fourierCoeffR_neg_fun (same statement)",
     "hasJet_polynomial_aux": "Q2: same statement as hasJet_polynomial, which now carries the proof",
     "taylorCoeff_const_add_sum_pow": "Q2: moved to Jets (public) so Herglotz's taylorCoeff_jetPoly follows from it",
-    "taylorCoeff_tanHerglotz_pos": "Q2: alias of lemma4_6_pos (tanHerglotz unfolds), callers use lemma4_6_pos",
-    "integral_l1Norm_Qθ": "Q2: restatement of lemma6_1 through the definition of Qθ (defeq)",
+    "taylorCoeff_tanHerglotz_pos": "Q2: alias of lemma2_6_pos (tanHerglotz unfolds), callers use lemma2_6_pos",
+    "integral_l1Norm_Qθ": "Q2: restatement of lemma2_9 through the definition of Qθ (defeq)",
     "even_realTrig_eq": "Q2: same statement as ConjRecip's realTrig_centeredEven",
     "even_integral_abs_realTrig": "Q2: symmetric form of ConjRecip's l1Norm_eq_integral_abs_realTrig_even",
     "even_exists_realTrig_ne_zero": "Q2: copied block, now Fourier's exists_realTrig_ne_zero_of_l1Norm_eq",
@@ -101,7 +128,8 @@ for path, old in files_at_ref():
         print(f"REMOVED FILE {path}")
         bad += 1
         continue
-    olds, news = statements(old), statements(new_path.read_text())
+    olds = {rename(k): rename(v) for k, v in statements(old).items()}
+    news = statements(new_path.read_text())
     for name, st in olds.items():
         if name in APPROVED:
             if name not in news or news[name] != st:

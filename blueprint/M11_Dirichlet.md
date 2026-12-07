@@ -1,8 +1,8 @@
 # M11 — The Dirichlet kernel (`WeightedL1/Dirichlet.lean`)
 
-Blueprint owner: F.  Paper §7.1 "Minimum `L¹` norm", pp. 13–14, TeX lines 876–982 (Lemma 7.1:
-lines 883–965; Corollary 7.2: lines 968–982); the explicit signs of `σ_*`, `σ_n` for `R = D_n`
-used in §7.2 (TeX lines 1249–1256 and 1465–1476).
+Blueprint owner: F.  Paper §3.1 "Minimum `L¹` norm", pp. 13–14, TeX lines 887–960 (Lemma 3.1:
+lines 895–943; Corollary 3.2: lines 946–960); the explicit signs of `σ_*`, `σ_n` for `R = D_n`
+used in §3.2 (TeX lines 1237–1244 and 1454–1465).
 
 **Depends on.**
 * M00 `Defs.lean`: `dirichlet`, `beta`, `ph`, `l1Norm`, `IsRefPoly`.
@@ -12,7 +12,7 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
   `ph_mul_of_norm_eq_one {c} (hc : ‖c‖ = 1) (z) : ph (c * z) = c * ph z`,
   `IsRefPoly.im_beta (hR : IsRefPoly n R) (j) : (beta R j).im = 0`.
 * M09 (owner E): the definitions `sigmaEven`, `sigmaOdd` only (no lemma).
-* M10 (owner E, pinned): `theorem1_1_weighted` (in `sum_beta_dirichlet_mul_le`), `theorem1_1_eq`
+* M10 (owner E, pinned): `theorem1_3_weighted` (in `sum_beta_dirichlet_mul_le`), `theorem1_3_eq`
   (in `l1Norm_dirichlet_eq_sum`).
 * Nothing else: the circle computations are done here from Mathlib.
 
@@ -22,13 +22,13 @@ used in §7.2 (TeX lines 1249–1256 and 1465–1476).
   `sigmaEven_dirichlet_of_mem`, `sigmaOdd_dirichlet_of_mem`, and the sign changes in the exact
   form of the hypotheses of M13's `realTrig_eq_zero_of_jump`: `sigmaEven_dirichlet_jump`,
   `sigmaOdd_dirichlet_jump`.
-* **`lemma7_1`**, **`lemma7_1_pos`**, **`corollary7_2`** (pinned).
+* **`lemma3_1`**, **`lemma3_1_pos`**, **`corollary3_2`** (pinned).
 * Polynomial API used by M13: `coeff_dirichlet`, `natDegree_dirichlet_le`, `dirichlet_ne_zero`,
   `isRefPoly_dirichlet`, `eval_dirichlet`, `eval_dirichlet_mul_sub_one`, `eval_dirichlet_zero`,
   `eval_dirichlet_one`, `coeff_dirichlet_comp`, `natDegree_dirichlet_comp_le`,
   `dirichlet_eval_exp_two_pi`, `injective_exp_two_pi_mul_div`, `ofReal_re_beta_dirichlet`,
   `re_beta_dirichlet_pos`, `l1Norm_dirichlet_eq_sum`, `sum_beta_dirichlet_mul_le`.
-* Pieces of the proof of Lemma 7.1: `beta_dirichlet_eq_integral`,
+* Pieces of the proof of Lemma 3.1: `beta_dirichlet_eq_integral`,
   `integral_exp_mul_sign_sin_piece`, `intervalIntegrable_exp_mul_sign_sin_piece`,
   `integral_exp_mul_sign_sin_eq_sum`, `integral_exp_mul_I_piece`, `sum_neg_one_pow_mul_exp`,
   `neg_exp_pow_eq_neg_one`, `integral_exp_mul_sign_sin_of_ne`, `integral_exp_mul_sign_sin_of_eq`.
@@ -50,15 +50,15 @@ piece, each piece integrates to `e^{ikx}(e^{ix} - 1)/(iq)` (`x = 2πq/N`), and t
 geometric sum with ratio `-e^{ix}` (`(-e^{ix})^N = -1`) gives `2/(1 + e^{ix})`; finally
 `(e^{ix} - 1)/(e^{ix} + 1) = i tan(x/2)`.  For `q = 0` (`2j = n`) the pieces have length `2π/N`
 and `∑_{k<N} (-1)^k = 1` (`N` odd).  Positivity: `tan y / y > 0` for `0 < |y| < π/2`.
-Corollary 7.2 is Theorem 1.1 (weighted form, M10) plus Lemma 2.2/Theorem 1.1 `p = R` (M10).
+Corollary 3.2 is Theorem 1.3 (weighted form, M10) plus Lemma A.2/Theorem 1.3 `p = R` (M10).
 
-Route as in the paper (TeX lines 898–982).  Differences:
-* `β_j(D_n)` is an interval integral; the a.e. identity (7.2) is an identity on the open
+Route as in the paper (TeX lines 910–960).  Differences:
+* `β_j(D_n)` is an interval integral; the a.e. identity (3.2) is an identity on the open
   interval `(0, 2π)` used with `intervalIntegral.integral_congr_Ioo_of_le`.
 * Integrability of the sign function is never needed as a measurability statement: on each piece
   the integrand agrees on the open interval with a continuous function
   (`IntervalIntegrable.congr_uIoo`).
-* The hypothesis `j ≤ n` of `lemma7_1` is used (and only needed) to see `cos(x/2) ≠ 0`, i.e.
+* The hypothesis `j ≤ n` of `lemma3_1` is used (and only needed) to see `cos(x/2) ≠ 0`, i.e.
   `1 + e^{ix} ≠ 0`, through `|x/2| < π/2`.
 
 Casts: all real quantities inside `exp` are written `((r : ℝ) : ℂ) * I`; `n`, `j`, `k : ℕ` are cast
@@ -210,7 +210,7 @@ Even: `s = 2π(i+1)/(2m+1)`, `δ = 2π/(2m+1)`.  `s - δ = 2πi/(2m+1)` and
 hypotheses `hleft`, `hright` (with `ε = (-1)^i`) of `realTrig_eq_zero_of_jump` (M13): this was
 checked by compiling the M13 assembly against these statements.
 
-## 5. Lemma 7.1
+## 5. Lemma 3.1
 
 ### 5.1 `beta_dirichlet_eq_integral` (all `j`)
 Unfold `beta`; the prefactor `(2 * π : ℂ)⁻¹` is the same.  Apply
@@ -288,38 +288,38 @@ integrand `exp (((q t : ℝ) : ℂ) I) = exp (c * t)` (`push_cast; ring_nf`, und
 `Finset.sum_range_succ` twice (`(-1)^{2a+1} + (-1)^{2a+2} = 0`: `pow_succ`, `pow_mul`,
 `neg_one_sq`).
 
-### 5.8 `lemma7_1` (pinned)
+### 5.8 `lemma3_1` (pinned)
 `rw [beta_dirichlet_eq_integral]`, `split_ifs with h`:
 * `2j = n`: `integral_exp_mul_sign_sin_of_eq h`; `(2π)⁻¹ · 2π/(n+1) = (n+1)⁻¹` (`push_cast`,
   `field_simp`).
 * else: `integral_exp_mul_sign_sin_of_ne hj h`; `(2π)⁻¹ · 2 tan(y)/q = tan(y)/(πq)`
   (`push_cast`, `field_simp`, `ring`), `y = π(j - n/2)/(n+1)`.
 
-### 5.9 `lemma7_1_pos` (pinned)
-`rw [lemma7_1 hj]`, `Complex.zero_lt_real.mpr`, `split_ifs`: `(n+1)⁻¹ > 0` (`positivity`).
+### 5.9 `lemma3_1_pos` (pinned)
+`rw [lemma3_1 hj]`, `Complex.zero_lt_real.mpr`, `split_ifs`: `(n+1)⁻¹ > 0` (`positivity`).
 Otherwise `q = j - n/2 ≠ 0`, `|q| ≤ n/2`, `y = πq/(n+1)`, `|y| < π/2`:
 `q > 0`: `0 < y < π/2`, `Real.tan_pos_of_pos_of_lt_pi_div_two`, `πq > 0`, `div_pos`;
 `q < 0`: `-(π/2) < y < 0`, `Real.tan_neg_of_neg_of_pi_div_two_lt`, `πq < 0`,
 `div_pos_of_neg_of_neg`.
 
 ### 5.10 `ofReal_re_beta_dirichlet`, `re_beta_dirichlet_pos`
-* `(isRefPoly_dirichlet n).im_beta j` (M02's `IsRefPoly.im_beta`; or `lemma2_1_im` with
+* `(isRefPoly_dirichlet n).im_beta j` (M02's `IsRefPoly.im_beta`; or `lemmaA_1_im` with
   `hR : ∀ j, ((dirichlet n).coeff j).im = 0` from `coeff_dirichlet`) gives
   `(beta (dirichlet n) j).im = 0`; conclude with `Complex.ext` (`Complex.ofReal_re`,
   `Complex.ofReal_im`).
-* `(Complex.pos_iff.mp (lemma7_1_pos hj)).1`.
+* `(Complex.pos_iff.mp (lemma3_1_pos hj)).1`.
 
-## 6. Corollary 7.2
+## 6. Corollary 3.2
 
 ### 6.1 `l1Norm_dirichlet_eq_sum`
-`theorem1_1_eq (natDegree_dirichlet_le n) (isRefPoly_dirichlet n).coeff_nonneg` (M10, pinned):
+`theorem1_3_eq (natDegree_dirichlet_le n) (isRefPoly_dirichlet n).coeff_nonneg` (M10, pinned):
 `l1Norm D_n = ∑ (β_j).re ‖D_n.coeff j‖`; for `j ∈ range (n+1)`, `‖D_n.coeff j‖ = 1`
 (`coeff_dirichlet`, `ite_eq_left`, `norm_one`), `mul_one` (`Finset.sum_congr rfl`).
 
 ### 6.2 `sum_beta_dirichlet_mul_le`
-`theorem1_1_weighted (isRefPoly_dirichlet n) (fun j hj => (lemma7_1_pos hj).le) hp` (M10, pinned).
+`theorem1_3_weighted (isRefPoly_dirichlet n) (fun j hj => (lemma3_1_pos hj).le) hp` (M10, pinned).
 
-### 6.3 `corollary7_2` (pinned)
+### 6.3 `corollary3_2` (pinned)
 `l1Norm D_n = ∑ (β_j).re ≤ ∑ (β_j).re ‖a_j‖ ≤ l1Norm p`: `l1Norm_dirichlet_eq_sum`,
 `Finset.sum_le_sum` with `le_mul_of_one_le_right (re_beta_dirichlet_pos hj).le (ha j hj)`
 (`j ∈ range (n+1) ↔ j ≤ n`: `Finset.mem_range`, `Nat.lt_succ_iff`), and
@@ -404,23 +404,26 @@ example {m i : ℕ} (hi : i < 2 * m) :
 
 ## 8. NOTEBOOK candidates
 
-* **N11-1 (G).** TeX lines 928–933.  *Printed:* "since `(-e^{ix})^N = -1`,
+* **N11-1 (G).** TeX lines 932–935 (lines 928–933 of the November 30 version).  *Printed
+  (November 30):* "since `(-e^{ix})^N = -1`,
   `(e^{ix}-1)/(iq) ∑_{k=0}^{N-1} (-e^{ix})^k = (e^{ix}-1)/(iq) · 2/(1+e^{ix})`".  *Correct:* two
   facts are used silently: (a) `(-e^{ix})^N = (-1)^N e^{2πiq} = (-1)^{n+1} (-1)^n = -1` because
   `2q = 2j - n ≡ n (mod 2)`; (b) the geometric sum formula needs `-e^{ix} ≠ 1`, i.e.
   `1 + e^{ix} ≠ 0`, which holds because `|x| = 2π|j - n/2|/(n+1) < π` for `0 ≤ j ≤ n` (this is
-  where `0 ≤ j ≤ n` is used; the same bound gives `cos(x/2) ≠ 0` in the last step, line 934).
+  where `0 ≤ j ≤ n` is used; the same bound gives `cos(x/2) ≠ 0` in the last step, lines 934–935).
+  (Gap of the November 30 version, closed in the December 7 version, whose line 932 states both
+  facts: "`(-e^{ix})^N = (-1)^{N+2q} = -1` and `|x| < π`".)
   *Why:* `neg_exp_pow_eq_neg_one`, `integral_exp_mul_sign_sin_of_ne`.
-* **N11-2 (D, optional; not a paper issue).** TeX lines 905–911.  The formalization uses the
+* **N11-2 (D, optional; not a paper issue).** TeX lines 917–923.  The formalization uses the
   division-free identity `D_n(e^{it}) sin(t/2) = e^{int/2} sin(Nt/2)`, valid for all `t`
   (`dirichlet_eval_circle_mul_sin`), instead of `(e^{iNt}-1)/(e^{it}-1)` on `(0, 2π)`.  A route
   choice; the referee (`rv6`) recommends not filing it as a NOTEBOOK entry.
-* **N11-3 (S).** TeX lines 883–895.  *Remark:* the closed formula of Lemma 7.1 holds for every
+* **N11-3 (S).** TeX lines 895–907.  *Remark:* the closed formula of Lemma 3.1 holds for every
   `j ∈ ℕ` (not only `j ≤ n`): `1 + e^{ix} ≠ 0` and `cos(x/2) ≠ 0` also hold for `j > n` because
   `2j - n` and `(n+1)(2k+1)` have different parities.  Not needed; the pinned statement keeps
   `j ≤ n` and the proof uses it for these two non-vanishing facts.  (Low priority; may be
   dropped.)
-* **N11-4 (D).** The a.e. identity (7.2) `s_n(e^{it}) = e^{int/2} sgn(sin(Nt/2))` is used on the
+* **N11-4 (D).** The a.e. identity (3.2) `s_n(e^{it}) = e^{int/2} sgn(sin(Nt/2))` is used on the
   open interval `(0, 2π)`, with `ph 0 = 0` matching `sgn 0 = 0` at the interior zeros, so it is an
   everywhere identity there (`ph_dirichlet_eval_circle`).
 
@@ -428,7 +431,7 @@ example {m i : ℕ} (hi : i < 2 * m) :
 
 * **M01/M02 (A):** `ph_ofReal`, `ph_mul_of_norm_eq_one`, `IsRefPoly.im_beta` — all present on
   `bp/bp-A` with the forms quoted above.
-* **M10 (E):** `theorem1_1_weighted`, `theorem1_1_eq` as pinned.
+* **M10 (E):** `theorem1_3_weighted`, `theorem1_3_eq` as pinned.
 * No other requests.  No change to `Defs.lean`.
 * **Tau Ceti:** searched `TauCeti/Analysis/Polynomial/*`, `…/Trigonometric/*`, `…/Fourier/*`
   at `v4.36.0`; nothing replaces a substantial part of this module (`Polynomial.l1Norm` there is
@@ -450,7 +453,7 @@ theorem natDegree_dirichlet_le (n : ℕ) : (dirichlet n).natDegree ≤ n := …
 /-- `D_n ≠ 0`. -/
 theorem dirichlet_ne_zero (n : ℕ) : dirichlet n ≠ 0 := …
 
-/-- `D_n` is a reference polynomial (1.1) of degree at most `n`. -/
+/-- `D_n` is a reference polynomial (1.4) of degree at most `n`. -/
 theorem isRefPoly_dirichlet (n : ℕ) : IsRefPoly n (dirichlet n) := …
 
 /-- Evaluation of `D_n` as a geometric sum. -/
@@ -502,8 +505,8 @@ theorem dirichlet_eval_circle_mul_sin (n : ℕ) (t : ℝ) :
     (dirichlet n).eval (exp ((t : ℂ) * I)) * ((Real.sin (t / 2) : ℝ) : ℂ) =
       exp (((n * t / 2 : ℝ) : ℂ) * I) * ((Real.sin ((n + 1) * t / 2) : ℝ) : ℂ) := …
 
-/-- `D_n(e^{it}) = e^{int/2} sin((n+1)t/2) / sin(t/2)` when `sin(t/2) ≠ 0` (proof of Lemma 7.1,
-TeX line 905). -/
+/-- `D_n(e^{it}) = e^{int/2} sin((n+1)t/2) / sin(t/2)` when `sin(t/2) ≠ 0` (proof of Lemma 3.1,
+TeX line 917). -/
 theorem dirichlet_eval_circle {n : ℕ} {t : ℝ} (ht : Real.sin (t / 2) ≠ 0) :
     (dirichlet n).eval (exp ((t : ℂ) * I)) =
       exp (((n * t / 2 : ℝ) : ℂ) * I) *
@@ -517,34 +520,34 @@ private theorem sign_div_of_pos (a : ℝ) {b : ℝ} (hb : 0 < b) :
 private theorem sign_sin_of_mem_Ioo {k : ℕ} {y : ℝ} (hy : y ∈ Set.Ioo (k * π) ((k + 1) * π)) :
     Real.sign (Real.sin y) = (-1) ^ k := …
 
-/-- The phase of `D_n` on the circle (TeX line 909): for `0 < t < 2π`,
+/-- The phase of `D_n` on the circle (TeX line 921): for `0 < t < 2π`,
 `ph(D_n(e^{it})) = e^{int/2} sgn(sin((n+1)t/2))`. -/
 theorem ph_dirichlet_eval_circle {n : ℕ} {t : ℝ} (ht0 : 0 < t) (ht : t < 2 * π) :
     ph ((dirichlet n).eval (exp ((t : ℂ) * I))) =
       exp (((n * t / 2 : ℝ) : ℂ) * I) * ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) := …
 
-/-- `σ_*` of (4.2) for `R = D_{2m}`: `σ_*(t) = sgn(sin((2m+1)t/2))` for `0 < t < 2π`. -/
+/-- `σ_*` of (2.2) for `R = D_{2m}`: `σ_*(t) = sgn(sin((2m+1)t/2))` for `0 < t < 2π`. -/
 theorem sigmaEven_dirichlet {m : ℕ} {t : ℝ} (ht0 : 0 < t) (ht : t < 2 * π) :
     sigmaEven m (dirichlet (2 * m)) t = Real.sign (Real.sin ((2 * m + 1) * t / 2)) := …
 
 /-- `σ_*` for `R = D_{2m}` equals `(-1)^k` between the consecutive zeros `2πk/(2m+1)` and
-`2π(k+1)/(2m+1)`, `0 ≤ k ≤ 2m` (TeX lines 1249–1256). -/
+`2π(k+1)/(2m+1)`, `0 ≤ k ≤ 2m` (TeX lines 1237–1244). -/
 theorem sigmaEven_dirichlet_of_mem {m k : ℕ} (hk : k ≤ 2 * m) {t : ℝ}
     (ht : t ∈ Set.Ioo (2 * π * k / (2 * m + 1)) (2 * π * (k + 1) / (2 * m + 1))) :
     sigmaEven m (dirichlet (2 * m)) t = (-1) ^ k := …
 
-/-- `σ_n` of (5.4) for `R = D_n`: `σ_n(t) = sgn(sin((n+1)t))` for `0 < t < π`. -/
+/-- `σ_n` of (2.21) for `R = D_n`: `σ_n(t) = sgn(sin((n+1)t))` for `0 < t < π`. -/
 theorem sigmaOdd_dirichlet {n : ℕ} {t : ℝ} (ht0 : 0 < t) (ht : t < π) :
     sigmaOdd n (dirichlet n) t = Real.sign (Real.sin ((n + 1) * t)) := …
 
 /-- `σ_n` for `R = D_n` equals `(-1)^k` between the consecutive zeros `πk/(n+1)` and
-`π(k+1)/(n+1)`, `0 ≤ k ≤ n` (TeX lines 1465–1476, restricted to `(0, π)`). -/
+`π(k+1)/(n+1)`, `0 ≤ k ≤ n` (TeX lines 1454–1465, restricted to `(0, π)`). -/
 theorem sigmaOdd_dirichlet_of_mem {n k : ℕ} (hk : k ≤ n) {t : ℝ}
     (ht : t ∈ Set.Ioo (π * k / (n + 1)) (π * (k + 1) / (n + 1))) :
     sigmaOdd n (dirichlet n) t = (-1) ^ k := …
 
 /-- The sign change of `σ_*` (`R = D_{2m}`) at `s = 2π(i+1)/(2m+1)`, `i < 2m`: `(-1)^i` on
-`(s - 2π/(2m+1), s)` and `-(-1)^i` on `(s, s + 2π/(2m+1))` (TeX lines 1249–1256; the form of
+`(s - 2π/(2m+1), s)` and `-(-1)^i` on `(s, s + 2π/(2m+1))` (TeX lines 1237–1244; the form of
 the hypotheses of `realTrig_eq_zero_of_jump`, M13). -/
 theorem sigmaEven_dirichlet_jump {m i : ℕ} (hi : i < 2 * m) :
     (∀ t ∈ Set.Ioo (2 * π * (i + 1) / (2 * m + 1) - 2 * π / (2 * m + 1))
@@ -554,14 +557,14 @@ theorem sigmaEven_dirichlet_jump {m i : ℕ} (hi : i < 2 * m) :
         sigmaEven m (dirichlet (2 * m)) t = -(-1) ^ i := …
 
 /-- The sign change of `σ_n` (`R = D_n`) at `s = π(i+1)/(n+1)`, `i < n`: `(-1)^i` on
-`(s - π/(n+1), s)` and `-(-1)^i` on `(s, s + π/(n+1))` (TeX lines 1465–1476). -/
+`(s - π/(n+1), s)` and `-(-1)^i` on `(s, s + π/(n+1))` (TeX lines 1454–1465). -/
 theorem sigmaOdd_dirichlet_jump {n i : ℕ} (hi : i < n) :
     (∀ t ∈ Set.Ioo (π * (i + 1) / (n + 1) - π / (n + 1)) (π * (i + 1) / (n + 1)),
         sigmaOdd n (dirichlet n) t = (-1) ^ i) ∧
       ∀ t ∈ Set.Ioo (π * (i + 1) / (n + 1)) (π * (i + 1) / (n + 1) + π / (n + 1)),
         sigmaOdd n (dirichlet n) t = -(-1) ^ i := …
 
-/-- `β_j(D_n) = (2π)⁻¹ ∫₀^{2π} e^{i(j - n/2)t} sgn(sin((n+1)t/2)) dt` (TeX line 914). -/
+/-- `β_j(D_n) = (2π)⁻¹ ∫₀^{2π} e^{i(j - n/2)t} sgn(sin((n+1)t/2)) dt` (TeX line 926). -/
 theorem beta_dirichlet_eq_integral (n j : ℕ) :
     beta (dirichlet n) j = (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
       exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
@@ -575,15 +578,15 @@ theorem integral_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
       (-1 : ℂ) ^ k * ∫ t in (2 * π * k / (n + 1) : ℝ)..(2 * π * (k + 1) / (n + 1) : ℝ),
         exp (((q * t : ℝ) : ℂ) * I) := …
 
-/-- The integrand of (7.3) is interval integrable on the `k`-th interval. -/
+/-- The integrand `e^{iqt} sgn(sin((n+1)t/2))` is interval integrable on the `k`-th interval. -/
 theorem intervalIntegrable_exp_mul_sign_sin_piece (n k : ℕ) (q : ℝ) :
     IntervalIntegrable
       (fun t : ℝ => exp (((q * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ))
       MeasureTheory.volume (2 * π * k / (n + 1)) (2 * π * (k + 1) / (n + 1)) := …
 
-/-- Splitting the integral of (7.3) into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
-which `sgn(sin((n+1)t/2)) = (-1)^k` (TeX lines 921–927). -/
+/-- Splitting the integral of Lemma 3.1 into the `n + 1` intervals `(2πk/(n+1), 2π(k+1)/(n+1))` on
+which `sgn(sin((n+1)t/2)) = (-1)^k` (TeX lines 928–931). -/
 theorem integral_exp_mul_sign_sin_eq_sum (n : ℕ) (q : ℝ) :
     ∫ t in (0 : ℝ)..2 * π, exp (((q * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =
@@ -592,7 +595,7 @@ theorem integral_exp_mul_sign_sin_eq_sum (n : ℕ) (q : ℝ) :
           exp (((q * t : ℝ) : ℂ) * I) := …
 
 /-- The integral of `e^{iqt}` over the `k`-th interval, `q ≠ 0`, with `x = 2πq/(n+1)`:
-`e^{ikx} (e^{ix} - 1) / (iq)` (TeX line 926). -/
+`e^{ikx} (e^{ix} - 1) / (iq)` (TeX line 934). -/
 theorem integral_exp_mul_I_piece {q : ℝ} (hq : q ≠ 0) (n k : ℕ) :
     ∫ t in (2 * π * k / (n + 1) : ℝ)..(2 * π * (k + 1) / (n + 1) : ℝ),
         exp (((q * t : ℝ) : ℂ) * I) =
@@ -600,17 +603,17 @@ theorem integral_exp_mul_I_piece {q : ℝ} (hq : q ≠ 0) (n k : ℕ) :
         (exp (((2 * π * q / (n + 1) : ℝ) : ℂ) * I) - 1) / ((q : ℂ) * I) := …
 
 /-- The alternating geometric sum `∑_{k<N} (-1)^k e^{ikx} = 2 / (1 + e^{ix})` when
-`(-e^{ix})^N = -1` and `1 + e^{ix} ≠ 0` (TeX lines 928–933). -/
+`(-e^{ix})^N = -1` and `1 + e^{ix} ≠ 0` (TeX lines 932–935). -/
 theorem sum_neg_one_pow_mul_exp {N : ℕ} {x : ℝ} (hx : 1 + exp ((x : ℂ) * I) ≠ 0)
     (hN : (-exp ((x : ℂ) * I)) ^ N = -1) :
     ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k * exp (((k * x : ℝ) : ℂ) * I) =
       2 / (1 + exp ((x : ℂ) * I)) := …
 
-/-- `(-e^{ix})^{n+1} = -1` for `x = 2π(j - n/2)/(n+1)`, `j ∈ ℕ` (TeX line 928). -/
+/-- `(-e^{ix})^{n+1} = -1` for `x = 2π(j - n/2)/(n+1)`, `j ∈ ℕ` (TeX line 932). -/
 theorem neg_exp_pow_eq_neg_one (n j : ℕ) :
     (-exp (((2 * π * (j - n / 2) / (n + 1) : ℝ) : ℂ) * I)) ^ (n + 1) = -1 := …
 
-/-- The integral (7.3) in terms of `q` and the alternating geometric sum. -/
+/-- The integral of Lemma 3.1 in terms of `q` and the alternating geometric sum. -/
 private theorem integral_exp_mul_sign_sin_tan {n : ℕ} {q : ℝ} (hq : q ≠ 0)
     (hN : (-exp (((2 * π * q / (n + 1) : ℝ) : ℂ) * I)) ^ (n + 1) = -1)
     (hcos : Real.cos (2 * π * q / (n + 1) / 2) ≠ 0) :
@@ -618,8 +621,8 @@ private theorem integral_exp_mul_sign_sin_tan {n : ℕ} {q : ℝ} (hq : q ≠ 0)
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =
       ((2 * Real.tan (2 * π * q / (n + 1) / 2) / q : ℝ) : ℂ) := …
 
-/-- The integral (7.3) for `j ≠ n/2`: `2 tan(π(j - n/2)/(n+1)) / (j - n/2)` (TeX lines
-917–937). -/
+/-- The integral of Lemma 3.1 for `j ≠ n/2`: `2 tan(π(j - n/2)/(n+1)) / (j - n/2)` (TeX lines
+928–936). -/
 theorem integral_exp_mul_sign_sin_of_ne {n j : ℕ} (hj : j ≤ n) (hjn : 2 * j ≠ n) :
     ∫ t in (0 : ℝ)..2 * π, exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =
@@ -629,40 +632,40 @@ theorem integral_exp_mul_sign_sin_of_ne {n j : ℕ} (hj : j ≤ n) (hjn : 2 * j 
 private theorem sum_range_neg_one_pow_of_odd {N : ℕ} (hN : Odd N) :
     ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k = 1 := …
 
-/-- The integral (7.3) for `j = n/2`: `2π/(n+1)` (TeX lines 944–951). -/
+/-- The integral of Lemma 3.1 for `j = n/2`: `2π/(n+1)` (TeX lines 938–941). -/
 theorem integral_exp_mul_sign_sin_of_eq {n j : ℕ} (hjn : 2 * j = n) :
     ∫ t in (0 : ℝ)..2 * π, exp ((((j - n / 2 : ℝ) * t : ℝ) : ℂ) * I) *
         ((Real.sign (Real.sin ((n + 1) * t / 2)) : ℝ) : ℂ) =
       ((2 * π / (n + 1) : ℝ) : ℂ) := …
 
-/-- **Lemma 7.1** (p. 13): the weights of the Dirichlet kernel,
+/-- **Lemma 3.1** (p. 13): the weights of the Dirichlet kernel,
 `β_j(D_n) = tan(π(j - n/2)/(n+1)) / (π(j - n/2))` for `j ≠ n/2` and `β_{n/2}(D_n) = 1/(n+1)`. -/
-theorem lemma7_1 {n j : ℕ} (hj : j ≤ n) :
+theorem lemma3_1 {n j : ℕ} (hj : j ≤ n) :
     beta (dirichlet n) j =
       ((if 2 * j = n then ((n : ℝ) + 1)⁻¹
         else Real.tan (π * ((j : ℝ) - n / 2) / (n + 1)) / (π * ((j : ℝ) - n / 2)) : ℝ) : ℂ) := …
 
-/-- **Lemma 7.1** (p. 13): `β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
-theorem lemma7_1_pos {n j : ℕ} (hj : j ≤ n) : 0 < beta (dirichlet n) j := …
+/-- **Lemma 3.1** (p. 13): `β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
+theorem lemma3_1_pos {n j : ℕ} (hj : j ≤ n) : 0 < beta (dirichlet n) j := …
 
-/-- The weights of `D_n` are real (Lemma 2.1 (1)). -/
+/-- The weights of `D_n` are real (Lemma A.1 (1)). -/
 theorem ofReal_re_beta_dirichlet (n j : ℕ) :
     (((beta (dirichlet n) j).re : ℝ) : ℂ) = beta (dirichlet n) j := …
 
 /-- `Re β_j(D_n) > 0` for `0 ≤ j ≤ n`. -/
 theorem re_beta_dirichlet_pos {n j : ℕ} (hj : j ≤ n) : 0 < (beta (dirichlet n) j).re := …
 
-/-- `‖D_n‖_{L¹} = ∑_{j=0}^n β_j(D_n)` (Lemma 2.2 / Theorem 1.1 with `p = R = D_n`). -/
+/-- `‖D_n‖_{L¹} = ∑_{j=0}^n β_j(D_n)` (Lemma A.2 / Theorem 1.3 with `p = R = D_n`). -/
 theorem l1Norm_dirichlet_eq_sum (n : ℕ) :
     l1Norm (dirichlet n) = ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re := …
 
-/-- The weighted inequality (1.3) for `R = D_n`: `∑_j β_j(D_n) |a_j| ≤ ‖p‖_{L¹}`. -/
+/-- The weighted inequality (1.6) for `R = D_n`: `∑_j β_j(D_n) |a_j| ≤ ‖p‖_{L¹}`. -/
 theorem sum_beta_dirichlet_mul_le {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n) :
     ∑ j ∈ Finset.range (n + 1), (beta (dirichlet n) j).re * ‖p.coeff j‖ ≤ l1Norm p := …
 
-/-- **Corollary 7.2** (p. 14), which is the inequality (1.4) of **Corollary 1.2**: if
+/-- **Corollary 3.2** (p. 14), which is the inequality (1.3) of **Theorem 1.2**: if
 `|a_j| ≥ 1` for `0 ≤ j ≤ n`, then `‖p‖_{L¹} ≥ ‖D_n‖_{L¹}`. -/
-theorem corollary7_2 {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
+theorem corollary3_2 {n : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ n)
     (ha : ∀ j ≤ n, 1 ≤ ‖p.coeff j‖) :
     l1Norm (dirichlet n) ≤ l1Norm p := …
 ```
